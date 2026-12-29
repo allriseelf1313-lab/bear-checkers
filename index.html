@@ -3,14 +3,14 @@
 <title>หมากฮอสหมีขาว</title>
 <meta name="description" content="หมากฮอสไทยพร้อมห้องแชท สร้างห้อง ชวนเพื่อน นั่งลงแล้วเล่นได้เลย หรือเล่นกับหมีขาว ไม่ต้องสมัครสมาชิก">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mali:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261229-4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mali:wght@600;700&family=Srisakdi:wght@700&display=swap">
+<link rel="stylesheet" href="style.css?v=20261229-5">
 <script>
 // Browsers keep a copy for 10 minutes. If version.txt is newer than this page, fetch the page afresh, once.
 (async () => {
   try {
     const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
-    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-4' || sessionStorage.getItem('bc-up') === v) return;
+    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-5' || sessionStorage.getItem('bc-up') === v) return;
     sessionStorage.setItem('bc-up', v);
     await fetch(location.pathname, { cache: 'reload' }); location.reload();
   } catch { /* offline: use what we have */ }
@@ -22,10 +22,10 @@
 <g fill="#fff"><path d="M60 190a40 40 0 0 1 50-46 60 60 0 0 1 112 4 38 38 0 0 1 36 42z" opacity=".9"/><path d="M620 120a30 30 0 0 1 38-34 46 46 0 0 1 86 4 28 28 0 0 1 26 30z" opacity=".8"/><path d="M880 330a34 34 0 0 1 42-38 50 50 0 0 1 94 4 32 32 0 0 1 30 34z" opacity=".7"/></g>
 <path d="M0 640Q240 520 520 640T1200 600V800H0z" fill="#ffd3e3"/><path d="M0 720Q300 620 640 720T1200 690V800H0z" fill="#ffb7d1"/><path d="M0 770Q400 710 800 770T1200 760V800H0z" fill="#fff1b0"/></svg>
 
-<section id="profile" class="page"><div class="hero" id="heroBear"></div>
+<section id="profile" class="page"><div class="ny" role="img" aria-label="สวัสดีปีใหม่ 2570" hidden></div><div class="hero" id="heroBear"></div>
 <form class="card" id="pform"><h1>หมากฮอสหมีขาว</h1><p>ตั้งชื่อและเลือกรูปของคุณก่อนเข้าเล่น</p><div id="p0"></div><button class="go big">ไปหน้าห้องเกม</button></form></section>
 
-<section id="lobby" class="page wide"><header><button id="me" class="chip"><img alt=""><span><b></b><small></small></span></button><h1>ห้องเกม</h1></header>
+<section id="lobby" class="page wide"><div class="ny" role="img" aria-label="สวัสดีปีใหม่ 2570" hidden></div><header><button id="me" class="chip"><img alt=""><span><b></b><small></small></span></button><h1>ห้องเกม</h1></header>
 <div class="ways"><button id="bMake" class="go big">สร้างห้อง</button><button id="bBot" class="big">เล่นกับหมีขาว</button><button id="bTwo" class="big">2 คน เครื่องเดียว</button></div>
 <div class="card"><div class="bar"><h2 id="count" role="status">กำลังหาห้อง…</h2><small id="conn"></small></div><div id="rooms"></div></div></section>
 
@@ -36,14 +36,14 @@
 <div class="pl" id="pBot"><img alt=""><div><b></b><small></small></div><button class="go sit">นั่งลง</button><strong></strong></div>
 <div id="acts"><button id="bUndo">ย้อนตาเดิน</button><button id="bHint">ขอคำใบ้</button><button id="bDraw">ขอเสมอ</button><button id="bGive">ยอมแพ้</button><button id="bStand">ลุกขึ้น</button></div>
 </section>
-<section id="chat" aria-label="แชท"><button id="people" aria-label="ดูคนในห้องทั้งหมด"></button>
+<section id="chat" aria-label="แชท"><div class="ny" role="img" aria-label="สวัสดีปีใหม่ 2570" hidden></div><button id="people" aria-label="ดูคนในห้องทั้งหมด"></button>
 <div id="mid"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q90 10 200 48T400 34V120H0z" fill="#ffd0e1"/><path d="M0 84Q120 60 230 82T400 74V120H0z" fill="#fff"/></svg>
 <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="ข้อความ"></div>
 <div id="say" hidden></div><button id="bear" aria-label="ทักทายหมีขาว"></button></div>
 <div id="typing" aria-live="off"></div><div id="stk" hidden></div>
 <form id="form"><button type="button" id="who"><img alt=""></button><button type="button" id="bStk" class="ic" aria-label="สติกเกอร์" aria-expanded="false"><img alt=""></button><label class="ic" id="pic"><input type="file" id="fpic" accept="image/*" aria-label="ส่งรูปในแชท"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" fill="#fff" stroke="#2f7fb5" stroke-width="2" stroke-linejoin="round"/><circle cx="8.500" cy="9.500" r="2" fill="#ffd44a"/><path d="M4 18l6-6 4 4 3-3 3 3v2z" fill="#ff8db7"/></svg></label><input type="text" id="msg" maxlength="160" autocomplete="off" placeholder="พิมพ์ข้อความ" aria-label="ข้อความ"><button class="go">ส่ง</button></form>
 </section></main></section>
-<div id="sky" aria-hidden="true"></div>
+<div id="sky" aria-hidden="true"><canvas id="snow"></canvas></div>
 
 <dialog id="dMake" aria-labelledby="h1"><form method="dialog"><h2 id="h1">สร้างห้อง</h2><label for="rn">ชื่อห้อง</label><input type="text" id="rn" maxlength="30" autocomplete="off">
 <h3>แบบของห้อง</h3><div class="seg two" id="kind"><label><input type="radio" name="kind" value="open" checked>ธรรมดา<small>ใครก็เข้าได้</small></label><label><input type="radio" name="kind" value="lock">ใส่รหัสผ่าน<small>เฉพาะคนที่รู้รหัส</small></label></div>
@@ -58,11 +58,11 @@
 <dialog id="dMenu" aria-labelledby="h6"><h2 id="h6">เมนู</h2>
 <h3>สีกระดาน</h3><div class="seg" id="theme"><label><input type="radio" name="th" value="blue">ฟ้า</label><label><input type="radio" name="th" value="pink">ชมพู</label><label><input type="radio" name="th" value="sun">เหลือง</label></div>
 <h3>แต่งตัวหมี</h3><div class="seg four" id="wear"></div>
-<label class="chk"><input type="checkbox" id="face">ใช้รูปของผู้เล่นบนตัวหมาก</label><label class="chk"><input type="checkbox" id="snd">เปิดเสียง</label>
+<label class="chk"><input type="checkbox" id="face">ใช้รูปของผู้เล่นบนตัวหมาก</label><label class="chk" id="snowOpt" hidden><input type="checkbox" id="snowOn">หิมะตก</label><label class="chk"><input type="checkbox" id="snd">เปิดเสียง</label>
 <details><summary>กติกาหมากฮอส</summary><ul>
 <li>แต่ละฝ่ายมีหมาก 8 ตัว ผลัดกันเดินคนละตา</li><li>เบี้ยเดินทแยงไปข้างหน้าครั้งละ 1 ช่อง และกินไปข้างหน้าเท่านั้น</li><li>ถ้ากินได้ ต้องกิน และถ้ากินต่อได้ก็ต้องกินต่อจนหมด เลือกได้ว่าจะกินทางไหน</li><li>เบี้ยที่ถึงแถวสุดท้ายกลายเป็นฮอส (มีมงกุฎ) และจบตานั้นทันที</li><li>ฮอสเดินทแยงได้ทุกทิศ ไกลเท่าไรก็ได้ เมื่อกินต้องลงช่องที่ติดหลังตัวที่ถูกกิน</li><li>ฝ่ายที่หมากหมดหรือเดินไม่ได้เป็นฝ่ายแพ้</li><li>ถ้าเดินฮอสติดกัน 40 ตา (นับรวมสองฝ่าย) โดยไม่มีการกินหรือเดินเบี้ย ถือว่าเสมอ</li></ul></details>
 <p class="fine">ข้อความในห้องส่งผ่านเซิร์ฟเวอร์สาธารณะ ห้องธรรมดาใครก็เข้ามาอ่านได้ อย่าพิมพ์ข้อมูลส่วนตัวหรือรหัสสำคัญ</p>
 <div class="foot"><button class="go x">ปิด</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="mqtt.min.js?v=20261229-4"></script><script src="rules.js?v=20261229-4"></script><script src="art.js?v=20261229-4"></script><script src="net.js?v=20261229-4"></script><script src="room.js?v=20261229-4"></script><script src="game.js?v=20261229-4"></script>
+<script src="mqtt.min.js?v=20261229-5"></script><script src="rules.js?v=20261229-5"></script><script src="art.js?v=20261229-5"></script><script src="net.js?v=20261229-5"></script><script src="room.js?v=20261229-5"></script><script src="game.js?v=20261229-5"></script>
 </body></html>

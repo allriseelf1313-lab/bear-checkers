@@ -12,7 +12,7 @@ const COLOR = ['ชมพู', 'เหลือง'];
 // Profile picture: "p0".."p9" = a drawn one, otherwise a data URI.
 const saved = store('localStorage', 'bc-me') || {};
 const prof = [Object.assign({ n: '', a: 'p1' }, saved.a), Object.assign({ n: '', a: 'p3' }, saved.b)];
-let face = saved.face !== false, sound = saved.sound !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
+let face = saved.face !== false, snowOn = saved.snow !== false, sound = saved.sound !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
 const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
 const src = a => /^p[0-9]$/.test(a) ? Art.presets[+a[1]] : a;
 const cid = store('sessionStorage', 'bc-id') || uid(); store('sessionStorage', 'bc-id', cid);
@@ -39,7 +39,7 @@ function player(i) {
 }
 const nameOf = i => player(i)?.n || 'หมาก' + COLOR[i];
 const canPlay = () => S.over === null && !busy && (mode === 'two' || (mode === 'bot' ? S.t === 0 : inGame() && S.t === seat && !rival().gone));
-const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound, theme, outfit });
+const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound, theme, outfit, snow: snowOn });
 const save = () => mode && store('sessionStorage', 'bc-play', { mode, level, wins, S, hist: net() ? [] : hist.slice(-60), chat: chat.filter(m => !m.pic).slice(-40), room: net() && room ? { info: room.info, pass, seat, sat } : null });
 
 /* ---------- sound ---------- */
@@ -288,6 +288,26 @@ const vv = window.visualViewport;
 function room4kb() { const h = vv ? vv.height : innerHeight, typing = document.activeElement === msg && innerWidth <= 680; if (!typing) tall = Math.max(h, innerHeight); body.classList.toggle('kb', typing && h < tall * .78); document.documentElement.style.setProperty('--h', typing ? h + 'px' : '100dvh'); if (typing) { scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
 let tall = innerHeight; if (vv) vv.addEventListener('resize', room4kb); msg.addEventListener('focus', () => setTimeout(room4kb, 300)); msg.addEventListener('blur', () => setTimeout(room4kb, 60));
 
+/* ---------- New Year: banner and snow, until 15 January 2027 ---------- */
+const festive = Date.now() < new Date(2027, 0, 16).getTime(), snow = $('#snow'), flakes = [];
+if (festive) {
+  for (const e of document.querySelectorAll('.ny')) { const s = el('span'); s.append(...['ส', 'วั', 'ส', 'ดี', 'ปี', 'ใ', 'ห', 'ม่'].map(t => el('b', '', t)), ' ', ...'2570'.split('').map(t => el('b', '', t))); e.append(s); e.hidden = false; }
+  $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
+}
+// One canvas for every flake; positions are 0..1 so a resize needs no reset.
+function snowfall(T, dt) {
+  if (!festive || !snowOn) return;
+  const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = w < 700 ? 45 : 90;
+  if (snow.width !== w || snow.height !== h) { snow.width = w; snow.height = h; }
+  while (flakes.length < n) flakes.push({ x: Math.random(), y: Math.random(), r: 1.6 + Math.random() * 3, p: Math.random() * 6.3 });
+  x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.strokeStyle = '#8fc4e6'; x.lineWidth = 1; x.beginPath();
+  for (const f of flakes.slice(0, n)) {
+    f.y += (14 + f.r * 13) * dt / h; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    const a = f.x * w + 16 * Math.sin(T * .7 + f.p), b = f.y * h; x.moveTo(a + f.r, b); x.arc(a, b, f.r, 0, 6.3);
+  }
+  x.globalAlpha = .6; x.stroke(); x.globalAlpha = .95; x.fill(); x.globalAlpha = 1;
+}
+
 /* ---------- the bear and the butterflies ---------- */
 const bear = $('#bear'), say = $('#say'), bw = { x: 40, dir: 1, act: '', until: 0 }; let sayT;
 function dress() { bw.act = ''; pose('walk', 5000); $('#heroBear').innerHTML = Art.sit(outfit, true, 'happy'); }
@@ -309,7 +329,7 @@ const flies = [['#ff8db7', '#ffd95c'], ['#6fc1f0', '#fff'], ['#ffd95c', '#ff8db7
 });
 let lastT = 0;
 function frame(now) {
-  const dt = Math.min(50, now - lastT) / 1000, T = now / 1000; lastT = now;
+  const dt = Math.min(50, now - lastT) / 1000, T = now / 1000; lastT = now; snowfall(T, dt);
   if (mode) {
     const W = $('#mid').clientWidth - bear.offsetWidth, r = Math.random();
     if (now > bw.until) { if (bw.act !== 'walk') { if (r < .4) bw.dir *= -1; pose('walk', 5000 + r * 6000); } else r < .4 ? pose('sit', 4500) : r < .55 ? pose('nap', 8000) : pose('stand', 1800); turn(); }
@@ -527,7 +547,7 @@ $('#wear').innerHTML = Object.keys(Art.wear).map(k => `<label><input type="radio
 $(`[name=wr][value=${outfit}]`).checked = true; $(`[name=th][value=${theme}]`).checked = true; $('#face').checked = face; $('#snd').checked = sound; body.dataset.th = theme;
 $('#wear').addEventListener('change', e => { outfit = e.target.value; saveMe(); dress(); });
 $('#theme').addEventListener('change', e => { theme = body.dataset.th = e.target.value; saveMe(); });
-$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
+$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); $('#snowOn').checked = snowOn; $('#snowOn').addEventListener('change', e => { snowOn = e.target.checked; if (!snowOn) snow.width = 0; saveMe(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
 
 /* ---------- start ---------- */
 dress();
