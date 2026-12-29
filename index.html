@@ -4,13 +4,13 @@
 <meta name="description" content="หมากฮอสไทยพร้อมห้องแชท สร้างห้อง ชวนเพื่อน นั่งลงแล้วเล่นได้เลย หรือเล่นกับหมีขาว ไม่ต้องสมัครสมาชิก">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mali:wght@600;700&family=Srisakdi:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261229-5">
+<link rel="stylesheet" href="style.css?v=20261229-6">
 <script>
 // Browsers keep a copy for 10 minutes. If version.txt is newer than this page, fetch the page afresh, once.
 (async () => {
   try {
     const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
-    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-5' || sessionStorage.getItem('bc-up') === v) return;
+    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-6' || sessionStorage.getItem('bc-up') === v) return;
     sessionStorage.setItem('bc-up', v);
     await fetch(location.pathname, { cache: 'reload' }); location.reload();
   } catch { /* offline: use what we have */ }
@@ -25,9 +25,10 @@
 <section id="profile" class="page"><div class="ny" role="img" aria-label="สวัสดีปีใหม่ 2570" hidden></div><div class="hero" id="heroBear"></div>
 <form class="card" id="pform"><h1>หมากฮอสหมีขาว</h1><p>ตั้งชื่อและเลือกรูปของคุณก่อนเข้าเล่น</p><div id="p0"></div><button class="go big">ไปหน้าห้องเกม</button></form></section>
 
-<section id="lobby" class="page wide"><div class="ny" role="img" aria-label="สวัสดีปีใหม่ 2570" hidden></div><header><button id="me" class="chip"><img alt=""><span><b></b><small></small></span></button><h1>ห้องเกม</h1></header>
+<section id="lobby" class="page wide"><div class="ny" role="img" aria-label="สวัสดีปีใหม่ 2570" hidden></div><header><button id="bHome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4 6.500 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>หน้าหลัก</button><button id="me" class="chip" title="แก้ชื่อและรูป"><img alt=""><span><b></b><small></small></span></button><h1>ห้องเกม</h1></header>
 <div class="ways"><button id="bMake" class="go big">สร้างห้อง</button><button id="bBot" class="big">เล่นกับหมีขาว</button><button id="bTwo" class="big">2 คน เครื่องเดียว</button></div>
-<div class="card"><div class="bar"><h2 id="count" role="status">กำลังหาห้อง…</h2><small id="conn"></small></div><div id="rooms"></div></div></section>
+<div class="cols"><div class="card"><div class="bar"><h2 id="count" role="status">กำลังหาห้อง…</h2><small id="conn"></small></div><div id="rooms"></div></div>
+<aside class="card" aria-labelledby="onN"><h2 id="onN">ผู้เล่นออนไลน์</h2><div id="online" tabindex="0" role="group" aria-label="รายชื่อผู้เล่น"></div></aside></div></section>
 
 <section id="game"><header><button id="bBack">ออก</button><h1 id="title"></h1><button id="bLink" class="go">ชวนเพื่อน</button><button id="bMenu">เมนู</button></header>
 <main><section id="left" aria-label="กระดานหมากฮอส">
@@ -64,5 +65,5 @@
 <p class="fine">ข้อความในห้องส่งผ่านเซิร์ฟเวอร์สาธารณะ ห้องธรรมดาใครก็เข้ามาอ่านได้ อย่าพิมพ์ข้อมูลส่วนตัวหรือรหัสสำคัญ</p>
 <div class="foot"><button class="go x">ปิด</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="mqtt.min.js?v=20261229-5"></script><script src="rules.js?v=20261229-5"></script><script src="art.js?v=20261229-5"></script><script src="net.js?v=20261229-5"></script><script src="room.js?v=20261229-5"></script><script src="game.js?v=20261229-5"></script>
+<script src="mqtt.min.js?v=20261229-6"></script><script src="rules.js?v=20261229-6"></script><script src="art.js?v=20261229-6"></script><script src="net.js?v=20261229-6"></script><script src="room.js?v=20261229-6"></script><script src="game.js?v=20261229-6"></script>
 </body></html>

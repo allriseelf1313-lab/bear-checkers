@@ -16,7 +16,7 @@ let face = saved.face !== false, snowOn = saved.snow !== false, sound = saved.so
 const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
 const src = a => /^p[0-9]$/.test(a) ? Art.presets[+a[1]] : a;
 const cid = store('sessionStorage', 'bc-id') || uid(); store('sessionStorage', 'bc-id', cid);
-let mode = null, level = 1, wins = [0, 0], chat = [], hist = [], speaker = 0, small = 'p1';
+let mode = null, level = 1, wins = [0, 0], chat = [], hist = [], speaker = 0, small = 'p1', tiny = 'p1';
 let S, sel = null, prog = null, busy = false, epoch = 0, hint = null, talk = [null, null], turnAt = Date.now();
 // g game number, v move number, b board, t side to move, q quiet moves, lm last path,
 // over null / 0,1 winner / 2 draw, rs why it ended early, p the two players' ids (online)
@@ -351,9 +351,9 @@ function toJpeg(im, w, h, q, ...crop) { const c = document.createElement('canvas
 const square = (im, n, q) => { const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(w, h); return toJpeg(im, n, n, q, (w - k) / 2, (h - k) / 2, k, k); };
 const fit = (im, n, q) => { const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, n / Math.max(w, h)); return toJpeg(im, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), q, 0, 0, w, h); };
 // The copy other people get, sent again every few seconds, so it is kept small.
-async function shrink(a) {
+async function shrink(a, sizes = [[96, .7], [80, .6], [64, .5], [48, .4]], max = 3500) {
   if (/^p\d$/.test(a)) return a;
-  try { const im = new Image(); im.src = a; await im.decode(); for (const [n, q] of [[96, .7], [80, .6], [64, .5], [48, .4]]) { const s = square(im, n, q); if (s.length < 3500) return s; } } catch { /* fall through */ }
+  try { const im = new Image(); im.src = a; await im.decode(); for (const [n, q] of sizes) { const s = square(im, n, q); if (s.length < max) return s; } } catch { /* fall through */ }
   return 'p1';
 }
 prof.forEach((p, i) => {
@@ -373,8 +373,18 @@ prof.forEach((p, i) => {
 $('#pform').addEventListener('submit', async e => {
   e.preventDefault();
   if (!prof[0].n) { $('#p0 .err').textContent = 'ตั้งชื่อก่อนนะ เพื่อนจะได้รู้ว่าเป็นใคร'; $('#nm0').focus(); return; }
-  small = await shrink(prof[0].a); toLobby();
+  await pictures(); toLobby();
 });
+
+/* ---------- who is online ---------- */
+const WHERE = { lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
+const myPlace = () => ({ n: myName(), a: tiny, k: !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: net() && room && !room.info.lock ? room.info.n : '' });
+const online = () => People.start(cid, myPlace, m => typeof m.a === 'string' && (/^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: m.a, k: m.k, r: str(m.r, 30) } : null, list => {
+  const me = { ...myPlace(), me: true }; list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th'));
+  $('#onN').textContent = `ผู้เล่นออนไลน์ ${list.length + 1} คน`;
+  $('#online').replaceChildren(...[me, ...list].map(p => { const e = el('div', 'on1' + (p.me ? ' me' : '')), d = el('div'); d.append(el('b', '', p.n + (p.me ? ' (คุณ)' : '')), el('small', '', WHERE[p.k](p.r))); e.append(img(src(p.a)), d); return e; }));
+});
+async function pictures() { small = await shrink(prof[0].a); tiny = await shrink(prof[0].a, [[56, .6], [48, .5], [40, .4], [32, .3]], 2400); }
 
 /* ---------- lobby ---------- */
 let closeLobby = null, rooms = [], wanted = (/^#([0-9a-f]{12})$/.exec(location.hash) || [])[1] || '', since = 0;
@@ -384,7 +394,7 @@ function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
   $('#me img').src = src(prof[0].a); $('#me b').textContent = myName();
   const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
-  Net.start(conn); conn(); if (closeLobby) closeLobby();
+  Net.start(conn); conn(); online(); if (closeLobby) closeLobby();
   closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } });
   setTimeout(() => { if (body.dataset.s === 'lobby') listRooms(); }, 3500);
   if (wanted) { const w = wanted; toast('กำลังหาห้องที่เพื่อนชวน…'); setTimeout(() => { if (wanted === w && body.dataset.s === 'lobby') { wanted = ''; toast('ห้องที่ชวนปิดไปแล้ว เลือกห้องอื่นหรือสร้างใหม่ได้เลย'); } }, 12000); }
@@ -414,7 +424,7 @@ async function knock(r) {
   door = r; $('#jpL').textContent = `รหัสผ่านของ "${r.n}"`; $('#jp').value = ''; $('#jpErr').textContent = ''; if (!$('#dPw').open) $('#dPw').showModal();
 }
 $('#dPw form').addEventListener('submit', async e => { e.preventDefault(); const r = door, pw = $('#jp').value.trim(), key = r && await Room.unlock(r.id, pw, r.chk); if (!key) { $('#jpErr').textContent = 'รหัสผ่านไม่ถูกต้อง'; return; } if (door !== r || !$('#dPw').open) return; $('#dPw').close(); join(r, key, pw); });
-$('#me').addEventListener('click', () => { if (closeLobby) closeLobby(); closeLobby = null; show('profile'); });
+for (const b of ['#me', '#bHome']) $(b).addEventListener('click', () => { if (closeLobby) closeLobby(); closeLobby = null; wanted = ''; show('profile'); });
 document.querySelectorAll('dialog .x').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $('#bMake').addEventListener('click', () => { $('#rn').value = `ห้องของ${myName()}`.slice(0, 30); $('#mkErr').textContent = ''; $('#dMake').showModal(); });
 $('#kind').addEventListener('change', () => { const l = $('[name=kind]:checked').value === 'lock'; $('#pwBox').hidden = !l; if (l) $('#rp').focus(); });
@@ -426,7 +436,7 @@ $('#dMake form').addEventListener('submit', async e => {
   try { await join({ id, n: $('#rn').value.trim() || `ห้องของ${myName()}`, lock, lim: +$('[name=lim]:checked').value }, await Net.makeKey(id, pw), pw, { made: true }); $('#dMake').close(); } finally { $('#mkGo').disabled = false; }
 });
 function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net'; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); }
-function local(m) { play(m); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
+function local(m) { play(m); online(); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
 $('#bBot').addEventListener('click', () => $('#dBot').showModal()); $('#bTwo').addEventListener('click', () => $('#dTwo').showModal());
 $('#dBot form').addEventListener('submit', () => { level = +$('[name=lv]:checked').value; local('bot'); });
 $('#dTwo form').addEventListener('submit', () => local('two'));
@@ -469,7 +479,7 @@ async function join(info, key, pw, opt = {}) {
   room = await Room.enter({ id: info.id, n: info.n, lock: !!info.lock, lim: info.lim || 0 }, key, cid, handlers);
   try { history.replaceState(null, '', '#' + info.id); } catch { /* sandboxed */ }
   if (opt.made) { note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); sitDown(0); } else if (!opt.chat) note(`เข้าห้อง ${info.n} แล้ว`);
-  save(); sync();
+  save(); sync(); online();
 }
 function leaveRoom() { if (!room) return; if (inGame()) end(1 - seat, 'give'); const r = room; seat = -1; setTimeout(() => r.leave(), 80); room = null; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ } }
 function sitDown(k) { if (!net() || seat >= 0 || owner(k)) return; seat = k; sat = Date.now(); room.push(); room.list(); rebuild(); save(); sync(); }
@@ -556,9 +566,9 @@ const old = store('sessionStorage', 'bc-play');
 (async () => {
   if (!old || !old.S || (wanted && old.room?.info.id !== wanted)) return;
   try {
-    small = await shrink(prof[0].a);
-    if (old.mode === 'net') { if (!old.room) return; Net.start(conn); wanted = ''; const r = old.room; await join(r.info, await Net.makeKey(r.info.id, r.pass), r.pass, { seat: r.seat, sat: r.sat, S: old.S, chat: old.chat, wins: old.wins }); }
-    else { play(old.mode); ({ level, wins, hist } = old); $('#title').textContent = mode === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; old.chat.forEach(m => { chat.push(m); draw(m); }); reset(old.S); think(); }
+    await pictures(); Net.start(conn);
+    if (old.mode === 'net') { if (!old.room) return; wanted = ''; const r = old.room; await join(r.info, await Net.makeKey(r.info.id, r.pass), r.pass, { seat: r.seat, sat: r.sat, S: old.S, chat: old.chat, wins: old.wins }); }
+    else { play(old.mode); online(); ({ level, wins, hist } = old); $('#title').textContent = mode === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; old.chat.forEach(m => { chat.push(m); draw(m); }); reset(old.S); think(); }
   } catch (e) { console.error(e); toLobby(); }
 })();
 }

@@ -17,6 +17,31 @@ const Lobby = {
     return () => { off(); stop(); };
   }
 };
+// Everyone who has the game open, for the lobby's side list.
+const People = {
+  // self() -> {n, a, k: 'lobby'|'room'|'lock'|'bot'|'two', r: room name}; clean(msg) -> checked fields or null
+  start(cid, self, clean, cb) {
+    if (this.push) return this.push();
+    const all = new Map(); let last = 0, full = 0, asked = 0, shown = '', later = 0;
+    const say = pic => { const me = self(), t = Date.now(); last = t; if (pic || me.a !== shown) { full = t; shown = me.a; } else delete me.a; Net.pub('people', { t: 'p', f: cid, ...me }); };
+    const hi = () => { asked = Date.now(); Net.pub('people', { t: 'hi', f: cid }); };
+    const list = () => cb([...all.values()]);
+    Net.on('people', m => {
+      const f = m.f; if (typeof f !== 'string' || !/^[0-9a-f]{12}$/.test(f) || f === cid) return;
+      if (m.t === 'hi') { if (!later) later = setTimeout(() => { later = 0; say(true); }, Math.max(0, 1500 - (Date.now() - full))); return; } // many newcomers, one answer
+      if (m.t === 'bye') { if (all.delete(f)) list(); return; }
+      const had = all.get(f);
+      if (m.t !== 'p' || (!had && all.size >= 200)) return;
+      if (m.a === undefined) { if (!had && Date.now() - asked > 3000) hi(); m.a = had ? had.a : 'p1'; }
+      const p = clean(m); if (!p) return;
+      all.set(f, { ...p, c: f, at: Date.now() });
+      if (!had || ['n', 'a', 'k', 'r'].some(x => had[x] !== p[x])) list();
+    }, null, () => { hi(); say(true); });
+    Net.tick(() => { const t = Date.now(); if (t - last > 8000) say(); let ch = 0; for (const [k, p] of all) if (t - p.at > 26000) { all.delete(k); ch = 1; } if (ch) list(); });
+    addEventListener('pagehide', () => Net.pub('people', { t: 'bye', f: cid })); addEventListener('pageshow', e => { if (e.persisted) { hi(); say(true); } });
+    this.push = () => { say(); list(); }; hi(); say(true); list();
+  }
+};
 const Room = {
   // Checks a password against the room's lobby entry; gives back the key, or null.
   async unlock(id, pw, chk) { const key = await Net.makeKey(id, pw); if (!chk) return key; try { return await Net.unseal(chk, key) === id ? key : null; } catch { return null; } },
