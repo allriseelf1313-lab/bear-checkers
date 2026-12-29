@@ -409,7 +409,7 @@ $('#pform').addEventListener('submit', async e => {
 /* ---------- levels, tickets and frames ---------- */
 let gainT, pulling = false;
 function sparkle(n = 70) { // paper confetti over everything
-  if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); ($('#dLuck').open ? $('#dLuck') : body).append(c);
+  if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); ($('#dFit').open ? $('#dFit') : $('#dLuck').open ? $('#dLuck') : body).append(c);
   const bits = Array.from({ length: n }, (_, i) => ({ x: w * (i % 2 ? .1 : .9), y: h * .75, vx: (i % 2 ? 1 : -1) * w * (.1 + Math.random() * .75), vy: -h * (.7 + Math.random() * .8), c: ['#ff5fa2', '#39a9ff', '#ffd02e', '#58c18c', '#b48cff'][i % 5], a: Math.random() * 6, s: 5 + Math.random() * 6 }));
   const step = now => { const t = (now - t0) / 1000; x.clearRect(0, 0, w, h); if (t > 2.8) return c.remove(); x.globalAlpha = Math.min(1, (2.8 - t) * 1.5); for (const b of bits) { x.save(); x.translate(b.x + b.vx * t * .7, b.y + b.vy * t + h * .75 * t * t); x.rotate(b.a + t * 6); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2 * Math.abs(Math.cos(b.a + t * 9)) + 1); x.restore(); } requestAnimationFrame(step); };
   requestAnimationFrame(step);
@@ -418,7 +418,7 @@ function sparkle(n = 70) { // paper confetti over everything
 function reward(won, none) {
   if (won) sparkle(); if (none) return;
   readLuck(); const n = won ? 15 : 5, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
-  cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
+  if (won) spa.won(); cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
 }
 function cheer(r, title, line) {
   const g = $('#gain'); g.querySelector('b').textContent = title; g.querySelector('small').textContent = line + (r.tk ? ` · ตั๋วกาชา ${r.tk} ใบ` : '') + (r.gem ? ` · เพชร ${r.gem}` : '') + r.frames.map(i => ` · กรอบ${Frames.list[i].n}`).join(''); bar(g.querySelector('.xp')); g.hidden = false; clearTimeout(gainT); gainT = setTimeout(() => g.hidden = true, r.up ? 7000 : 4500); if (r.up) setTimeout(() => beep(660, 880, 1100, 1320), 500);
@@ -475,10 +475,11 @@ function luckSay(t) { const e = $('#lkNote'); e.textContent = t; e.hidden = fals
 document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = GEM;
 $('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
 // The hot spring gets what it needs from here.
-const spa = Spa({ $, el, cid, store, toast, beep, name: myName, pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, home: () => { show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: openLuck,
+const spa = Spa({ $, el, cid, store, toast, beep, name: myName, pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, home: () => { show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: openLuck, day: today, sparkle, calm,
+  spend: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; },
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
   soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
-$('#gS').addEventListener('click', () => spa.enter()); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
+$('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.openFit()); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
 
 /* ---------- who is online ---------- */
 const WHERE = { spa: () => 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };

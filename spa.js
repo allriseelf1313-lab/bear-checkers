@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261229-14'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261229-15'};
 const W = 1199, H = 1312, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -13,7 +13,7 @@ const SHIRT = [null, [255, 178, 206], [160, 214, 250], [255, 226, 130], [170, 23
 const SHORTS = [null, [44, 66, 128], [132, 136, 150], [130, 84, 54], [178, 54, 74], [54, 118, 88]];
 const HEADS = ['ไม่ใส่', 'ผ้าขนหนู', 'ดอกซากุระ', 'หูหมี'];
 const PARTS = [['h', 'สีผม', HAIR, [58, 46, 48]], ['k', 'สีผิว', SKIN], ['s', 'สีเสื้อ', SHIRT, [240, 238, 244]], ['p', 'สีกางเกง', SHORTS, [48, 46, 50]]];
-const cleanLook = c => c && typeof c === 'object' ? { g: c.g === 'f' ? 'f' : 'm', h: int(c.h, HAIR.length) ? c.h : 0, k: int(c.k, SKIN.length) ? c.k : 0, s: int(c.s, SHIRT.length) ? c.s : 0, p: int(c.p, SHORTS.length) ? c.p : 0, a: int(c.a, HEADS.length) ? c.a : 0 } : null;
+const cleanLook = c => c && typeof c === 'object' ? { w: Outfit.clean(c.g === 'f' ? 'f' : 'm', c.w), g: c.g === 'f' ? 'f' : 'm', h: int(c.h, HAIR.length) ? c.h : 0, k: int(c.k, SKIN.length) ? c.k : 0, s: int(c.s, SHIRT.length) ? c.s : 0, p: int(c.p, SHORTS.length) ? c.p : 0, a: int(c.a, HEADS.length) ? c.a : 0 } : null;
 const lookKey = c => c.g + c.h + c.k + c.s + c.p, sheets = {}, dyed = new Map();
 // Dark cloth and hair keep their shading: the painted brightness decides how much of the new colour shows.
 function dye(c) {
@@ -49,6 +49,7 @@ const piece = (x, img, p, dx = 0, dy = 0) => x.drawImage(img, p[0], p[1], p[2], 
 function turned(x, px, py, a, f, sy = 1) { x.save(); x.translate(px, py); x.rotate(a); if (sy !== 1) x.scale(1, sy); x.translate(-px, -py); f(); x.restore(); }
 // Feet at 0,0, one unit = one pixel of the painting. pose: dir f b r l, walk 0..1, step (radians), act, t, blink 0..1, look [x,y], tilt.
 function figure(x, look, q) {
+  if (look.w && Outfit.draw(x, look.g, look.w, q)) return; // until an outfit has loaded, the starter clothes show
   const img = dye(look); if (!img) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, dance = q.act === 'dance' ? q.k : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
   x.save(); x.scale((q.dir === 'l' ? -1 : 1) * (q.flip || 1), 1);
   const hop = dance * Math.abs(Math.sin(t * 7)) * 16, bob = w * (.5 + .5 * Math.cos(q.step * 2)) * 5 + hop - sit * 62; x.translate(0, -R.foot);
@@ -233,7 +234,7 @@ function hear(m) {
   if (m.t === 'c') { const s = text(m.x, 100); if (had && s && !muted.has(f)) speak(had, s); return; }
   if (m.t !== 's' || !had && all.size >= 30) return; const look = cleanLook(m.c), n = text(m.n, 20) || 'เพื่อน', ok = v => Number.isFinite(v) && v >= 0 && v <= H; if (!look || !ok(m.x) || !ok(m.y) || !Array.isArray(m.e) || !ok(m.e[0]) || !ok(m.e[1])) return;
   let p = had; if (!p) { p = person(f, n, look, ...nearest(m.x, m.y)); all.set(f, p); note(`${n} เข้ามาที่บ่อน้ำพุร้อน`); count(); tell(); }
-  p.n = n; p.look = look; p.lv = Number.isInteger(m.l) && m.l > 0 && m.l < 1000 ? m.l : 1; p.gold = m.o === 1 ? 'gold' : ''; p.seen = Date.now();
+  p.n = n; p.look = look; Outfit.ready(look.g, look.w); p.lv = Number.isInteger(m.l) && m.l > 0 && m.l < 1000 ? m.l : 1; p.gold = m.o === 1 ? 'gold' : ''; p.seen = Date.now();
   const e = p.path[p.path.length - 1] || [p.x, p.y]; if (Math.hypot(e[0] - m.e[0], e[1] - m.e[1]) > 14) { if (Math.hypot(p.x - m.x, p.y - m.y) > 260) [p.x, p.y] = nearest(m.x, m.y), p.wet = kind(p.x, p.y) === 2 ? 1 : 0; go(p, ...m.e); }
   if (['wave', 'dance', 'sit'].includes(m.a) ? p.act !== m.a && !p.path.length : false) act(p, m.a); else if (!m.a && p.act === 'sit') p.act = '';
 }
@@ -242,9 +243,14 @@ function note(s) { const l = $('#spaLog'); l.append(el('p', 'n', s)); while (l.c
 function count() { $('#spaN').textContent = `${all.size + 1} คนที่นี่`; }
 
 /* ---------- coming and going ---------- */
-let look = cleanLook(app.store('localStorage', 'bc-char'));
+let look = cleanLook(app.store('localStorage', 'bc-char')), fit;
+// Outfits and their tickets. Read again before every change, since another tab may have changed them.
+const readFit = () => fit = Outfit.load(app.store('localStorage', 'bc-fit'), app.rank()[0]), keepFit = () => app.store('localStorage', 'bc-fit', fit), wearNow = () => { if (look) look.w = fit.wear[look.g]; };
+function syncFit() { const had = app.store('localStorage', 'bc-fit'); readFit(); const n = Outfit.level(fit, app.rank()[0]); if (!had || n) keepFit(); if (n) app.toast(`ได้บัตรสุ่มชุด ${n} ใบจากเลเวลอัป`); wearNow(); if ($('#dFit').open) drawFit(); tickets(); }
+function won() { readFit(); if (Outfit.win(fit, app.day())) { keepFit(); app.toast('ชนะครั้งแรกของวัน ได้บัตรสุ่มชุด 1 ใบ'); tickets(); } }
+const tickets = () => { for (const b of document.querySelectorAll('.fitN')) b.textContent = fit.tk; };
 async function start() {
-  if (on) return; try { await ready(); } catch { app.toast('โหลดฉากไม่สำเร็จ ลองอีกครั้ง'); return app.home(); }
+  if (on) return; try { await Promise.all([ready(), Outfit.fetchSet(look.g, look.w).catch(() => 0)]); } catch { app.toast('โหลดฉากไม่สำเร็จ ลองอีกครั้ง'); return app.home(); }
   if (document.body.dataset.s !== 'spa') return; on = true; all.clear(); $('#spaLog').replaceChildren(); me = person(cid, app.name(), look, ...START); hud(); count(); fitView(true); last = performance.now() / 1000; soakMs = 0; soakAt = Date.now(); note('แตะที่ไหนก็ได้เพื่อเดินไป แตะในบ่อเพื่อลงแช่');
   off = [Net.on(T, hear, null, () => { Net.pub(T, { t: 'hi', f: cid }); tell(); }), Net.tick(() => { if (Date.now() - sentAt > 7000) tell(true); for (const [k, p] of all) if (Date.now() - p.seen > 24000) { all.delete(k); count(); } })]; const iv = setInterval(soakTick, 500); off.push(() => clearInterval(iv));
   Net.pub(T, { t: 'hi', f: cid }); tell(true); requestAnimationFrame(frame);
@@ -252,7 +258,7 @@ async function start() {
 function stop() { if (!on) return; Net.pub(T, { t: 'bye', f: cid }); on = false; clearTimeout(sendT); off.forEach(f => f()); off = []; all.clear(); document.body.classList.remove('clean'); }
 addEventListener('pagehide', () => { if (on) Net.pub(T, { t: 'bye', f: cid }); });
 function enter() { if (!look) return edit(true); app.show('spa'); start(); }
-function hud() { if (!me) return; const [lv, gold, xp, need, gem, tk] = app.rank(); me.lv = lv; me.gold = gold; me.n = app.name(); $('#spaMe').src = app.pic(); $('#spaLv').textContent = `Lv.${lv}`; $('#spaXp').textContent = `${xp} / ${need}`; $('#spaBar i').style.width = xp / need * 100 + '%'; $('#spaGem').textContent = gem.toLocaleString('en'); $('#spaTk').textContent = tk; }
+function hud() { syncFit(); if (!me) return; const [lv, gold, xp, need, gem, tk] = app.rank(); me.lv = lv; me.gold = gold; me.n = app.name(); $('#spaMe').src = app.pic(); $('#spaLv').textContent = `Lv.${lv}`; $('#spaXp').textContent = `${xp} / ${need}`; $('#spaBar i').style.width = xp / need * 100 + '%'; $('#spaGem').textContent = gem.toLocaleString('en'); $('#spaTk').textContent = tk; }
 cv.addEventListener('click', e => {
   if (!on) return; if (document.body.classList.contains('clean')) return document.body.classList.remove('clean'); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / view.s + view.x, y = (e.clientY - r.top) / view.s + view.y;
   const hit = [...all.values()].sort((a, b) => b.y - a.y).find(p => Math.abs(p.x - x) < 90 * size(p.y) && y < p.y && y > headY(p)); $('#spaWho').hidden = true; if (hit) return card(hit);
@@ -263,7 +269,7 @@ function card(p) { const c = $('#spaWho'), b = el('button', '', muted.has(p.c) ?
 function sayIt(s) { s = text(s, 100); if (!s) return; speak(me, s); Net.pub(T, { t: 'c', f: cid, x: s }); }
 $('#spaForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#spaMsg'); sayIt(i.value); i.value = ''; });
 document.querySelectorAll('#spaActs [data-act]').forEach(b => b.addEventListener('click', () => { if (!on) return; const a = b.dataset.act; me.path = []; if (me.wet && a === 'sit') return app.toast('แช่น้ำอยู่แล้ว นั่งสบาย ๆ ได้เลย'); me.dir = 'f'; me.act === a ? me.act = '' : act(me, a); tell(); }));
-$('#spaDress').addEventListener('click', () => edit(false)); $('#spaBack').addEventListener('click', () => app.home()); $('#spaHome').addEventListener('click', () => app.first()); $('#spaLuck').addEventListener('click', () => app.luck());
+$('#spaFit').addEventListener('click', () => openFit()); $('#spaDress').addEventListener('click', () => edit(false)); $('#spaBack').addEventListener('click', () => app.home()); $('#spaHome').addEventListener('click', () => app.first()); $('#spaLuck').addEventListener('click', () => app.luck());
 $('#spaHide').addEventListener('click', () => { document.body.classList.add('clean'); app.toast('แตะจอเพื่อแสดงปุ่มอีกครั้ง'); });
 const AIR = [['eve', 'ยามเย็น'], ['night', 'กลางคืน'], ['snow', 'หิมะตก'], ['day', 'กลางวัน']]; air = app.store('localStorage', 'bc-air') || 'eve'; if (!AIR.some(a => a[0] === air)) air = 'eve';
 $('#spaAir').addEventListener('click', () => { const i = (AIR.findIndex(a => a[0] === air) + 1) % AIR.length; air = AIR[i][0]; app.store('localStorage', 'bc-air', air); app.toast(`บรรยากาศ: ${AIR[i][1]}`); });
@@ -271,15 +277,61 @@ $('#spaCam').addEventListener('click', () => { if (!on) return; cv.toBlob(b => {
 
 /* ---------- making a character ---------- */
 let draft = null, first = false, turn = 0, previewOn = false; const dlg = $('#dChar'), pv = $('#charView');
-async function edit(isFirst) { first = isFirst; draft = { ...(look || { g: 'm', h: 0, k: 0, s: 0, p: 0, a: 0 }) }; turn = 0; choices(); dlg.showModal(); try { await ready(); } catch { dlg.close(); return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!previewOn) { previewOn = true; requestAnimationFrame(preview); } }
+async function edit(isFirst) { first = isFirst; readFit(); draft = { ...(look || { g: 'm', h: 0, k: 0, s: 0, p: 0, a: 0 }) }; draft.w = fit.wear[draft.g]; turn = 0; choices(); dlg.showModal(); try { await ready(); } catch { dlg.close(); return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!previewOn) { previewOn = true; requestAnimationFrame(preview); } }
 function preview(now) { if (!dlg.open) { previewOn = false; return; } const t = now / 1000, x = pv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pv.width, pv.height); const s = pv.height / 640; x.translate(pv.width / 2, pv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill(); const c = t % 9, w = c > 3 && c < 6 ? 1 : 0; figure(x, draft, { dir: 'frbl'[turn], walk: w, step: t * 9, act: c > 7 ? 'wave' : '', k: clamp((c - 7) * 4, 0, 1), t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .03 }); requestAnimationFrame(preview); }
 const css = (key, c, base) => key === 'k' ? `rgb(${[252, 224, 206].map((v, i) => Math.min(255, v * (c ? c[i] : 1))).join()})` : `rgb(${(c || base).join()})`;
 function choices() {
   const row = (name, items) => { const f = el('fieldset'), l = el('legend', '', name); f.append(l, ...items); return f; }, btn = (cls, on, label, f) => { const b = el('button', cls); b.type = 'button'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', label); b.addEventListener('click', () => { f(); choices(); }); return b; };
   const word = (t, on, f) => { const b = btn('wd', on, t, f); b.textContent = t; return b; };
-  $('#charPick').replaceChildren(row('ตัวละคร', [word('ชาย', draft.g === 'm', () => draft.g = 'm'), word('หญิง', draft.g === 'f', () => draft.g = 'f')]), ...PARTS.map(([k, n, list, base]) => row(n, list.map((c, i) => { const b = btn('sw', draft[k] === i, `${n}แบบ ${i + 1}`, () => draft[k] = i); b.style.background = css(k, c, base); return b; }))), row('บนหัว', HEADS.map((h, i) => word(h, draft.a === i, () => draft.a = i))));
+  // What is put on here is only kept once the button is pressed.
+  const g = draft.g, own = fit.own[g].slice().sort((a, b) => a - b), to = n => () => { draft.g = n; draft.w = fit.wear[n]; }, dress = f => { fit.wear[g] = draft.w; f(); draft.w = fit.wear[g]; Outfit.ready(g, draft.w); };
+  const suit = i => { const b = btn('ft', i ? !!draft.w && draft.w.every(n => n === i) : !draft.w, i ? Outfit.NAMES[g][i - 1] : 'ชุดเริ่มต้น', () => dress(() => Outfit.all(fit, g, i))); b.title = i ? Outfit.NAMES[g][i - 1] : 'ชุดเริ่มต้น'; if (i) b.append(shot(g, i)); else b.textContent = 'ชุดเริ่มต้น'; return b; };
+  const more = el('button', 'go'); more.type = 'button'; more.append('สุ่มชุดใหม่ · บัตร ', el('span', 'fitN', String(fit.tk)), ' ใบ'); more.addEventListener('click', () => openFit(draft.g));
+  const wardrobe = row(`ชุดของฉัน (${own.length}/${Outfit.COUNT[g]})`, [suit(0), ...own.map(suit), more]);
+  const mix = Outfit.SLOTS.map((n, s) => {
+    const l = el('div', 'mix'), at = draft.w ? own.indexOf(draft.w[s]) : -1, step = (d, t) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-label', `${n} ${d < 0 ? 'ก่อนหน้า' : 'ถัดไป'}`); b.addEventListener('click', () => { dress(() => Outfit.put(fit, g, s, own[(at + d + own.length) % own.length])); choices(); $('#charPick').querySelectorAll('.mix')[s].children[d < 0 ? 1 : 3].focus(); }); return b; };
+    l.append(el('b', '', n), step(-1, '‹'), el('span', '', at < 0 ? '' : Outfit.NAMES[g][own[at] - 1]), step(1, '›')); return l;
+  });
+  $('#charPick').replaceChildren(row('ตัวละคร', [word('ชาย', g === 'm', to('m')), word('หญิง', g === 'f', to('f'))]), wardrobe, ...(draft.w ? own.length > 1 ? [row('สลับทีละชิ้น', mix)] : [el('p', 'tiny', 'มีครบ 2 ชุดเมื่อไร จะสลับผม เสื้อ กางเกง รองเท้า ข้ามชุดกันได้')] : [...PARTS.map(([k, n, list, base]) => row(n, list.map((c, i) => { const b = btn('sw', draft[k] === i, `${n}แบบ ${i + 1}`, () => draft[k] = i); b.style.background = css(k, c, base); return b; }))), row('บนหัว', HEADS.map((h, i) => word(h, draft.a === i, () => draft.a = i)))]));
 }
 $('#charTurn').addEventListener('click', () => turn = (turn + 1) % 4);
-$('#charOk').addEventListener('click', () => { look = cleanLook(draft); app.store('localStorage', 'bc-char', look); dlg.close(); if (on) { me.look = look; tell(); } else if (first) enter(); });
-return { enter, stop, hud, edit, on: () => on, look: () => look, test: { figure, ready, view: () => view, route, kind, nearest, size, me: () => me, all } };
+$('#charOk').addEventListener('click', () => { const w = draft.w; readFit(); fit.wear[draft.g] = Outfit.clean(draft.g, w); keepFit(); look = cleanLook(draft); wearNow(); app.store('localStorage', 'bc-char', look); dlg.close(); if (on) { me.look = look; tell(); } else if (first) enter(); });
+
+/* ---------- drawing outfits ---------- */
+const df = $('#dFit'), fv = $('#fitView'); let fg = 'm', drawn = 0, busy = false, fitOn = false, shownAt = 0;
+const shot = (g, i) => { const e = el('i', 'shot'), t = Outfit.thumb(g, i); e.style.backgroundPosition = `${t.x}% ${t.y}%`; return e; };
+function openFit(g) { readFit(); fg = g || (look ? look.g : 'm'); drawn = 0; drawFit(); if (!df.open) df.showModal(); df.scrollTop = 0; if (!fitOn) { fitOn = true; requestAnimationFrame(fitFrame); } }
+function drawFit() {
+  const own = fit.own[fg], all = Outfit.COUNT[fg], full = own.length >= all; tickets(); $('#fitGem').textContent = app.rank()[4].toLocaleString('en');
+  $('#fitM').setAttribute('aria-pressed', fg === 'm'); $('#fitF').setAttribute('aria-pressed', fg === 'f'); $('#fitGo').disabled = busy || full || fit.tk < 1; $('#fitM').disabled = $('#fitF').disabled = busy;
+  $('#fitGo b').textContent = full ? 'สะสมครบทุกชุดแล้ว' : 'สุ่ม 1 ชุด'; $('#fitWhy').textContent = full ? '' : fit.tk < 1 ? 'บัตรหมดแล้ว ดูวิธีรับบัตรด้านล่าง' : `ได้ชุดใหม่แน่นอน ไม่มีชุดซ้ำ เหลืออีก ${all - own.length} ชุด`;
+  $('#fitSwap').disabled = busy || app.rank()[4] < Outfit.PRICE; $('#fitN2').textContent = `ชุด${fg === 'm' ? 'ผู้ชาย' : 'ผู้หญิง'} (${own.length}/${all})`;
+  $('#fitAll').replaceChildren(...Outfit.NAMES[fg].map((n, k) => { const i = k + 1, has = own.includes(i), b = el('button', `ft${has ? '' : ' no'}`); b.type = 'button'; b.setAttribute('aria-pressed', drawn === i); b.setAttribute('aria-label', has ? n : `ชุดที่ ${i} ยังไม่มี`); b.title = has ? n : 'ยังไม่มี'; b.append(shot(fg, i)); b.disabled = !has || busy; b.addEventListener('click', () => showFit(i)); return b; }));
+  $('#fitWear').hidden = !drawn || busy; $('#fitName').textContent = busy ? 'กำลังสุ่ม…' : drawn ? Outfit.NAMES[fg][drawn - 1] : 'ใครจะออกมานะ';
+}
+function showFit(i) { drawn = i; shownAt = performance.now(); Outfit.ready(fg, [i, i, i, i]); drawFit(); df.scrollTop = 0; }
+async function pullFit() {
+  if (busy) return; readFit(); const i = Outfit.pull(fit, fg); if (!i) return drawFit(); keepFit(); busy = true; drawn = 0; drawFit(); app.beep(440, 520, 620);
+  await Promise.all([Outfit.fetchSet(fg, [i, i, i, i]).catch(() => 0), new Promise(r => setTimeout(r, app.calm ? 100 : 1500))]);
+  busy = false; readFit(); showFit(i); app.sparkle(100); app.beep(660, 880, 1100, 1320); $('#fitSay').textContent = `ได้ชุด ${Outfit.NAMES[fg][i - 1]}`;
+}
+function fitFrame(now) {
+  if (!df.open) { fitOn = false; return; } const t = now / 1000, x = fv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fv.width, fv.height); x.translate(fv.width / 2, fv.height * .93); const s = fv.height / 640; x.scale(s, s);
+  if (drawn) {
+    const a = (now - shownAt) / 1000, c = a % 8, dir = c < 3 ? 'f' : c < 4 ? 'l' : c < 5 ? 'b' : c < 6 ? 'r' : 'f', k = Math.min(1, a * 3); x.fillStyle = 'rgba(40,20,60,.3)'; x.beginPath(); x.ellipse(0, 0, 100, 18, 0, 0, TAU); x.fill(); x.scale(k, k); const i = drawn;
+    if (!Outfit.draw(x, fg, [i, i, i, i], { dir, flip: 1, walk: c > 3 && c < 6 ? 1 : 0, step: t * 9, act: c < 2.4 && c > .3 ? 'wave' : '', k: clamp((c - .3) * 4, 0, 1), t, blink: t % 3.2 < .16 ? 1 : 0, look: [0, 0], tilt: Math.sin(t) * .03, warm: 0 })) { x.fillStyle = '#fff'; x.font = '600 30px Mali, sans-serif'; x.textAlign = 'center'; x.fillText('กำลังโหลด…', 0, -260); }
+  } else { // the gift the outfit jumps out of
+    const j = busy && !app.calm ? 1 : 0, sh = j * Math.sin(t * 38) * .07, h = 1 + j * Math.sin(t * 17) * .04; x.fillStyle = 'rgba(40,20,60,.3)'; x.beginPath(); x.ellipse(0, 0, 150, 22, 0, 0, TAU); x.fill(); x.rotate(sh); x.scale(1, h); x.lineJoin = 'round'; x.lineWidth = 8; x.strokeStyle = '#8a3f78';
+    const b = (a, c, w, q, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(a, c, w, q, 14); x.fill(); x.stroke(); }; b(-125, -210, 250, 210, '#ffb7d5'); b(-145, -270 - j * Math.abs(Math.sin(t * 9)) * 14, 290, 70, '#ff8fbd'); x.fillStyle = '#ffe27a'; x.fillRect(-22, -206, 44, 202); x.fillRect(-22, -266 - j * Math.abs(Math.sin(t * 9)) * 14, 44, 62);
+    for (const m of [-1, 1]) { x.save(); x.translate(0, -272); x.scale(m, 1); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(30, -80, 120, -70, 96, -14); x.bezierCurveTo(80, 12, 30, 8, 0, 0); x.fillStyle = '#ffe27a'; x.fill(); x.strokeStyle = '#c98a1a'; x.stroke(); x.restore(); }
+    x.fillStyle = '#8a3f78'; x.font = '700 92px Mali, sans-serif'; x.textAlign = 'center'; x.fillText('?', -72, -70); x.fillText('?', 74, -70);
+  }
+  requestAnimationFrame(fitFrame);
+}
+$('#fitGo').addEventListener('click', pullFit); for (const [id, g] of [['#fitM', 'm'], ['#fitF', 'f']]) $(id).addEventListener('click', () => { fg = g; drawn = 0; drawFit(); });
+$('#fitSwap').addEventListener('click', () => { if (busy) return; readFit(); if (app.spend(Outfit.PRICE)) { fit.tk++; keepFit(); app.beep(660, 880); app.toast(`แลกเพชร ${Outfit.PRICE} เป็นบัตรสุ่มชุด 1 ใบแล้ว`); } drawFit(); });
+$('#fitWear').addEventListener('click', () => { if (!drawn) return; readFit(); Outfit.all(fit, fg, drawn); keepFit(); if (!look) { df.close(); return edit(true).then(() => { draft.g = fg; draft.w = fit.wear[fg]; choices(); }); } look = { ...look, g: fg, w: fit.wear[fg] }; app.store('localStorage', 'bc-char', look); if (on) { me.look = look; tell(); } if (dlg.open) { draft = { ...draft, g: fg, w: look.w }; choices(); } df.close(); app.toast(`ใส่ชุด${Outfit.NAMES[fg][drawn - 1]}แล้ว`); });
+df.addEventListener('close', () => { if (dlg.open) { const w = draft.w; readFit(); fit.wear[draft.g] = Outfit.clean(draft.g, w) || 0; choices(); } });
+syncFit();
+return { enter, stop, won, openFit, hud, edit, on: () => on, look: () => look, test: { fit: () => fit, figure, ready, view: () => view, route, kind, nearest, size, me: () => me, all } };
 };
