@@ -9,12 +9,12 @@ let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.hid
 const COLOR = ['ชมพู', 'เหลือง'];
 
 /* ---------- state ---------- */
-// Profile picture: "p0".."p4" = a drawn one, otherwise a data URI.
+// Profile picture: "p0".."p8" = a drawn one, otherwise a data URI.
 const saved = store('localStorage', 'bc-me') || {};
 const prof = [Object.assign({ n: '', a: 'p1' }, saved.a), Object.assign({ n: '', a: 'p3' }, saved.b)];
 let face = saved.face !== false, sound = saved.sound !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
 const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
-const src = a => /^p[0-4]$/.test(a) ? Art.presets[+a[1]] : a;
+const src = a => /^p[0-8]$/.test(a) ? Art.presets[+a[1]] : a;
 const cid = store('sessionStorage', 'bc-id') || uid(); store('sessionStorage', 'bc-id', cid);
 let mode = null, level = 1, wins = [0, 0], chat = [], hist = [], speaker = 0, small = 'p1';
 let S, sel = null, prog = null, busy = false, epoch = 0, hint = null, talk = [null, null], turnAt = Date.now();
@@ -338,7 +338,7 @@ async function shrink(a) {
 }
 prof.forEach((p, i) => {
   const e = el('div', 'prof s' + i);
-  e.innerHTML = `<img class="av" alt="รูปโปรไฟล์"><div><label for="nm${i}">${i ? 'ชื่อผู้เล่น 2' : 'ชื่อของคุณ'}</label><input type="text" id="nm${i}" maxlength="20" autocomplete="off" placeholder="ตั้งชื่อเล่น"></div><div class="pick">${Art.presets.map((s, k) => `<button type="button" data-k="p${k}" aria-label="ตัวละครแบบที่ ${k + 1}"><img src="${s}" alt=""></button>`).join('')}<label class="up"><input type="file" id="f${i}" accept="image/*">เลือกรูปจากเครื่อง</label></div><p class="err" style="grid-column:1/-1;margin:0" role="status"></p>`;
+  e.innerHTML = `<img class="av" alt="รูปโปรไฟล์"><div><label for="nm${i}">${i ? 'ชื่อผู้เล่น 2' : 'ชื่อของคุณ'}</label><input type="text" id="nm${i}" maxlength="20" autocomplete="off" placeholder="ตั้งชื่อเล่น"></div><div class="pick">${Art.menu.map(([k, name]) => `<button type="button" data-k="p${k}" title="${name}" aria-label="${name}"><img src="${Art.presets[k]}" alt=""></button>`).join('')}<label class="up"><input type="file" id="f${i}" accept="image/*">เลือกรูปจากเครื่อง</label></div><p class="err" style="grid-column:1/-1;margin:0" role="status"></p>`;
   $('#p' + i).append(e);
   const err = e.querySelector('.err'), show = () => { e.querySelector('.av').src = src(p.a); e.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === p.a)); };
   const set = a => { p.a = a; err.textContent = ''; show(); saveMe(); }, nm = e.querySelector('input[type=text]');
@@ -425,7 +425,7 @@ function cleanState(s) {
 const handlers = {
   self: () => ({ n: myName(), a: small, seat, sat, dr: offer, m: msgs, s: S.p ? { ...S, b: S.b.join('') } : null }),
   listing: () => ({ s: [0, 1].map(i => owner(i) ? 1 : 0), p: room && !room.info.lock ? [0, 1].map(i => player(i)?.n || '') : ['', ''], play: live() }),
-  clean: m => typeof m.a === 'string' && (/^p[0-4]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,6000}$/.test(m.a)) && Number.isInteger(m.q)
+  clean: m => typeof m.a === 'string' && (/^p[0-8]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,6000}$/.test(m.a)) && Number.isInteger(m.q)
     ? { n: str(m.n, 20).trim() || 'เพื่อน', a: m.a, seat: int(m.seat, -1, 1) ? m.seat : -1, sat: Number.isFinite(m.sat) ? m.sat : Infinity, dr: str(m.dr, 12), s: cleanState(m.s), m: Array.isArray(m.m) ? m.m.slice(-8) : [] } : null,
   event(kind, m) {
     if (kind === 'join') { note(`${m.n} เข้าห้อง`); beep(660, 880); if (Math.random() < .5) bearSay(`สวัสดี ${m.n}`); }
