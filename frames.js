@@ -71,11 +71,11 @@ const Frames = (() => {
   // What some levels bring besides the usual ticket. frame = a new frame of at least that rank.
   const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0 });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
-    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day };
+    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0 };
   }
   function complete(s) { if (s.all || Object.keys(s.own).length < list.length) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.
@@ -88,6 +88,10 @@ const Frames = (() => {
     s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
   }
   function daily(s, day) { if (s.day === day) return false; s.day = day; s.tk++; return true; }
+  // Soaking in the hot spring: 2 exp every 30 seconds, at most 120 a day, however many tabs are open.
+  const SOAK = { give: 2, every: 30, max: 120 };
+  const soakLeft = (s, day) => SOAK.max - (s.sd === day ? s.sn : 0);
+  function soak(s, day, now) { if (soakLeft(s, day) <= 0 || Math.abs(now - s.st) < (SOAK.every - 2) * 1000) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give; s.st = now; return gain(s, SOAK.give); }
   function swap(s) { if (s.gem < PRICE) return false; s.gem -= PRICE; s.tk++; return true; }
   function one(s, rnd, min) {
     s.tk--; s.g++; const x = rnd() * 100; let t = x < ODDS[3] ? 3 : x < ODDS[3] + ODDS[2] ? 2 : x < 100 - ODDS[0] ? 1 : 0;
@@ -101,6 +105,6 @@ const Frames = (() => {
     for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
     return { got, all: complete(s) };
   }
-  return { list, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull };
+  return { list, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;

@@ -418,7 +418,10 @@ function sparkle(n = 70) { // paper confetti over everything
 function reward(won, none) {
   if (won) sparkle(); if (none) return;
   readLuck(); const n = won ? 15 : 5, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
-  const g = $('#gain'); g.querySelector('b').textContent = r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม'; g.querySelector('small').textContent = `+${n} EXP${r.tk ? ` · ตั๋วกาชา ${r.tk} ใบ` : ''}${r.gem ? ` · เพชร ${r.gem}` : ''}${r.frames.map(i => ` · กรอบ${Frames.list[i].n}`).join('')}`; bar(g.querySelector('.xp')); g.hidden = false; clearTimeout(gainT); gainT = setTimeout(() => g.hidden = true, r.up ? 7000 : 4500); if (r.up) setTimeout(() => beep(660, 880, 1100, 1320), 500);
+  cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
+}
+function cheer(r, title, line) {
+  const g = $('#gain'); g.querySelector('b').textContent = title; g.querySelector('small').textContent = line + (r.tk ? ` · ตั๋วกาชา ${r.tk} ใบ` : '') + (r.gem ? ` · เพชร ${r.gem}` : '') + r.frames.map(i => ` · กรอบ${Frames.list[i].n}`).join(''); bar(g.querySelector('.xp')); g.hidden = false; clearTimeout(gainT); gainT = setTimeout(() => g.hidden = true, r.up ? 7000 : 4500); if (r.up) setTimeout(() => beep(660, 880, 1100, 1320), 500);
 }
 function dailyTicket() { readLuck(); if (!Frames.daily(luck, today())) return; keepLuck(); drawLuck(); toast('ได้ตั๋วกาชาฟรีประจำวัน 1 ใบ'); }
 function bar(e) { const k = Frames.need(luck.lv); e.firstElementChild.style.width = luck.exp / k * 100 + '%'; }
@@ -429,7 +432,7 @@ let at = 0; // the frame on the stage
 function drawLuck() {
   $('#mine img').src = src(myPic()); $('#mine b').textContent = `${myName()} · Lv ${luck.lv}`; $('#mine small').textContent = `EXP ${luck.exp}/${Frames.need(luck.lv)}`; bar($('#mine .xp')); $('#bLuck').textContent = `กาชากรอบรูป · ตั๋ว ${luck.tk}`;
   if ($('#p0 .av')) $('#p0 .av').src = src(myPic());
-  if (!$('#dLuck').open) return;
+  spa.hud(); if (!$('#dLuck').open) return;
   $('#lkMe').src = src(myPic()); $('#lkLv').textContent = `Lv. ${luck.lv}`; $('#lkXp').textContent = `${luck.exp} / ${Frames.need(luck.lv)}`; bar($('#lkBar'));
   if (!pulling) { $('#lkGem b').textContent = luck.gem.toLocaleString('en'); $('#lkTk b').textContent = luck.tk; }
   $('#lkGo').disabled = pulling || luck.tk < 1; $('#lkTen').disabled = pulling || luck.tk < 10;
@@ -469,13 +472,17 @@ $('#lkGo').addEventListener('click', () => pullFrames(1)); $('#lkTen').addEventL
 $('#lkTk').addEventListener('click', () => { if (pulling) return; readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); beep(660, 880); } luckSay(ok ? `แลกเพชร ${Frames.PRICE} เป็นตั๋ว 1 ใบแล้ว` : `ใช้เพชร ${Frames.PRICE} แลกตั๋วได้ 1 ใบ ตอนนี้เพชรยังไม่พอ`); drawLuck(); });
 $('#lkGem').addEventListener('click', () => luckSay('ได้เพชรเมื่อสุ่มได้กรอบซ้ำ และจากรางวัลเลเวล 20'));
 function luckSay(t) { const e = $('#lkNote'); e.textContent = t; e.hidden = false; clearTimeout(luckSay.t); luckSay.t = setTimeout(() => e.hidden = true, 3500); }
-document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = GEM;
+document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = GEM;
 $('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
-$('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
+// The hot spring gets what it needs from here.
+const spa = Spa({ $, el, cid, store, toast, beep, name: myName, pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, home: () => { show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: openLuck,
+  rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
+  soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
+$('#gS').addEventListener('click', () => spa.enter()); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
 
 /* ---------- who is online ---------- */
-const WHERE = { uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
-const myPlace = () => ({ n: myName(), a: tiny, fx: myFx(), k: !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : '' });
+const WHERE = { spa: () => 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
+const myPlace = () => ({ n: myName(), a: tiny, fx: myFx(), k: body.dataset.s === 'spa' ? 'spa' : !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : '' });
 let folks = [];
 const online = () => { inviteKeys().then(() => People.start(cid, () => ({ ...myPlace(), e: myKey.pub }), m => typeof m.a === 'string' && (m.a = bare(m.a), /^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: withFx(m.a, m.fx), k: m.k, r: str(m.r, 30), e: typeof m.e === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.e) ? m.e : '' } : null, list => {
   folks = list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th')); drawFolks();
@@ -529,7 +536,7 @@ async function pictures() { small = await shrink(prof[0].a); tiny = await shrink
 /* ---------- lobby ---------- */
 let closeLobby = null, rooms = [], LINK = /^#([wu]-)?([0-9a-f]{12})$/, wanted = '', since = 0, game = 'c';
 const linked = () => { const m = LINK.exec(location.hash); if (m) { wanted = m[2]; game = m[1] ? m[1][0] : 'c'; } return !!m; }; linked();
-const show = s => { if (s === 'games') { readLuck(); drawLuck(); } body.dataset.s = s; scrollTo(0, 0); };
+const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); } body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
 function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
