@@ -246,7 +246,7 @@ function draw(m) {
   while (log.children.length > 120) log.firstChild.remove();
   if (stick) log.scrollTop = log.scrollHeight;
 }
-function push(m) { chat.push(m); if (chat.length > 120) chat.shift(); draw(m); save(); }
+function push(m) { chat.push(m); if (chat.length > 120) chat.shift(); draw(m); save(); if (!m.note && !m.me) heardChat(m); }
 const note = t => push({ note: t }), clearChat = () => { chat = []; log.replaceChildren(); };
 const talkT = [];
 function post(side, who, t, mine, pic) {
@@ -294,6 +294,27 @@ $('#fpic').addEventListener('change', async e => {
 const vv = window.visualViewport;
 function room4kb() { const h = vv ? vv.height : innerHeight, typing = document.activeElement === msg && innerWidth <= 680; if (!typing) tall = Math.max(h, innerHeight); body.classList.toggle('kb', typing && h < tall * .78); document.documentElement.style.setProperty('--h', typing ? h + 'px' : '100dvh'); if (typing) { scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
 let tall = innerHeight; if (vv) vv.addEventListener('resize', room4kb); msg.addEventListener('focus', () => setTimeout(room4kb, 300)); msg.addEventListener('blur', () => setTimeout(room4kb, 60));
+
+/* ---------- phones: game and chat are two pages, swipe or tap to change ---------- */
+const pages = $('main'), phone = matchMedia('(max-width:680px)');
+let page = 0, unread = 0;
+function heardChat(m) { if (!phone.matches || page) return; unread++; $('#tChat small').textContent = `${m.n}: ${m.pic ? 'ส่งรูป' : /^\[\[/.test(m.t) ? 'ส่งสติกเกอร์' : m.t}`; drawTabs(); }
+function drawTabs() {
+  if (page) unread = 0; const n = $('#tChat i'); n.hidden = !unread; n.textContent = unread > 99 ? '99+' : unread; n.setAttribute('aria-label', `ข้อความใหม่ ${unread}`);
+  if (!unread) $('#tChat small').textContent = page ? 'ปัดขวากลับไปเกม' : 'ปัดซ้ายเพื่อเปิดแชท';
+  $('#tGame').setAttribute('aria-current', !page); $('#tChat').setAttribute('aria-current', !!page);
+}
+function goPage(i, now) { pages.scrollTo({ left: i * pages.clientWidth, behavior: now || calm ? 'auto' : 'smooth' }); if (now) { page = i; drawTabs(); } }
+pages.addEventListener('scroll', () => { const p = phone.matches && pages.scrollLeft > pages.clientWidth / 2 ? 1 : 0; if (p !== page) { page = p; if (!p) msg.blur(); drawTabs(); } }, { passive: true });
+phone.addEventListener('change', () => goPage(0, true));
+$('#tGame').addEventListener('click', () => goPage(0)); $('#tChat').addEventListener('click', () => goPage(1));
+// The game tab tells how the game stands, so nobody misses a turn while chatting.
+setInterval(() => {
+  if (!phone.matches || body.dataset.s !== 'game') return; let t, mine = false;
+  if (party()) { const k = mode === 'uno' ? '#u' : '#w'; t = [$(k + 'Top h2')?.textContent, $(k + 'Clock')?.textContent].filter(Boolean).join(' · '); mine = /^ตาของคุณ/.test(t); }
+  else if (S.over !== null) t = 'จบตานี้แล้ว'; else if (net() && !paired()) t = 'รอคนนั่งให้ครบ'; else { mine = mode !== 'two' && mySide() === S.t; t = mine ? 'ตาของคุณ' : `ตาของ ${nameOf(S.t)}`; }
+  const s = $('#tGame small'); if (s.textContent !== t) s.textContent = t; $('#tGame').classList.toggle('turn', mine && !!page);
+}, 400);
 
 /* ---------- New Year: banner and snow, until 15 January 2027 ---------- */
 const festive = Date.now() < new Date(2027, 0, 16).getTime(), snow = $('#snow'), flakes = [];
@@ -491,7 +512,7 @@ $('#dMake form').addEventListener('submit', async e => {
   const id = uid(); $('#mkGo').disabled = true;
   try { await join({ id, n: $('#rn').value.trim() || `ห้องของ${myName()}`, lock, g: game, lim: game !== 'c' ? 0 : +$('[name=lim]:checked').value }, await Net.makeKey(id, pw), pw, { made: true }); $('#dMake').close(); } finally { $('#mkGo').disabled = false; }
 });
-function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net' && !PARTY[m]; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); }
+function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net' && !PARTY[m]; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); unread = 0; $('#tGame small').textContent = ''; goPage(0, true); }
 function local(m) { play(m); online(); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
 $('#bSolo').addEventListener('click', () => joinParty({ id: uid(), n: `${titleOf(game)} กับบอท`, local: 1, g: game }, null, '', {})); $('#bBook').addEventListener('click', () => W.book()); $('#bRoles').addEventListener('click', () => W.book());
 $('#bBot').addEventListener('click', () => $('#dBot').showModal()); $('#bTwo').addEventListener('click', () => $('#dTwo').showModal());

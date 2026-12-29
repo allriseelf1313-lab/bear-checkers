@@ -4,13 +4,13 @@
 <meta name="description" content="หมากฮอสไทย Werewolf และอูโน่ พร้อมห้องแชท สร้างห้อง ชวนเพื่อน แล้วเล่นได้เลย ไม่ต้องสมัครสมาชิก">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mali:wght@600;700&family=Srisakdi:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261229-9">
+<link rel="stylesheet" href="style.css?v=20261229-10">
 <script>
 // Browsers keep a copy for 10 minutes. If version.txt is newer than this page, fetch the page afresh, once.
 (async () => {
   try {
     const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
-    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-9' || sessionStorage.getItem('bc-up') === v) return;
+    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-10' || sessionStorage.getItem('bc-up') === v) return;
     sessionStorage.setItem('bc-up', v);
     await fetch(location.pathname, { cache: 'reload' }); location.reload();
   } catch { /* offline: use what we have */ }
@@ -49,7 +49,8 @@
 <div id="say" hidden></div><button id="bear" aria-label="ทักทายหมีขาว"></button></div>
 <div id="typing" aria-live="off"></div><div id="stk" hidden></div>
 <form id="form"><button type="button" id="who"><img alt=""></button><button type="button" id="bStk" class="ic" aria-label="สติกเกอร์" aria-expanded="false"><img alt=""></button><label class="ic" id="pic"><input type="file" id="fpic" accept="image/*" aria-label="ส่งรูปในแชท"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" fill="#fff" stroke="#2f7fb5" stroke-width="2" stroke-linejoin="round"/><circle cx="8.500" cy="9.500" r="2" fill="#ffd44a"/><path d="M4 18l6-6 4 4 3-3 3 3v2z" fill="#ff8db7"/></svg></label><input type="text" id="msg" maxlength="160" autocomplete="off" placeholder="พิมพ์ข้อความ" aria-label="ข้อความ"><button class="go">ส่ง</button></form>
-</section></main></section>
+</section></main>
+<nav id="tabs" aria-label="สลับหน้าเกมกับแชท"><button type="button" id="tGame" aria-current="true"><b>เกม</b><small></small></button><button type="button" id="tChat"><b>แชท<i hidden></i></b><small></small></button></nav></section>
 <div id="sky" aria-hidden="true"><canvas id="snow"></canvas></div>
 
 <dialog id="dMake" aria-labelledby="h1"><form method="dialog"><h2 id="h1">สร้างห้อง</h2><label for="rn">ชื่อห้อง</label><input type="text" id="rn" maxlength="30" autocomplete="off">
@@ -75,5 +76,5 @@
 <dialog id="dLink" aria-labelledby="h8"><h2 id="h8">ชวนเพื่อน</h2><button type="button" class="go big" id="bCopy">คัดลอกลิงก์ห้อง</button><h3>คนที่ออนไลน์อยู่</h3><div id="guests"></div><div class="foot"><button class="x">ปิด</button></div></dialog>
 <div id="invite" role="alert" hidden><img alt=""><div><b></b><small></small></div><button id="invYes" class="go">ไปเล่น</button><button id="invNo">ไว้ก่อน</button></div>
 <div id="toast" role="status" hidden></div>
-<script src="mqtt.min.js?v=20261229-9"></script><script src="rules.js?v=20261229-9"></script><script src="art.js?v=20261229-9"></script><script src="net.js?v=20261229-9"></script><script src="room.js?v=20261229-9"></script><script src="wolf.js?v=20261229-9"></script><script src="wolf-ui.js?v=20261229-9"></script><script src="table.js?v=20261229-9"></script><script src="uno.js?v=20261229-9"></script><script src="uno-ui.js?v=20261229-9"></script><script src="game.js?v=20261229-9"></script>
+<script src="mqtt.min.js?v=20261229-10"></script><script src="rules.js?v=20261229-10"></script><script src="art.js?v=20261229-10"></script><script src="net.js?v=20261229-10"></script><script src="room.js?v=20261229-10"></script><script src="wolf.js?v=20261229-10"></script><script src="wolf-ui.js?v=20261229-10"></script><script src="table.js?v=20261229-10"></script><script src="uno.js?v=20261229-10"></script><script src="uno-ui.js?v=20261229-10"></script><script src="game.js?v=20261229-10"></script>
 </body></html>
