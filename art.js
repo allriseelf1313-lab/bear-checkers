@@ -1,4 +1,4 @@
-// All drawings: faces (avatars and stickers), walking bear, butterflies.
+// All drawings: faces (avatars and stickers), walking bear.
 const Art = (() => {
   const uri = s => 'data:image/svg+xml,' + encodeURIComponent(s);
   const L = '#4a5583';
@@ -63,6 +63,5 @@ ${mood === 'laugh' || mood === 'love' || mood === 'party' ? `<path d="M42 70h16q
 <circle cx="82" cy="13" r="8" fill="#fff" ${S}/><circle cx="82" cy="13" r="3.500" fill="#ffc3d9"/><circle cx="104" cy="12" r="8" fill="#fff" ${S}/><circle cx="104" cy="12" r="3.500" fill="#ffc3d9"/>
 <path d="M94 12c16 0 22 9 23 17 9 1 10 13 1 16-5 9-15 11-24 11-16 0-24-9-24-22s9-22 24-22z" fill="#fff" ${S}/>
 <circle cx="93" cy="32" r="3.500" fill="${L}"/><circle cx="110" cy="31" r="3.500" fill="${L}"/><ellipse cx="120" cy="35" rx="4.500" ry="3.500" fill="${L}"/><path d="M108 44q5 4 10-1" fill="none" stroke="${L}" stroke-width="2.500" stroke-linecap="round"/><ellipse cx="90" cy="42" rx="5.500" ry="3.500" fill="#ffabc8"/>${acc(k, k === 'hat' ? 92 : 82, k === 'hat' ? 10 : 13)}</g></g></svg>`;
-  const butterfly = (a, b) => `<svg class="bf" viewBox="0 0 26 24"><g>${wing(a, b)}</g><path d="M13 7v11M13 7l-3-4M13 7l3-4" stroke="${L}" stroke-width="1.500" stroke-linecap="round" fill="none"/></svg>`;
-  return { menu, wear, sit, nap, stickers, moods, presets, crown, walker, butterfly };
+  return { menu, wear, sit, nap, stickers, moods, presets, crown, walker };
 })();

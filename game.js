@@ -254,13 +254,13 @@ function post(side, who, t, mine, pic) {
   if (side >= 0) { talk[side] = pic ? 'ส่งรูป' : t.startsWith('[[') ? 'ส่งสติกเกอร์' : t; clearTimeout(talkT[side]); talkT[side] = setTimeout(() => { talk[side] = null; paint(); }, 5000); paint(); }
 }
 const LINES = {
-  hello: ['สวัสดี เรามาเล่นกันเถอะ', 'หวัดดีจ้า วันนี้อากาศดี ผีเสื้อเยอะเลย'],
+  hello: ['สวัสดี เรามาเล่นกันเถอะ', 'หวัดดีจ้า วันนี้อากาศดีจังเลย'],
   iEat: ['หม่ำ ๆ อร่อยจัง', 'ขอกินตัวนี้นะ', 'งั่ม!'], youEat: ['โอ๊ย หมากเรา', 'กินเก่งจังเลยนะ', 'ตานี้เราเผลอไปหน่อย'],
   myKing: ['เราได้ฮอสแล้ว เย้', 'มงกุฎสวยไหม'], yourKing: ['ว้าว ได้ฮอสแล้วเหรอ', 'น่ากลัวแล้วสิแบบนี้'],
   win: ['เราชนะ! เล่นอีกตาไหม', 'ชนะแล้ว แต่เธอเล่นดีมากเลย'], lose: ['แพ้แล้ว เธอเก่งมาก', 'ยอมเลย ขอแก้มือได้ไหม'], draw: ['เสมอกัน สูสีสุด ๆ'],
   praise: ['เขินเลย ขอบคุณนะ', 'เธอก็เก่งเหมือนกัน'], cute: ['เธอก็น่ารักนะ', 'ขอกอดทีหนึ่ง'], fun: ['ฮ่าฮ่าฮ่า', 'ขำอะไรน่ะ ขำด้วย'], sad: ['ไม่เป็นไรนะ เดี๋ยวก็พลิกกลับมาได้', 'เราอยู่ตรงนี้นะ สู้ ๆ'],
-  rules: ['ถ้ากินได้ต้องกินนะ เปิดเมนูแล้วดูกติกาได้เลย'], name: ['เราชื่อหมีขาว ชอบเดินเล่นกับผีเสื้อ'], hint: ['กดปุ่มขอคำใบ้ได้เลย ไม่ถือว่าโกง'], food: ['เราชอบปลากับน้ำผึ้ง', 'พูดเรื่องกินแล้วหิวเลย'], bye: ['บ๊ายบาย แล้วมาเล่นกันอีกนะ'], pic: ['รูปสวยจัง', 'ว้าว ขอดูใกล้ ๆ หน่อย'], sleep: ['ง่วงเหมือนกันเลย งีบไหม'], angry: ['โอ๋ ๆ ไม่งอนนะ'],
-  any: ['อื้ม ๆ ฟังอยู่นะ', 'จริงเหรอ เล่าต่อสิ', 'เห็นด้วยเลย', 'คุยไปเดินไปแบบนี้สนุกดี', 'ดูสิ ผีเสื้อบินผ่านไปแล้ว']
+  rules: ['ถ้ากินได้ต้องกินนะ เปิดเมนูแล้วดูกติกาได้เลย'], name: ['เราชื่อหมีขาว ชอบเดินเล่นในแชท'], hint: ['กดปุ่มขอคำใบ้ได้เลย ไม่ถือว่าโกง'], food: ['เราชอบปลากับน้ำผึ้ง', 'พูดเรื่องกินแล้วหิวเลย'], bye: ['บ๊ายบาย แล้วมาเล่นกันอีกนะ'], pic: ['รูปสวยจัง', 'ว้าว ขอดูใกล้ ๆ หน่อย'], sleep: ['ง่วงเหมือนกันเลย งีบไหม'], angry: ['โอ๋ ๆ ไม่งอนนะ'],
+  any: ['อื้ม ๆ ฟังอยู่นะ', 'จริงเหรอ เล่าต่อสิ', 'เห็นด้วยเลย', 'คุยไปเดินไปแบบนี้สนุกดี', 'วันนี้เดินเพลินเลย']
 };
 const KEYS = [[/สวัสดี|หวัดดี|ดีจ้า|ฮัลโหล|hello|\bhi\b/i, 'hello'], [/ใบ้|ช่วย|เดินไง|hint/i, 'hint'], [/กติกา|กฎ|เล่นยังไง|rule/i, 'rules'], [/ชื่อ/, 'name'], [/น่ารัก|รัก|cute|love/i, 'cute'], [/ง่วง|นอน|sleep/, 'sleep'], [/งอน|โกรธ|angry/, 'angry'], [/เก่ง|สุดยอด/, 'praise'], [/555|ฮ่า|ขำ|laugh|party|lol/i, 'fun'], [/เศร้า|แพ้|แย่|ร้องไห้|cry/i, 'sad'], [/กิน|หิว|ข้าว|ขนม/, 'food'], [/บาย|ไปก่อน|bye/i, 'bye']];
 function bot(k) { const id = epoch, t = pick(LINES[k]); setTimeout(() => { if (mode === 'bot' && id === epoch) { post(1, player(1), t, false); bearSay(t); beep(760); if (k === 'sleep') pose('nap', 6000); } }, 500); }
@@ -336,7 +336,7 @@ function snowfall(T, dt) {
   x.globalAlpha = .6; x.stroke(); x.globalAlpha = .95; x.fill(); x.globalAlpha = 1;
 }
 
-/* ---------- the bear and the butterflies ---------- */
+/* ---------- the bear ---------- */
 const bear = $('#bear'), say = $('#say'), bw = { x: 40, dir: 1, act: '', until: 0 }; let sayT;
 function dress() { bw.act = ''; pose('walk', 5000); $('#heroBear').innerHTML = Art.sit(outfit, true, 'happy'); }
 function pose(act, ms) {
@@ -350,11 +350,7 @@ function pose(act, ms) {
 function turn() { const f = bear.querySelector('#flip'); if (f) f.setAttribute('transform', bw.dir < 0 ? 'translate(130 0) scale(-1 1)' : ''); }
 function bearSay(t) { say.textContent = t; say.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => say.hidden = true, 3200); putSay(); }
 function putSay() { const W = $('#mid').clientWidth, w = say.offsetWidth; say.style.transform = `translateX(${Math.max(6, Math.min(W - w - 6, bw.x + bear.offsetWidth / 2 - w / 2))}px)`; }
-bear.addEventListener('click', () => { const nap = bw.act === 'nap'; pose(nap ? 'sit' : bw.act, 2500); bear.classList.remove('hop'); void bear.offsetWidth; bear.classList.add('hop'); setTimeout(() => bear.classList.remove('hop'), 500); beep(660, 880); bearSay(nap ? 'หาว ตื่นแล้ว ๆ' : pick(['โฮ่ ๆ จั๊กจี้', 'เดินเล่นอยู่น่ะ', 'สู้ ๆ นะ', 'เห็นผีเสื้อไหม', 'กอดหน่อย'])); });
-const flies = [['#ff8db7', '#ffd95c'], ['#6fc1f0', '#fff'], ['#ffd95c', '#ff8db7'], ['#ff8db7', '#6fc1f0'], ['#fff', '#ffb0cd']].map(([a, b], i) => {
-  const host = i < 2 ? $('#mid') : $('#sky'); host.insertAdjacentHTML('beforeend', Art.butterfly(a, b));
-  return { e: host.lastElementChild, host, p: i * 1.9 + 1, s: .75 + i * .11 };
-});
+bear.addEventListener('click', () => { const nap = bw.act === 'nap'; pose(nap ? 'sit' : bw.act, 2500); bear.classList.remove('hop'); void bear.offsetWidth; bear.classList.add('hop'); setTimeout(() => bear.classList.remove('hop'), 500); beep(660, 880); bearSay(nap ? 'หาว ตื่นแล้ว ๆ' : pick(['โฮ่ ๆ จั๊กจี้', 'เดินเล่นอยู่น่ะ', 'สู้ ๆ นะ', 'วันนี้เป็นไงบ้าง', 'กอดหน่อย'])); });
 let lastT = 0;
 function frame(now) {
   const dt = Math.min(50, now - lastT) / 1000, T = now / 1000; lastT = now; snowfall(T, dt);
@@ -364,10 +360,6 @@ function frame(now) {
     if (bw.act === 'walk') bw.x += bw.dir * 30 * dt;
     if (bw.x > W) { bw.x = Math.max(0, W); bw.dir = -1; turn(); } if (bw.x < 0) { bw.x = 0; bw.dir = 1; turn(); }
     bear.style.transform = `translateX(${bw.x}px)`; if (!say.hidden) putSay();
-  }
-  for (const f of flies) {
-    const w = f.host.clientWidth - 30, h = f.host.clientHeight - 30, t = T * f.s * .33 + f.p * 7;
-    f.e.style.transform = `translate(${w * (.5 + .34 * Math.sin(t) + .15 * Math.sin(t * 2.3 + f.p))}px,${h * (.45 + .3 * Math.sin(t * 1.3 + f.p) + .1 * Math.sin(t * 3.7)) + 5 * Math.sin(T * 5 + f.p)}px) rotate(${18 * Math.sin(t * 2)}deg)`;
   }
   if (!calm) requestAnimationFrame(frame);
 }

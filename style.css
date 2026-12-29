@@ -119,10 +119,7 @@ main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr);gap:16
 .party svg{animation:dance .32s ease-in-out infinite alternate}.hop svg{animation:hop .5s ease}
 @keyframes leg{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
 @keyframes bob{to{transform:translateY(-2px)}}@keyframes breath{to{transform:scaleY(1.04)}}@keyframes hop{40%{transform:translateY(-22px)}}
-.bf{position:absolute;left:0;top:0;width:26px;height:24px;pointer-events:none;will-change:transform;z-index:4}
 #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
-.bf g{transform-box:view-box;transform-origin:50% 50%;animation:flap .28s ease-in-out infinite alternate}
-@keyframes flap{to{transform:scaleX(.3)}}
 #typing{background:#fff;font-size:13px;color:var(--soft);padding:2px 14px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}#typing:empty{display:none}
 #stk{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px 8px 0;background:#fff;flex:none}
 #stk button{padding:0;border-radius:14px;min-height:46px}#stk img{width:42px;height:42px;margin:auto}
