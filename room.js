@@ -1,6 +1,6 @@
 // Who is where. Nobody owns a room: every member repeats its own state, the longest-present
 // member lists the room in the lobby, and a seat belongs to whoever sat down first.
-const topicOf = g => g === 'w' ? 'lobby/w' : 'lobby', DROP = 25000, HOLD = 45000;
+const topicOf = g => g === 'w' || g === 'u' ? 'lobby/' + g : 'lobby', DROP = 25000, HOLD = 45000;
 const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 const Lobby = {
   // cb(rooms) on every change. Returns a function that closes the lobby.
@@ -19,7 +19,7 @@ const Lobby = {
 };
 // Everyone who has the game open, for the lobby's side list.
 const People = {
-  // self() -> {n, a, k: 'lobby'|'room'|'lock'|'bot'|'two'|'wolf', r: room name}; clean(msg) -> checked fields or null
+  // self() -> {n, a, k: 'lobby'|'room'|'lock'|'bot'|'two'|'wolf'|'uno', r: room name}; clean(msg) -> checked fields or null
   start(cid, self, clean, cb) {
     if (this.push) return this.push();
     const all = new Map(); let last = 0, full = 0, asked = 0, shown = '', later = 0;
