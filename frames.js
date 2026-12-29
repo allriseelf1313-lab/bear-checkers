@@ -1,0 +1,106 @@
+// Picture frames, the gacha that gives them out, and levels. Drawing and rules only; game.js has the screens.
+const Frames = (() => {
+  const R = n => Math.round(n * 10) / 10;
+  const g = (x, y, s, k = 1, turn = 0) => `<g transform="translate(${x} ${y})${turn ? ` rotate(${turn})` : ''}${k !== 1 ? ` scale(${k})` : ''}">${s}</g>`;
+  const spin = (n, s, from = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${R(from + i * 360 / n)})">${s}</g>`).join('');
+  const box = (c, w, i = 20, r = 7, more = '') => `<rect x="${i}" y="${i}" width="${120 - 2 * i}" height="${120 - 2 * i}" rx="${r}" fill="none" stroke="${c}" stroke-width="${w}" ${more}/>`;
+  const grad = (...cs) => `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${cs.map((c, i) => `<stop offset="${R(i / (cs.length - 1) * 100) / 100}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  // Light without a blur filter, so that many frames can be on screen.
+  const glow = c => `<g class="glow">${[20, 14, 9].map((w, i) => box(c, w, 19, 9, `opacity="${[.16, .25, .4][i]}"`)).join('')}</g>`;
+  const spark = (x, y, r, i, c = '#fff') => g(x, y, `<path class="tw" style="animation-delay:-${R(i * .47 % 2.2)}s" d="M0-${r}Q${R(r * .12)}-${R(r * .12)} ${r} 0 ${R(r * .12)} ${R(r * .12)} 0 ${r}-${R(r * .12)} ${R(r * .12)}-${r} 0-${R(r * .12)}-${R(r * .12)} 0-${r}z" fill="${c}"/>`);
+  const SPOTS = [[36, 13, 6], [105, 45, 6], [80, 107, 6], [14, 74, 6], [62, 19, 4.5], [101, 84, 4.5], [40, 102, 4.5], [18, 44, 4.5], [88, 14, 4], [110, 66, 4], [58, 111, 4], [10, 58, 4], [48, 9, 3.5], [112, 100, 3.5], [24, 112, 3.5], [8, 30, 3.5]];
+
+  /* ----- things on the frames ----- */
+  const leaf = (c, d = '#2f6b3c') => `<path d="M0 0Q-6-7 0-15 6-7 0 0z" fill="${c}" stroke="${d}" stroke-width=".8"/><path d="M0-2V-12" stroke="${d}" stroke-width=".7"/>`;
+  const lily = spin(3, '<path d="M0 0C-8-6-5-15 0-19 5-15 8-6 0 0z" fill="#f3ead6" stroke="#c9a45c" stroke-width=".8"/>', 60) + spin(3, '<path d="M0 0C-7-6-5-14 0-18 5-14 7-6 0 0z" fill="#fff" stroke="#d9bd84" stroke-width=".8"/><path d="M0-3V-13" stroke="#e6d3a4" stroke-width=".8"/>') + spin(5, '<path d="M0 0V-6" stroke="#e0a83a" stroke-width=".9"/><circle cy="-6.500" r="1.300" fill="#ffb72e"/>', 20);
+  const sakura = (a = '#ffd3e6', b = '#ff7fb5') => spin(5, `<path d="M0 0C-8-4-7-12-2.500-13.500L0-11 2.500-13.500C7-12 8-4 0 0z" fill="${a}" stroke="${b}" stroke-width="1"/>`) + spin(5, `<path d="M0 0V-5" stroke="${b}" stroke-width=".9"/>`, 36) + `<circle r="2" fill="${b}"/>`;
+  const rose = g(-9, 6, leaf('#3f7d45', '#1f4a2a'), .9, -110) + g(8, 8, leaf('#3f7d45', '#1f4a2a'), .9, 120) + '<circle r="11" fill="#a3101f"/>' + spin(5, '<path d="M-8-5Q0-15 8-5 4 2 0 1-4 2-8-5z" fill="#d3202f" stroke="#7d0b17" stroke-width=".9"/>') + '<circle r="5.500" fill="#ef4452" stroke="#7d0b17" stroke-width=".9"/><path d="M-3 1Q-2-4 2-3 5 0 1 2-2 2-1-1" fill="none" stroke="#7d0b17" stroke-width="1.100"/>';
+  const moon = c => `<path d="M6-17A17 17 0 1 0 17 6 14 14 0 1 1 6-17z" fill="${c}" stroke="#fff" stroke-width="1"/>`;
+  const jelly = '<g class="glow"><path d="M-6 0q-3 7 0 12M-2 0q3 8 0 15M2 0q-3 8 1 14M6 0q3 6 0 11" fill="none" stroke="#a9ecff" stroke-width="1.500" stroke-linecap="round"/></g><path d="M-11 1C-11-14 11-14 11 1Q8 4 5.500 1 3 4 0 1-3 4-5.500 1-8 4-11 1z" fill="#6fd0ff" stroke="#e3fbff" stroke-width="1.200"/><path d="M-6-4q2-5 6-5" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round"/>';
+  const crystal = c => `<path d="M-9 6-12-6-7-12-3-4-1-18 4-20 6-5 11-10 13-2 9 6z" fill="${c}" stroke="#fff" stroke-width="1" stroke-linejoin="round" opacity=".95"/><path d="M-3-4-2 6M4-20 3 6M11-10 7 6" stroke="#fff" stroke-width=".7" opacity=".7"/>`;
+  const wing = '<path d="M0 4C2-12 14-20 28-22 26-17 23-14 20-12c3 0 5 0 6-1-2 4-5 6-8 7 2 0 3 1 5 0-3 4-6 5-9 5 1 1 2 1 3 1C12 5 4 8 0 4z" fill="#fff" stroke="#9fb4d6" stroke-width="1.100" stroke-linejoin="round"/><path d="M5 0Q12-11 20-14M8 1q6-6 10-7" fill="none" stroke="#c3d0e8" stroke-width="1"/>';
+  const lantern = '<path d="M0-18V-12" stroke="#8a5a20" stroke-width="1.500"/><circle class="glow" r="15" fill="#ffb84d" opacity=".35"/><path d="M-7-10H7L5-13H-5zM-6 9H6L4 12H-4z" fill="#8a5a20"/><rect x="-7.500" y="-10" width="15" height="19" rx="3" fill="#ffd36b" stroke="#8a5a20" stroke-width="1.500"/><path d="M-2.500-10V9M2.500-10V9" stroke="#c98a2e" stroke-width=".9"/><ellipse class="tw" rx="2.500" ry="4.500" fill="#fffbe0"/>';
+  const fox = '<path d="M-12-6-11-17-4-11H4L11-17 12-6Q12 5 0 12-12 5-12-6z" fill="#fff" stroke="#b3202e" stroke-width="1.200" stroke-linejoin="round"/><path d="M-10-8-9.500-13-6-10zM10-8 9.500-13 6-10z" fill="#e0344a"/><path d="M-8-1q3-3 6 0M8-1q-3-3-6 0" fill="none" stroke="#333b66" stroke-width="1.500" stroke-linecap="round"/><path d="M0-10V-5M-2.500-8 0-5 2.500-8M-10 2l5 1M10 2 5 3" stroke="#e0344a" stroke-width="1.300" fill="none" stroke-linecap="round"/><path d="M-1.500 5h3L0 7z" fill="#333b66"/>';
+  const sunflower = spin(12, '<path d="M0-4C-4-7-3-12 0-14 3-12 4-7 0-4z" fill="#ffc62e" stroke="#d98a00" stroke-width=".8"/>') + '<circle r="5.800" fill="#7a4a1e" stroke="#4d2c0e" stroke-width="1"/>' + spin(6, '<circle cy="-3" r=".9" fill="#c98a3e"/>');
+  const cloud = '<g fill="#fff" stroke="#b9d4f2" stroke-width="1"><circle cx="-10" cy="2" r="7"/><circle cx="10" cy="2" r="7"/><circle cy="-3" r="10"/></g><path d="M-14 3Q0 12 14 3L10 8H-10z" fill="#fff"/>';
+  const bear = '<g stroke="#9cc0df" stroke-width="1"><circle cx="-8" cy="-8" r="4.500" fill="#fff"/><circle cx="8" cy="-8" r="4.500" fill="#fff"/><ellipse rx="12" ry="10.500" fill="#fff"/></g><circle cx="-8" cy="-8" r="2" fill="#ffc3d9"/><circle cx="8" cy="-8" r="2" fill="#ffc3d9"/><path d="M-6-1q1.500-2 3 0M3-1q1.500-2 3 0" stroke="#333b66" stroke-width="1.300" fill="none" stroke-linecap="round"/><ellipse cy="2.500" rx="2" ry="1.500" fill="#333b66"/><circle cx="-7.500" cy="3" r="1.800" fill="#ffb3cd"/><circle cx="7.500" cy="3" r="1.800" fill="#ffb3cd"/>';
+  const bow = (a, b) => `<path d="M-2 2-9 15-4 13-2 17 1 3zM2 2 9 15 4 13 2 17-1 3z" fill="${a}" stroke="${b}" stroke-width="1"/><path d="M0 0C-6-10-18-10-16 0S-6 9 0 0C6-10 18-10 16 0S6 9 0 0z" fill="${a}" stroke="${b}" stroke-width="1.200"/><circle r="3.500" fill="#fff" stroke="${b}" stroke-width="1"/>`;
+  const flake = (c = '#fff') => `<g stroke="${c}" stroke-width="1.500" stroke-linecap="round" fill="none">${spin(6, '<path d="M0 0V-9M-2.500-8 0-5.500 2.500-8"/>')}</g>`;
+  const daisy = spin(8, '<ellipse cy="-6.500" rx="2.800" ry="4.800" fill="#fff" stroke="#c9cfae" stroke-width=".7"/>') + '<circle r="3.400" fill="#ffc62e" stroke="#e09a00" stroke-width=".7"/>';
+  const paw = '<g fill="#ffb3a7" stroke="#e98676" stroke-width=".8"><path d="M0 0C6 0 9 5 7 8.500 5 11 3 9 0 9S-5 11-7 8.500C-9 5-6 0 0 0z"/><ellipse cx="-8" cy="-1" rx="2.600" ry="3.600"/><ellipse cx="8" cy="-1" rx="2.600" ry="3.600"/><ellipse cx="-3" cy="-5" rx="2.600" ry="3.800"/><ellipse cx="3" cy="-5" rx="2.600" ry="3.800"/></g>';
+  const bubble = r => `<circle r="${r}" fill="#8fe0ff" fill-opacity=".45" stroke="#dff8ff" stroke-width="1.200"/><path d="M-${R(r * .55)}-${R(r * .15)}Q-${R(r * .5)}-${R(r * .6)}-${R(r * .1)}-${R(r * .62)}" stroke="#fff" stroke-width="1.700" fill="none" stroke-linecap="round"/>`;
+  const star = (r, c = '#ffe27a') => `<path d="M${Array.from({ length: 10 }, (_, i) => { const t = (i * 36 - 90) * Math.PI / 180, q = i % 2 ? r * .46 : r; return R(q * Math.cos(t)) + ' ' + R(q * Math.sin(t)); }).join('L')}z" fill="${c}" stroke="#fff" stroke-width=".7"/>`;
+  const vine = (c, w = 2) => `<path d="M20 100Q12 88 20 76T20 52 20 28Q22 18 34 20T58 20 82 20 100 26Q108 38 100 48T100 72 100 94Q98 103 86 100T62 100 38 100 20 100z" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const base = (dark, a, b, c = a) => grad(a, b, c) + box(dark, 6.5) + box('url(#g)', 4.2);
+
+  // Each: level (3 Legend, 2 Epic, 1 Rare, 0 Normal), name, light, colour of the sparkles, drawing.
+  const list = [
+    [3, 'จันทราราชา', '#ffb52e', '#fff3b8', base('#8a5a10', '#fff1b8', '#e0a02a', '#ffe58a') + box('#fff6d0', 1, 24, 4) + '<path d="M16 26C2 44 26 58 13 78S20 104 12 112M104 24C118 42 94 56 107 76S100 102 109 111" fill="none" stroke="#fff" stroke-width="4" opacity=".75" stroke-linecap="round"/><path d="M34 22q8 20 20 0M54 22q7 13 16 0" fill="none" stroke="#ffd76a" stroke-width="1.200" stroke-dasharray="1.500 1.500"/><g class="tw"><path d="M40 32v7M66 26v7" stroke="#ffe9a8" stroke-width=".8"/><path d="M40 39l2.500 5-2.500 5-2.500-5zM66 33l2.500 5-2.500 5-2.500-5z" fill="#e6f3ff" stroke="#fff" stroke-width=".6"/></g>' + g(98, 24, moon('#ffd257'), .95, 8) + g(10, 24, leaf('#4d7a4a'), 1, -70) + g(36, 12, leaf('#4d7a4a'), 1, 50) + g(20, 21, lily, .95, -15) + g(17, 97, lily, .95, 30) + g(33, 105, lily, .55, 10) + g(60, 104, spin(5, '<path d="M0 0C-6-4-4-10 0-13 4-10 6-4 0 0z" fill="#ffe9a0" stroke="#d99a1e" stroke-width=".8"/>', -72), .9) + g(100, 98, spin(6, '<path d="M0 0C-6-4-4-10 0-13 4-10 6-4 0 0z" fill="#fff3c4" stroke="#d99a1e" stroke-width=".8"/>') + '<circle r="2.500" fill="#ffb72e"/>', .95)],
+    [2, 'ซากุระราตรี', '#ff6fae', '#fff', base('#8f3a63', '#ffd3e6', '#ff8dbd', '#ffe9f3') + vine('#b0587f', 1.5) + g(100, 19, sakura(), 1) + g(84, 15, sakura('#ffe9f3'), .65, 20) + g(106, 36, sakura('#ffe9f3'), .6, 40) + g(18, 98, sakura(), 1.1, 15) + g(36, 105, sakura('#ffe9f3'), .7) + g(14, 78, sakura('#ffb8d6'), .6, 30) + g(19, 20, sakura('#ffb8d6'), .55, 10) + g(101, 100, sakura('#ffb8d6'), .5)],
+    [2, 'ฝันใต้แสงจันทร์', '#8f5cff', '#fff3b8', base('#3d2a8c', '#c9a9ff', '#7a5cff', '#e6d6ff') + g(100, 21, moon('#ffe27a'), .85, 10) + g(30, 19, star(5)) + g(50, 21, star(3)) + g(19, 40, star(3.500)) + g(20, 98, cloud, .95).replace(/#fff"/g, '#c7adff"') + g(38, 104, cloud, .6).replace(/#fff"/g, '#e0d0ff"') + g(98, 101, cloud, .7).replace(/#fff"/g, '#b79aff"')],
+    [2, 'กุหลาบเที่ยงคืน', '#ff2f48', '#ffd9a0', base('#3d1414', '#d9a05c', '#7a4420', '#e8bb7a') + vine('#6b4a20', 1.8) + [[40, 19, 60], [66, 21, 110], [20, 50, 20], [100, 62, 190], [80, 101, 250], [101, 82, 160]].map(([x, y, a]) => g(x, y, leaf('#4f8a4c', '#234d2b'), .65, a)).join('') + g(99, 20, rose, 1.05) + g(20, 99, rose, 1.15, 40) + g(39, 106, rose, .6, 80)],
+    [2, 'แมงกะพรุนเรืองแสง', '#2fa8ff', '#c9f6ff', base('#14508f', '#a9ecff', '#3d9dff', '#d6f7ff') + vine('#6fd0ff', 1.2) + g(99, 22, jelly, 1.05, 12) + g(20, 100, crystal('#9d8bff'), 1.05) + g(38, 105, crystal('#5cc8ff'), .65, 14) + g(101, 101, crystal('#7fb0ff'), .6) + g(19, 24, bubble(4)) + g(28, 16, bubble(2.500)) + g(13, 66, bubble(3))],
+    [1, 'ปีกเทวดา', '#a9c8ff', '#fff', base('#7587a8', '#fff', '#b8c7e0', '#fff') + g(98, 26, wing, .85, 4) + g(22, 26, `<g transform="scale(-1 1)">${wing}</g>`, .85, -4) + g(21, 99, sakura('#fff', '#a9b8d6'), .85) + g(99, 99, sakura('#fff', '#a9b8d6'), .85)],
+    [1, 'โคมทองคำ', '#ff9d2e', '#ffe9a8', base('#5c3a10', '#e8b45c', '#a06a24', '#ffd98a') + g(97, 28, lantern, .95) + g(22, 94, lantern, 1.05) + g(20, 20, star(4)) + g(100, 100, star(4))],
+    [1, 'หน้ากากจิ้งจอก', '#ff3d55', '#fff', base('#7d0f1f', '#ff7a86', '#c81f36', '#ffb3ba') + vine('#ffd3d8', 1.1) + '<path d="M108 32q6 12-1 22M101 34q-2 12 5 18" stroke="#e0344a" stroke-width="2" fill="none" stroke-linecap="round"/>' + g(98, 21, fox, 1) + g(20, 99, sakura('#ffe3e3', '#e0344a'), 1) + g(37, 104, sakura('#ff9aa5', '#c81f36'), .65) + g(100, 98, sakura('#ff9aa5', '#c81f36'), .6) + g(20, 21, sakura('#ffe3e3', '#e0344a'), .6)],
+    [1, 'ป่ามรกต', '#4fd06a', '#eaffb8', base('#2c5c2a', '#a6dc7a', '#4f9a4a', '#d6f5a8') + vine('#7a5a30', 2) + [[20, 20, -45], [31, 18, 60], [48, 21, 110], [70, 18, 60], [98, 20, 45], [101, 34, 160], [102, 56, 90], [99, 78, 150], [100, 100, 135], [82, 101, 230], [60, 102, 280], [40, 100, 230], [20, 100, -135], [18, 82, -20], [19, 60, -80], [20, 40, -20]].map(([x, y, a], i) => g(x, y, leaf(i % 2 ? '#6fc45c' : '#9be07a', '#2c6b2f'), i % 4 ? .8 : 1.1, a)).join('')],
+    [1, 'ทุ่งทานตะวัน', '#ffb300', '#fff6c4', base('#7a5210', '#ffe08a', '#e0a02a', '#fff0b3') + [[36, 17, 60], [17, 44, 200], [80, 103, 240], [103, 78, 20]].map(([x, y, a]) => g(x, y, leaf('#6aa84a'), .9, a)).join('') + g(20, 21, sunflower, 1) + g(18, 40, sunflower, .55) + g(99, 99, sunflower, 1.05) + g(80, 104, sunflower, .65) + g(103, 80, sunflower, .5)],
+    [1, 'ปุยเมฆหมีขาว', '#7fc4ff', '#fff', base('#6fa3d6', '#fff', '#b8dcff', '#fff') + g(20, 99, cloud, 1.1) + g(40, 105, cloud, .7) + g(22, 21, cloud, .8) + g(99, 20, cloud, .65) + g(86, 104, cloud, .7) + g(98, 97, bear, 1)],
+    [0, 'ม่านดาว', '#7f8cff', '#ffe27a', base('#3a4590', '#c4ccff', '#7a88e0') + '<path d="M34 20v9M52 20v14M70 20v8M88 20v12" stroke="#ffe9a8" stroke-width=".8"/>' + g(34, 32, star(4)) + g(52, 37, star(4.500)) + g(70, 31, star(3.500)) + g(88, 35, star(4)) + g(100, 20, star(6)) + g(20, 100, star(5))],
+    [0, 'ไซเบอร์ฟ้า', '#1fd6e8', '#d6ffff', box('#0e5c70', 6, 20, 2) + box('#2fe0f0', 2.5, 20, 2) + '<path d="M13 40V13H46M74 13H107V34M107 82V107H78M44 107H13V84" fill="none" stroke="#7ff6ff" stroke-width="3"/><path d="M52 13h14M107 50v16M52 107h14M13 54v14" stroke="#ff5fd0" stroke-width="2.500"/>'],
+    [0, 'นีออนชมพู', '#ff5fd0', '#fff', box('#6b2a78', 6, 20, 2) + box('#ff9ce6', 2.5, 20, 2) + '<path d="M14 34V14H36M84 106H106V86" fill="none" stroke="#8ff0ff" stroke-width="3"/><path d="M96 14h10v10M14 96v10h10" fill="none" stroke="#fff" stroke-width="2.500"/>' + g(101, 46, '<path d="M0 6C-10-1-6-8 0-3 6-8 10-1 0 6z" fill="#ff5fa2" stroke="#fff" stroke-width="1"/>') + g(19, 74, '<path d="M0 6C-10-1-6-8 0-3 6-8 10-1 0 6z" fill="#8ff0ff" stroke="#fff" stroke-width="1"/>', .8)],
+    [0, 'โบว์หวานใจ', '#ff7fb0', '#fff', base('#c2557f', '#ffd3e3', '#ff9cc0', '#fff0f6') + g(24, 22, bow('#ffb3cf', '#d8608f'), .85, -35) + g(95, 97, bow('#ff8db7', '#c74a7d'), 1)],
+    [0, 'เกล็ดหิมะ', '#7fd4ff', '#fff', base('#3f86c4', '#e6f8ff', '#8fd0f5', '#fff') + [[20, 20, 1.15], [100, 20, .9], [100, 100, 1.15], [20, 100, .9], [60, 19, .7], [60, 101, .7], [19, 60, .7], [101, 60, .7]].map(([x, y, k]) => g(x, y, '<circle r="7" fill="#3f9be0" opacity=".65"/>' + flake(), k)).join('')],
+    [0, 'กิ่งไม้ทอง', '#c99a4a', '#ffe9b8', base('#4d3214', '#b98a4a', '#7a5426', '#d6ad6a') + [[20, 22, -40], [32, 18, 70], [18, 84, 200], [22, 100, -130], [36, 102, 250], [98, 100, 130], [102, 84, 10], [84, 102, 290], [99, 20, 45]].map(([x, y, a], i) => g(x, y, leaf(i % 2 ? '#b5a04a' : '#8a9a45', '#4d4a1e'), 1, a)).join('')],
+    [0, 'สวนเดซี่', '#a6dc7a', '#fff', base('#4d7a3c', '#dff5b8', '#8cc46a') + vine('#6aa84a', 1.5) + [[20, 20, 1], [100, 20, .75], [99, 99, 1.1], [21, 99, .85], [80, 102, .7], [18, 40, .65], [102, 58, .6]].map(([x, y, k]) => g(x, y, daisy, k)).join('')],
+    [0, 'อุ้งเท้าหมี', '#ffd9b8', '#fff', box('#b3a392', 8.5, 20, 3) + box('#fff8ee', 6.5, 20, 3) + box('#e6d8c6', .8, 20, 3) + g(26, 21, '<path d="M-15-6 14-6 16 6-13 6z" fill="#e6bf8a" stroke="#c99a5c" stroke-width=".8"/><path d="M-8-6-6 6M4-6 6 6" stroke="#d6a86a" stroke-width="1"/>', 1, -28) + g(97, 96, '<circle r="13" fill="#fff" stroke="#f0c4b8" stroke-width="1.200"/>' + g(0, -1, paw, .95))],
+    [0, 'ฟองน้ำใส', '#4fc0ff', '#fff', base('#2a7fc4', '#c4f0ff', '#5cb8f5', '#e6faff') + '<path d="M22 14C6 40 30 60 14 84S26 108 48 104" fill="none" stroke="#8fe0ff" stroke-width="3" opacity=".8" stroke-linecap="round"/>' + g(20, 21, bubble(9)) + g(34, 15, bubble(4)) + g(98, 98, bubble(10)) + g(82, 105, bubble(5)) + g(106, 82, bubble(4)) + g(21, 99, bubble(7)) + g(102, 24, bubble(5))]
+  ].map(([lv, n, c, s, d]) => ({ lv, n, c, s, d }));
+  const CSS = '<style>.tw{transform-box:fill-box;transform-origin:center}.run{opacity:0}@media(prefers-reduced-motion:no-preference){.run{opacity:1;animation:r 3.2s linear infinite}.glow{animation:g 1.6s ease-in-out infinite alternate}.tw{animation:t 2.2s ease-in-out infinite}@keyframes r{to{stroke-dashoffset:-100}}@keyframes g{from{opacity:.45}}@keyframes t{0%,100%{opacity:.15;transform:scale(.35)}45%,60%{opacity:1;transform:scale(1.15)}}}</style>';
+  const made = new Map();
+  // The picture in its frame, as one image; still = without movement.
+  function wrap(pic, i, still) {
+    const k = `${i}${still ? 's' : ''}|${pic}`; if (made.has(k)) return made.get(k);
+    const f = list[i], n = [5, 8, 11, 16][f.lv];
+    const s = 'data:image/svg+xml,' + encodeURIComponent(`<svg class="fr" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 126 126" width="240" height="240">${still ? '' : CSS}${glow(f.c)}${pic ? `<clipPath id="c"><rect x="20" y="20" width="80" height="80" rx="6"/></clipPath><rect x="20" y="20" width="80" height="80" rx="6" fill="#fff"/><image href="${pic.replace(/&/g, '&amp;').replace(/"/g, '%22')}" x="20" y="20" width="80" height="80" clip-path="url(#c)" preserveAspectRatio="xMidYMid slice"/>` : ''}${f.d}${still ? '' : box('#fff', 2.6, 20, 7, 'class="run" pathLength="100" stroke-dasharray="7 93" stroke-linecap="round"') + (f.lv > 1 ? box(f.s, 2.6, 20, 7, 'class="run" style="animation-delay:-1.6s" pathLength="100" stroke-dasharray="7 93" stroke-linecap="round"') : '')}${SPOTS.slice(0, n).map(([x, y, r], j) => spark(x, y, r, j, j % 2 ? '#fff' : f.s)).join('')}</svg>`);
+    if (made.size > 160) made.clear(); made.set(k, s); return s;
+  }
+
+  /* ----- luck and levels ----- */
+  const TIER = ['Normal', 'Rare', 'Epic', 'Legend'], ODDS = [50, 30, 15, 5], LEGEND = 50, GEMS = [10, 20, 50, 100], PRICE = 30;
+  // What some levels bring besides the usual ticket. frame = a new frame of at least that rank.
+  const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
+  const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day });
+  const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
+  function load(s, day) {
+    if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
+    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day };
+  }
+  function complete(s) { if (s.all || Object.keys(s.own).length < list.length) return false; s.all = 1; s.gem += 500; return true; }
+  // Adds exp; every new level brings a ticket, and some bring a prize.
+  function gain(s, n, rnd = Math.random) {
+    const got = { up: 0, tk: 0, gem: 0, frames: [] }; s.exp += n;
+    while (s.lv < 999 && s.exp >= need(s.lv)) {
+      s.exp -= need(s.lv); s.lv++; got.up++; const p = PRIZES[s.lv] || (s.lv % 5 ? {} : { tk: 3 }); got.tk += 1 + (p.tk || 0); got.gem += p.gem || 0;
+      if (p.frame) { const left = list.map((f, i) => i).filter(i => !s.own[i] && list[i].lv >= p.frame && list[i].lv < 3); if (left.length) { const i = left[Math.floor(rnd() * left.length)]; s.own[i] = 1; got.frames.push(i); } else got.gem += 300; }
+    }
+    s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
+  }
+  function daily(s, day) { if (s.day === day) return false; s.day = day; s.tk++; return true; }
+  function swap(s) { if (s.gem < PRICE) return false; s.gem -= PRICE; s.tk++; return true; }
+  function one(s, rnd, min) {
+    s.tk--; s.g++; const x = rnd() * 100; let t = x < ODDS[3] ? 3 : x < ODDS[3] + ODDS[2] ? 2 : x < 100 - ODDS[0] ? 1 : 0;
+    t = s.g >= LEGEND ? 3 : Math.max(t, min); if (t === 3) s.g = 0;
+    const pool = list.map((f, i) => i).filter(i => list[i].lv === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.own[i], gem = isNew ? 0 : GEMS[t];
+    s.own[i] = (s.own[i] || 0) + 1; s.gem += gem; return { i, isNew, gem };
+  }
+  // n is 1 or 10; ten together always hold a Rare or better.
+  function pull(s, n = 1, rnd = Math.random) {
+    if (s.tk < n) return null; const got = [];
+    for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
+    return { got, all: complete(s) };
+  }
+  return { list, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull };
+})();
+if (typeof module !== 'undefined') module.exports = Frames;
