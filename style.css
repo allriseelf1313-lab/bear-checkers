@@ -153,4 +153,4 @@ summary{font-weight:600;min-height:44px;padding:9px 0;cursor:pointer}details ul{
 @media(max-width:680px) and (min-height:760px){.pl{padding-block:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 #who:disabled{opacity:1}
-@media(max-width:680px) and (max-height:700px){#left{--bw:min(100%,max(220px,calc(var(--h) - 436px)))}#log{padding-bottom:44px}#bear{width:50px;height:41px}#say{bottom:42px}}
+@media(max-width:680px) and (max-height:700px){#left{--bw:min(100%,max(220px,calc(var(--h) - 436px)))}#log{padding-bottom:44px}#bear{width:50px;height:41px}#say{display:none}}
