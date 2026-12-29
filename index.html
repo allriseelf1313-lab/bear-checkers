@@ -4,7 +4,18 @@
 <meta name="description" content="หมากฮอสไทยพร้อมห้องแชท สร้างห้อง ชวนเพื่อน นั่งลงแล้วเล่นได้เลย หรือเล่นกับหมีขาว ไม่ต้องสมัครสมาชิก">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mali:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261229-3">
+<script>
+// Browsers keep a copy for 10 minutes. If version.txt is newer than this page, fetch the page afresh, once.
+(async () => {
+  try {
+    const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
+    if (!/^[\w-]{3,30}$/.test(v) || v === '20261229-3' || sessionStorage.getItem('bc-up') === v) return;
+    sessionStorage.setItem('bc-up', v);
+    await fetch(location.pathname, { cache: 'reload' }); location.reload();
+  } catch { /* offline: use what we have */ }
+})();
+</script>
 </head><body data-s="profile">
 <svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle cx="1080" cy="110" r="70" fill="#ffe27a"/><circle cx="1080" cy="110" r="100" fill="#ffe27a" opacity=".35"/>
@@ -53,5 +64,5 @@
 <p class="fine">ข้อความในห้องส่งผ่านเซิร์ฟเวอร์สาธารณะ ห้องธรรมดาใครก็เข้ามาอ่านได้ อย่าพิมพ์ข้อมูลส่วนตัวหรือรหัสสำคัญ</p>
 <div class="foot"><button class="go x">ปิด</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="mqtt.min.js"></script><script src="rules.js"></script><script src="art.js"></script><script src="net.js"></script><script src="room.js"></script><script src="game.js"></script>
+<script src="mqtt.min.js?v=20261229-3"></script><script src="rules.js?v=20261229-3"></script><script src="art.js?v=20261229-3"></script><script src="net.js?v=20261229-3"></script><script src="room.js?v=20261229-3"></script><script src="game.js?v=20261229-3"></script>
 </body></html>
