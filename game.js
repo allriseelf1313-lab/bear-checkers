@@ -13,7 +13,7 @@ const COLOR = ['ชมพู', 'เหลือง'];
 const saved = store('localStorage', 'bc-me') || {};
 const prof = [Object.assign({ n: '', a: 'p1' }, saved.a), Object.assign({ n: '', a: 'p3' }, saved.b)];
 let face = saved.face !== false, snowOn = saved.snow !== false, sound = saved.sound !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
-const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
+const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0], wolf: [0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
 const src = a => /^p[0-9]$/.test(a) ? Art.presets[+a[1]] : a;
 const cid = store('sessionStorage', 'bc-id') || uid(); store('sessionStorage', 'bc-id', cid);
 let mode = null, level = 1, wins = [0, 0], chat = [], hist = [], speaker = 0, small = 'p1', tiny = 'p1';
@@ -40,7 +40,7 @@ function player(i) {
 const nameOf = i => player(i)?.n || 'หมาก' + COLOR[i];
 const canPlay = () => S.over === null && !busy && (mode === 'two' || (mode === 'bot' ? S.t === 0 : inGame() && S.t === seat && !rival().gone));
 const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound, theme, outfit, snow: snowOn });
-const save = () => mode && store('sessionStorage', 'bc-play', { mode, level, wins, S, hist: net() ? [] : hist.slice(-60), chat: chat.filter(m => !m.pic).slice(-40), room: net() && room ? { info: room.info, pass, seat, sat } : null });
+const save = () => mode && store('sessionStorage', 'bc-play', { mode, level, wins, S, hist: net() ? [] : hist.slice(-60), chat: chat.filter(m => !m.pic).slice(-40), room: (net() || wolf()) && room ? { info: room.info, pass, seat, sat } : null });
 
 /* ---------- sound ---------- */
 let ac;
@@ -103,7 +103,7 @@ function status(i, left, must, play) {
   return mode === 'bot' && i ? 'กำลังคิด…' : play && must ? 'ถึงตาเดิน ต้องกินหมาก' : `ถึงตาเดิน เหลือ ${left} ตัว`;
 }
 function paint() {
-  if (!mode) return;
+  if (!mode || wolf()) return;
   const b = prog ? prog.b : S.b, play = canPlay(), ts = play ? Rules.turns(S.b, S.t) : [], going = !net() || paired();
   const starts = new Set(prog ? [] : ts.map(t => t.path[0])), k = prog ? prog.path.length : 1;
   const tos = new Set(play && (prog || sel !== null) ? options().map(t => t.path[k]) : []), cur = prog ? prog.path[k - 1] : sel;
@@ -199,6 +199,7 @@ function finish() {
   if (mode === 'bot') bot(S.over === 2 ? 'draw' : S.over ? 'win' : 'lose'); else bearSay('สนุกมากเลย');
   pose('party', 6000);
 }
+const wolf = () => mode === 'wolf';
 const inGameSeat = () => net() && seat >= 0 && S.p?.[seat] === cid;
 // Ends the game early: resign, out of time or an agreed draw.
 function end(over, why) {
@@ -260,6 +261,7 @@ const KEYS = [[/สวัสดี|หวัดดี|ดีจ้า|ฮัล�
 function bot(k) { const id = epoch, t = pick(LINES[k]); setTimeout(() => { if (mode === 'bot' && id === epoch) { post(1, player(1), t, false); bearSay(t); beep(760); if (k === 'sleep') pose('nap', 6000); } }, 500); }
 function send(t, pic) {
   t = t.trim().slice(0, 160); if (!t && !pic) return;
+  if (wolf()) { if (W.say(t, pic) === 'all') { post(-1, { n: myName(), a: prof[0].a }, t, true, pic); W.hearsay(cid, t); pic ? room.send({ t: 'img', d: pic }) : (msgs = [...msgs, [uid(), t]].slice(-8), room.push()); } return; }
   if (mode === 'two') return post(speaker, player(speaker), t, speaker === 0, pic);
   post(mySide(), { n: myName(), a: prof[0].a }, t, true, pic);
   if (!net()) { const k = KEYS.find(x => x[0].test(t)); return bot(pic ? 'pic' : k ? k[1] : 'any'); }
@@ -269,7 +271,7 @@ const msg = $('#msg');
 $('#form').addEventListener('submit', e => { e.preventDefault(); send(msg.value); msg.value = ''; store('sessionStorage', 'bc-draft', null); });
 msg.value = store('sessionStorage', 'bc-draft') || '';
 let typed = 0;
-msg.addEventListener('input', () => { store('sessionStorage', 'bc-draft', msg.value); if (net() && room && msg.value && Date.now() - typed > 1500) { typed = Date.now(); room.send({ t: 'ty' }); } });
+msg.addEventListener('input', () => { store('sessionStorage', 'bc-draft', msg.value); if ((net() || wolf() && W.voice().ch === 'all') && room && msg.value && Date.now() - typed > 1500) { typed = Date.now(); room.send({ t: 'ty' }); } });
 $('#who').addEventListener('click', () => { speaker = 1 - speaker; paint(); });
 $('#bStk img').src = Art.stickers.happy;
 const stk = open => { $('#stk').hidden = !open; $('#bStk').setAttribute('aria-expanded', open); };
@@ -373,12 +375,12 @@ prof.forEach((p, i) => {
 $('#pform').addEventListener('submit', async e => {
   e.preventDefault();
   if (!prof[0].n) { $('#p0 .err').textContent = 'ตั้งชื่อก่อนนะ เพื่อนจะได้รู้ว่าเป็นใคร'; $('#nm0').focus(); return; }
-  await pictures(); toLobby();
+  await pictures(); Net.start(conn); online(); wanted ? toLobby() : show('games');
 });
 
 /* ---------- who is online ---------- */
-const WHERE = { lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
-const myPlace = () => ({ n: myName(), a: tiny, k: !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: net() && room && !room.info.lock ? room.info.n : '' });
+const WHERE = { wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
+const myPlace = () => ({ n: myName(), a: tiny, k: !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || wolf()) && room && !room.info.lock && !room.info.local ? room.info.n : '' });
 const online = () => People.start(cid, myPlace, m => typeof m.a === 'string' && (/^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: m.a, k: m.k, r: str(m.r, 30) } : null, list => {
   const me = { ...myPlace(), me: true }; list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th'));
   $('#onN').textContent = `ผู้เล่นออนไลน์ ${list.length + 1} คน`;
@@ -387,15 +389,17 @@ const online = () => People.start(cid, myPlace, m => typeof m.a === 'string' && 
 async function pictures() { small = await shrink(prof[0].a); tiny = await shrink(prof[0].a, [[56, .6], [48, .5], [40, .4], [32, .3]], 2400); }
 
 /* ---------- lobby ---------- */
-let closeLobby = null, rooms = [], wanted = (/^#([0-9a-f]{12})$/.exec(location.hash) || [])[1] || '', since = 0;
+let closeLobby = null, rooms = [], LINK = /^#(w-)?([0-9a-f]{12})$/, wanted = '', since = 0, game = 'c';
+const linked = () => { const m = LINK.exec(location.hash); if (m) { wanted = m[2]; game = m[1] ? 'w' : 'c'; } return !!m; }; linked();
 const show = s => { body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
 function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
   $('#me img').src = src(prof[0].a); $('#me b').textContent = myName();
-  const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
+  body.dataset.g = game; $('#lobby h1').textContent = game === 'w' ? 'Werewolf' : 'หมากฮอส'; cards.forEach(c => c.remove()); cards.clear();
+  const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = game === 'w' ? `ชนะ ${stats.wolf[0]} แพ้ ${stats.wolf[1]}` : `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
   Net.start(conn); conn(); online(); if (closeLobby) closeLobby();
-  closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } });
+  closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } }, game);
   setTimeout(() => { if (body.dataset.s === 'lobby') listRooms(); }, 3500);
   if (wanted) { const w = wanted; toast('กำลังหาห้องที่เพื่อนชวน…'); setTimeout(() => { if (wanted === w && body.dataset.s === 'lobby') { wanted = ''; toast('ห้องที่ชวนปิดไปแล้ว เลือกห้องอื่นหรือสร้างใหม่ได้เลย'); } }, 12000); }
 }
@@ -406,13 +410,14 @@ function listRooms() {
   const box = $('#rooms'), n = rooms.length;
   $('#count').textContent = n ? `มี ${n} ห้อง` : Net.online() && Date.now() - since > 3000 ? 'ยังไม่มีห้อง' : 'กำลังหาห้อง…';
   let none = box.querySelector('.none');
-  if (!n && !none) { none = el('div', 'none'); none.innerHTML = Art.sit(outfit, false, 'happy') + '<p>สร้างห้องแรกแล้วชวนเพื่อนมาเล่น หรือเล่นกับหมีรอไปก่อน</p>'; box.append(none); } else if (n && none) none.remove();
+  if (!n && !none) { none = el('div', 'none'); none.innerHTML = Art.sit(outfit, false, 'happy') + '<p>สร้างห้องแรกแล้วชวนเพื่อนมาเล่นกัน</p>'; box.append(none); } else if (n && none) none.remove();
   for (const [id, c] of cards) if (!rooms.some(r => r.id === id)) { c.remove(); cards.delete(id); }
   for (const r of rooms) {
     let c = cards.get(r.id);
     if (!c) { c = el('div', 'room'); const d = el('div'), b = el('button', '', 'เข้าห้อง'); d.append(el('b'), el('small'), el('small')); c.append(d, b); b.addEventListener('click', () => { const x = rooms.find(y => y.id === r.id); if (x) knock(x); }); box.append(c); cards.set(r.id, c); }
     const free = r.s.filter(x => !x).length, [t, a, b] = [c.querySelector('b'), ...c.querySelectorAll('small')];
     c.classList.toggle('play', !free); t.textContent = r.n; if (r.lock) t.insertAdjacentHTML('afterbegin', LOCK);
+    if (r.g === 'w') { c.classList.toggle('play', r.play); a.textContent = `${r.c} คน · ${r.play ? 'กำลังเล่น เข้าไปดูได้' : 'รอเริ่มเกม'}`; b.textContent = r.p[0] && `หัวหน้าห้อง ${r.p[0]}`; b.hidden = !r.p[0]; continue; }
     a.textContent = `${r.c} คน · ${free ? `ที่นั่งว่าง ${free}` : 'กำลังเล่น เข้าไปดูได้'}${r.lim ? ` · ตาละ ${r.lim} วินาที` : ''}`;
     b.textContent = r.p.filter(Boolean).join(' กับ '); b.hidden = !b.textContent;
     c.querySelector('button').setAttribute('aria-label', 'เข้าห้อง ' + r.n);
@@ -424,7 +429,10 @@ async function knock(r) {
   door = r; $('#jpL').textContent = `รหัสผ่านของ "${r.n}"`; $('#jp').value = ''; $('#jpErr').textContent = ''; if (!$('#dPw').open) $('#dPw').showModal();
 }
 $('#dPw form').addEventListener('submit', async e => { e.preventDefault(); const r = door, pw = $('#jp').value.trim(), key = r && await Room.unlock(r.id, pw, r.chk); if (!key) { $('#jpErr').textContent = 'รหัสผ่านไม่ถูกต้อง'; return; } if (door !== r || !$('#dPw').open) return; $('#dPw').close(); join(r, key, pw); });
-for (const b of ['#me', '#bHome']) $(b).addEventListener('click', () => { if (closeLobby) closeLobby(); closeLobby = null; wanted = ''; show('profile'); });
+const away = s => { if (closeLobby) closeLobby(); closeLobby = null; wanted = ''; show(s); };
+for (const b of ['#me', '#bHome']) $(b).addEventListener('click', () => away('profile'));
+$('#bGames').addEventListener('click', () => away('games'));
+for (const [b, g] of [['#gC', 'c'], ['#gW', 'w']]) $(b).addEventListener('click', () => { game = g; toLobby(); });
 document.querySelectorAll('dialog .x').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $('#bMake').addEventListener('click', () => { $('#rn').value = `ห้องของ${myName()}`.slice(0, 30); $('#mkErr').textContent = ''; $('#dMake').showModal(); });
 $('#kind').addEventListener('change', () => { const l = $('[name=kind]:checked').value === 'lock'; $('#pwBox').hidden = !l; if (l) $('#rp').focus(); });
@@ -433,10 +441,11 @@ $('#dMake form').addEventListener('submit', async e => {
   if (lock && pw.length < 4) return err('ตั้งรหัสผ่านอย่างน้อย 4 ตัว');
   if (!Net.online()) return err('ยังเชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง');
   const id = uid(); $('#mkGo').disabled = true;
-  try { await join({ id, n: $('#rn').value.trim() || `ห้องของ${myName()}`, lock, lim: +$('[name=lim]:checked').value }, await Net.makeKey(id, pw), pw, { made: true }); $('#dMake').close(); } finally { $('#mkGo').disabled = false; }
+  try { await join({ id, n: $('#rn').value.trim() || `ห้องของ${myName()}`, lock, g: game, lim: game === 'w' ? 0 : +$('[name=lim]:checked').value }, await Net.makeKey(id, pw), pw, { made: true }); $('#dMake').close(); } finally { $('#mkGo').disabled = false; }
 });
-function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net'; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); }
+function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net' && m !== 'wolf'; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); }
 function local(m) { play(m); online(); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
+$('#bSolo').addEventListener('click', () => soloWolf()); $('#bBook').addEventListener('click', () => W.book()); $('#bRoles').addEventListener('click', () => W.book());
 $('#bBot').addEventListener('click', () => $('#dBot').showModal()); $('#bTwo').addEventListener('click', () => $('#dTwo').showModal());
 $('#dBot form').addEventListener('submit', () => { level = +$('[name=lv]:checked').value; local('bot'); });
 $('#dTwo form').addEventListener('submit', () => local('two'));
@@ -465,7 +474,7 @@ const handlers = {
   chat(m, x) {
     if (muted.has(m.c)) return;
     if (x.t === 'ty') { typing.set(m.c, Date.now()); showTyping(); setTimeout(showTyping, 3100); }
-    if (x.t === 'img' && typeof x.d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,64000}$/.test(x.d)) { typing.delete(m.c); showTyping(); post(sideOf(m), m, '', false, x.d); beep(760); }
+    if (x.t === 'img' && typeof x.d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,64000}$/.test(x.d)) { typing.delete(m.c); showTyping(); post(wolf() ? -1 : sideOf(m), m, '', false, x.d); beep(760); }
   },
   change() { if (room) sync(); }
 };
@@ -473,6 +482,7 @@ const typing = new Map(), showTyping = () => { const n = [...typing].filter(([c,
 const sideOf = m => [0, 1].findIndex(k => owner(k)?.c === m.c);
 let wasSeat = [null, null], drawSeen = '';
 async function join(info, key, pw, opt = {}) {
+  if (info.g === 'w') return joinWolf(info, key, pw, opt);
   room = null; seat = opt.seat ?? -1; sat = opt.sat || 0; clean = true; offer = ''; msgs = []; heard = new Set(); muted = new Set(); hist = []; wins = opt.wins || [0, 0]; pass = pw; wasSeat = [null, null]; drawSeen = '';
   play('net'); $('#title').textContent = info.n; clearChat(); reset(opt.S || { ...fresh(1), g: 0 });
   if (opt.chat) opt.chat.forEach(m => { chat.push(m); draw(m); });
@@ -481,20 +491,41 @@ async function join(info, key, pw, opt = {}) {
   if (opt.made) { note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); sitDown(0); } else if (!opt.chat) note(`เข้าห้อง ${info.n} แล้ว`);
   save(); sync(); online();
 }
-function leaveRoom() { if (!room) return; if (inGame()) end(1 - seat, 'give'); const r = room; seat = -1; setTimeout(() => r.leave(), 80); room = null; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ } }
+function leaveRoom() { if (!room) return; if (wolf()) W.close(); if (inGame()) end(1 - seat, 'give'); const r = room; seat = -1; setTimeout(() => r.leave(), 80); room = null; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ } }
+/* ---------- werewolf room (the game itself is in wolf-ui.js) ---------- */
+const W = WolfGame({ had: t => chat.slice(-15).some(m => m.note === t), $, el, img, src, cid, note, beep, toast, bearSay, pose, store, name: myName, pic: () => prof[0].a, active: wolf, push: () => room && room.push(), crowd: () => crowd(),
+  post: (who, t, mine) => post(-1, who, t, !!mine), score: won => { stats.wolf[won ? 0 : 1]++; store('localStorage', 'bc-stats', stats); } });
+const wolfHandlers = {
+  self: () => ({ n: myName(), a: small, m: msgs, ...W.self() }), listing: () => W.listing(), event: handlers.event,
+  clean(m) { const p = handlers.clean(m); return p && { ...p, ...W.clean(m) }; },
+  chat(m, x) { handlers.chat(m, x); W.hear(m, x); },
+  change() { if (room && wolf()) { hear(); showTyping(); W.render(); } }
+};
+async function joinWolf(info, key, pw, opt) {
+  room = null; seat = -1; msgs = []; heard = new Set(); muted = new Set(); pass = pw; await W.prepare();
+  play('wolf'); $('#title').textContent = info.n; clearChat(); if (opt.chat) opt.chat.forEach(m => { chat.push(m); draw(m); });
+  if (info.local) { room = { info, members: new Map(), born: Date.now(), send() {}, push() {}, list() {}, leave() {} }; $('#bLink').hidden = true; }
+  else { const r = await Room.enter({ id: info.id, n: info.n, lock: !!info.lock, lim: 0, g: 'w' }, key, cid, wolfHandlers); if (!wolf()) return r.leave(); room = r; try { history.replaceState(null, '', '#w-' + info.id); } catch { /* sandboxed */ } }
+  $('#who').className = ''; $('#who').disabled = true; $('#who img').src = src(prof[0].a); W.open(room, info.local && 6); if (opt.made) note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); else if (!opt.chat) note(info.local ? 'ลองเล่นกับบอท กดเริ่มเกมได้เลย' : `เข้าห้อง ${info.n} แล้ว`);
+  room.push(); room.list(); save(); W.render(); online();
+}
+const soloWolf = () => joinWolf({ id: uid(), n: 'Werewolf กับบอท', local: 1, g: 'w' }, null, '', {});
 function sitDown(k) { if (!net() || seat >= 0 || owner(k)) return; seat = k; sat = Date.now(); room.push(); room.list(); rebuild(); save(); sync(); }
+// New chat lines, which travel inside each member's presence.
+function hear() {
+  for (const m of room.members.values()) for (const x of m.m) {
+    if (!Array.isArray(x) || typeof x[0] !== 'string' || typeof x[1] !== 'string') continue;
+    const k = m.c + x[0]; if (heard.has(k)) continue; heard.add(k);
+    if (muted.has(m.c) || !x[1].trim()) continue; typing.delete(m.c); post(wolf() ? -1 : sideOf(m), m, x[1].slice(0, 160), false); beep(760); if (wolf()) W.hearsay(m.c, x[1]);
+  }
+}
 // Runs on every message and every two seconds: settle seats, take over newer games, start new ones.
 function sync() {
   if (!net() || !room) return;
   if (seat >= 0 && owner(seat).c !== cid) { seat = -1; clean = true; note('มีคนนั่งก่อนแล้ว'); room.push(); }
   const now = [0, 1].map(k => owner(k)?.c || null);
   if (now.join() !== wasSeat.join()) { wasSeat = now; room.list(); }
-  for (const m of room.members.values()) for (const x of m.m) {
-    if (!Array.isArray(x) || typeof x[0] !== 'string' || typeof x[1] !== 'string') continue;
-    const k = m.c + x[0]; if (heard.has(k)) continue; heard.add(k);
-    if (muted.has(m.c) || !x[1].trim()) continue; typing.delete(m.c); post(sideOf(m), m, x[1].slice(0, 160), false); beep(760);
-  }
-  showTyping(); follow();
+  hear(); showTyping(); follow();
   const o = rival(), ask = o?.dr && inGame() && o.dr === `${S.g}:${S.v}` ? o.dr : '';
   if (ask && ask !== drawSeen) { drawSeen = ask; note(`${o.n} ขอเสมอ`); beep(500, 600); }
   if (seat === 0 && o && !o.gone && !paired() && !busy && Date.now() - room.born > 2500) { wins = [0, 0]; S = { ...S, p: [cid, o.c] }; clean = false; newGame(); }
@@ -519,14 +550,14 @@ function follow() {
 let crowdKey = '';
 function crowd() {
   const box = $('#people');
-  const list = net() ? [{ c: cid, n: myName(), a: prof[0].a, me: true, gone: 0 }, ...(room ? room.members.values() : [])] : [0, 1].map(i => ({ ...player(i), side: i, c: i }));
-  for (const m of list) if (m.side === undefined) m.sd = m.me ? seat : sideOf(m); else m.sd = m.side;
+  const many = net() || wolf(), list = many ? [{ c: cid, n: myName(), a: prof[0].a, me: true, gone: 0 }, ...(room ? room.members.values() : [])] : [0, 1].map(i => ({ ...player(i), side: i, c: i }));
+  for (const m of list) if (m.side === undefined) m.sd = wolf() ? -1 : m.me ? seat : sideOf(m); else m.sd = m.side;
   list.sort((a, b) => (a.sd < 0) - (b.sd < 0) || a.sd - b.sd);
-  const key = JSON.stringify(list.map(m => [m.c, m.n, m.a.length, m.a.slice(-20), m.sd, !!m.gone, muted.has(m.c)])); if (key === crowdKey) return; crowdKey = key;
-  box.replaceChildren(el('b', '', net() ? `${list.filter(m => !m.gone).length} คน` : 'แชท'), ...list.map(m => { const s = el('span', (m.sd >= 0 ? 's' + m.sd : '') + (m.gone ? ' off' : '')); s.append(img(src(m.a)), el('i', '', m.n)); return s; }));
+  const key = JSON.stringify(list.map(m => [m.c, m.n, m.a.length, m.a.slice(-20), m.sd, !!m.gone, muted.has(m.c), wolf() && W.tag(m.c)])); if (key === crowdKey) return; crowdKey = key;
+  box.replaceChildren(el('b', '', many ? `${list.filter(m => !m.gone).length} คน` : 'แชท'), ...list.map(m => { const s = el('span', (m.sd >= 0 ? 's' + m.sd : '') + (m.gone ? ' off' : '')); s.append(img(src(m.a)), el('i', '', m.n)); return s; }));
   $('#plist').replaceChildren(...list.map(m => {
-    const e = el('div', 'per' + (m.sd >= 0 ? ' s' + m.sd : '') + (m.gone ? ' off' : '')), d = el('div'); d.append(el('b', '', m.n + (m.me ? ' (คุณ)' : '')), el('small', '', m.gone ? 'หลุดการเชื่อมต่อ' : m.sd >= 0 ? `ผู้เล่น หมาก${COLOR[m.sd]}` : 'ผู้ชม')); e.append(img(src(m.a)), d);
-    if (net() && !m.me) { const b = el('button', '', muted.has(m.c) ? 'เลิกซ่อน' : 'ซ่อนข้อความ'); b.addEventListener('click', () => { muted.has(m.c) ? muted.delete(m.c) : muted.add(m.c); crowd(); }); e.append(b); }
+    const e = el('div', 'per' + (m.sd >= 0 ? ' s' + m.sd : '') + (m.gone ? ' off' : '')), d = el('div'); d.append(el('b', '', m.n + (m.me ? ' (คุณ)' : '')), el('small', '', m.gone ? 'หลุดการเชื่อมต่อ' : m.sd >= 0 ? `ผู้เล่น หมาก${COLOR[m.sd]}` : wolf() ? W.tag(m.c) : 'ผู้ชม')); e.append(img(src(m.a)), d);
+    if (many && !m.me) { const b = el('button', '', muted.has(m.c) ? 'เลิกซ่อน' : 'ซ่อนข้อความ'); b.addEventListener('click', () => { muted.has(m.c) ? muted.delete(m.c) : muted.add(m.c); crowd(); }); e.append(b); }
     return e;
   }));
 }
@@ -537,7 +568,7 @@ $('#people').addEventListener('click', () => $('#dPeople').showModal());
 function twice(b, ask, need, go) { let t = 0, was = ''; const undo = () => { clearTimeout(t); t = 0; b.textContent = was; }; b.addEventListener('click', () => { if (t) { undo(); return go(); } if (!need()) return go(); was = b.textContent; b.textContent = ask; t = setTimeout(undo, 3500); }); }
 twice($('#bGive'), 'ยืนยันยอมแพ้', () => true, () => { if (S.over !== null || busy || (net() && !inGame())) return; end(1 - (net() ? seat : S.t), 'give'); });
 twice($('#bStand'), 'ลุก = แพ้', inGame, () => { if (seat < 0) return; if (inGame()) end(1 - seat, 'give'); seat = -1; clean = true; room.push(); room.list(); rebuild(); save(); });
-twice($('#bBack'), 'ออก = แพ้', inGame, () => { leaveRoom(); epoch++; busy = false; prog = sel = null; toLobby(); });
+twice($('#bBack'), 'ออก = แพ้', () => inGame() || wolf() && W.playing(), () => { leaveRoom(); epoch++; busy = false; prog = sel = null; toLobby(); });
 $('#bDraw').addEventListener('click', () => { if (!inGame() || busy) return; if (rival()?.dr === `${S.g}:${S.v}`) return end(2, 'draw'); offer = `${S.g}:${S.v}`; note('ขอเสมอไปแล้ว รออีกฝ่ายตอบ'); room.push(); paint(); });
 document.querySelectorAll('.sit').forEach(b => b.addEventListener('click', () => sitDown(+b.closest('.pl').dataset.i)));
 $('#bAgain').addEventListener('click', () => { if (S.over !== null && (!net() || (seat >= 0 && paired()))) newGame(); });
@@ -549,7 +580,7 @@ $('#bUndo').addEventListener('click', () => {
 });
 $('#bHint').addEventListener('click', () => { if (!canPlay() || prog) return; const t = Rules.best(S.b, S.t, 2); if (t) { hint = t.path; sel = t.path[0]; paint(); bearSay('ลองเดินไปช่องกรอบน้ำเงินสิ'); } });
 $('#bLink').addEventListener('click', async () => {
-  const u = location.href.split('#')[0] + '#' + room.info.id, t = room.info.lock ? `${u}\nรหัสผ่าน: ${pass}` : u;
+  const u = location.href.split('#')[0] + (wolf() ? '#w-' : '#') + room.info.id, t = room.info.lock ? `${u}\nรหัสผ่าน: ${pass}` : u;
   try { await navigator.clipboard.writeText(t); toast(room.info.lock ? 'คัดลอกลิงก์และรหัสผ่านแล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch { toast(t); }
 });
 $('#bMenu').addEventListener('click', () => $('#dMenu').showModal());
@@ -561,12 +592,13 @@ $('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); 
 
 /* ---------- start ---------- */
 dress();
-addEventListener('hashchange', () => { const m = /^#([0-9a-f]{12})$/.exec(location.hash); if (m && m[1] !== room?.info.id) { wanted = m[1]; if (mode) $('#bBack').click(); if (body.dataset.s === 'lobby') toLobby(); } });
+addEventListener('hashchange', () => { const m = LINK.exec(location.hash); if (m && m[2] !== room?.info.id) { if (mode) $('#bBack').click(); if (mode) return; linked(); if (body.dataset.s !== 'profile') toLobby(); } });
 const old = store('sessionStorage', 'bc-play');
 (async () => {
   if (!old || !old.S || (wanted && old.room?.info.id !== wanted)) return;
   try {
     await pictures(); Net.start(conn);
+    if (old.mode === 'wolf') { if (!old.room) return; wanted = ''; game = 'w'; const r = old.room; return await joinWolf(r.info, r.info.local ? null : await Net.makeKey(r.info.id, r.pass), r.pass, { chat: old.chat }); }
     if (old.mode === 'net') { if (!old.room) return; wanted = ''; const r = old.room; await join(r.info, await Net.makeKey(r.info.id, r.pass), r.pass, { seat: r.seat, sat: r.sat, S: old.S, chat: old.chat, wins: old.wins }); }
     else { play(old.mode); online(); ({ level, wins, hist } = old); $('#title').textContent = mode === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; old.chat.forEach(m => { chat.push(m); draw(m); }); reset(old.S); think(); }
   } catch (e) { console.error(e); toLobby(); }

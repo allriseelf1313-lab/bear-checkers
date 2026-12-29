@@ -1,16 +1,16 @@
 // Who is where. Nobody owns a room: every member repeats its own state, the longest-present
 // member lists the room in the lobby, and a seat belongs to whoever sat down first.
-const LOBBY = 'lobby', DROP = 25000, HOLD = 45000;
+const topicOf = g => g === 'w' ? 'lobby/w' : 'lobby', DROP = 25000, HOLD = 45000;
 const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 const Lobby = {
   // cb(rooms) on every change. Returns a function that closes the lobby.
-  open(cb) {
-    const rooms = new Map(), list = () => cb([...rooms.values()].sort((a, b) => a.id < b.id ? -1 : 1)), who = () => Net.pub(LOBBY, { t: 'who' });
+  open(cb, g) {
+    const LOBBY = topicOf(g), rooms = new Map(), list = () => cb([...rooms.values()].sort((a, b) => a.id < b.id ? -1 : 1)), who = () => Net.pub(LOBBY, { t: 'who' });
     const off = Net.on(LOBBY, m => {
       if (!/^[0-9a-f]{12}$/.test(m.id)) return;
       if (m.t === 'x') { if (rooms.delete(m.id)) list(); return; }
       if (m.t !== 'r' || !Number.isInteger(m.c) || m.c < 1 || (rooms.size > 150 && !rooms.has(m.id))) return;
-      rooms.set(m.id, { id: m.id, n: str(m.n, 30) || 'ห้องไม่มีชื่อ', lock: !!m.lock, lim: [0, 30, 60].includes(m.lim) ? m.lim : 0, c: Math.min(m.c, 999), s: [0, 1].map(i => !!m.s?.[i]), p: [0, 1].map(i => str(m.p?.[i], 20)), play: !!m.play, chk: str(m.chk, 200), at: Date.now() });
+      rooms.set(m.id, { id: m.id, g, n: str(m.n, 30) || 'ห้องไม่มีชื่อ', lock: !!m.lock, lim: [0, 30, 60].includes(m.lim) ? m.lim : 0, c: Math.min(m.c, 999), s: [0, 1].map(i => !!m.s?.[i]), p: [0, 1].map(i => str(m.p?.[i], 20)), play: !!m.play, chk: str(m.chk, 200), at: Date.now() });
       list();
     }, null, who);
     who(); const stop = Net.tick(() => { let ch = 0; for (const [k, r] of rooms) if (Date.now() - r.at > 14000) { rooms.delete(k); ch = 1; } if (ch) list(); });
@@ -19,7 +19,7 @@ const Lobby = {
 };
 // Everyone who has the game open, for the lobby's side list.
 const People = {
-  // self() -> {n, a, k: 'lobby'|'room'|'lock'|'bot'|'two', r: room name}; clean(msg) -> checked fields or null
+  // self() -> {n, a, k: 'lobby'|'room'|'lock'|'bot'|'two'|'wolf', r: room name}; clean(msg) -> checked fields or null
   start(cid, self, clean, cb) {
     if (this.push) return this.push();
     const all = new Map(); let last = 0, full = 0, asked = 0, shown = '', later = 0;
@@ -47,7 +47,7 @@ const Room = {
   async unlock(id, pw, chk) { const key = await Net.makeKey(id, pw); if (!chk) return key; try { return await Net.unseal(chk, key) === id ? key : null; } catch { return null; } },
   // info: {id,n,lock,lim}. h: {self(), listing(), change(), event(kind, member), chat(member, msg)}
   async enter(info, key, cid, h) {
-    const topic = 'r/' + info.id, born = Date.now(), members = new Map(), chk = await Net.seal(info.id, key);
+    const LOBBY = topicOf(info.g), topic = 'r/' + info.id, born = Date.now(), members = new Map(), chk = await Net.seal(info.id, key);
     let q = 0, last = 0, listed = 0, open = true, timer = 0, shown = '', asked = 0;
     const send = m => Net.pub(topic, { ...m, f: cid }, key);
     // The picture is the heavy part: it goes only to newcomers and when it changes.
