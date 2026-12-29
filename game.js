@@ -363,7 +363,7 @@ function putSay() { const W = $('#mid').clientWidth, w = say.offsetWidth; say.st
 bear.addEventListener('click', () => { const nap = bw.act === 'nap'; pose(nap ? 'sit' : bw.act, 2500); bear.classList.remove('hop'); void bear.offsetWidth; bear.classList.add('hop'); setTimeout(() => bear.classList.remove('hop'), 500); beep(660, 880); bearSay(nap ? 'หาว ตื่นแล้ว ๆ' : pick(['โฮ่ ๆ จั๊กจี้', 'เดินเล่นอยู่น่ะ', 'สู้ ๆ นะ', 'วันนี้เป็นไงบ้าง', 'กอดหน่อย'])); });
 let lastT = 0;
 function frame(now) {
-  const dt = Math.min(50, now - lastT) / 1000, T = now / 1000; lastT = now; snowfall(T, dt);
+  const dt = Math.min(50, now - lastT) / 1000, T = now / 1000; lastT = now; if (document.body.dataset.s !== 'spa') snowfall(T, dt);
   if (mode) {
     const W = $('#mid').clientWidth - bear.offsetWidth, r = Math.random();
     if (now > bw.until) { if (bw.act !== 'walk') { if (r < .4) bw.dir *= -1; pose('walk', 5000 + r * 6000); } else r < .4 ? pose('sit', 4500) : r < .55 ? pose('nap', 8000) : pose('stand', 1800); turn(); }
