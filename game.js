@@ -12,7 +12,7 @@ const COLOR = ['ชมพู', 'เหลือง'];
 // Profile picture: "p0".."p9" = a drawn one, otherwise a data URI.
 const saved = store('localStorage', 'bc-me') || {};
 const prof = [Object.assign({ n: '', a: 'p1' }, saved.a), Object.assign({ n: '', a: 'p3' }, saved.b)];
-let face = saved.face !== false, snowOn = saved.snow !== false, sound = saved.sound !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
+let face = saved.face !== false, snowOn = saved.snow !== false, sound = saved.sound !== false, glow = saved.glow !== false, invites = saved.invites !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
 const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0], wolf: [0, 0], uno: [0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
 const src = a => /^p[0-9]$/.test(a) ? Art.presets[+a[1]] : a;
 const cid = store('sessionStorage', 'bc-id') || uid(); store('sessionStorage', 'bc-id', cid);
@@ -40,7 +40,7 @@ function player(i) {
 }
 const nameOf = i => player(i)?.n || 'หมาก' + COLOR[i];
 const canPlay = () => S.over === null && !busy && (mode === 'two' || (mode === 'bot' ? S.t === 0 : inGame() && S.t === seat && !rival().gone));
-const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound, theme, outfit, snow: snowOn });
+const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound, theme, outfit, snow: snowOn, glow, invites });
 const save = () => mode && store('sessionStorage', 'bc-play', { mode, level, wins, S, hist: net() ? [] : hist.slice(-60), chat: chat.filter(m => !m.pic).slice(-40), room: (net() || party()) && room ? { info: room.info, pass, seat, sat } : null });
 
 /* ---------- sound ---------- */
@@ -229,6 +229,7 @@ function newGame(first) {
 
 /* ---------- chat ---------- */
 const log = $('#log');
+$('#bulbs').append(...Array.from({ length: 16 }, (_, i) => { const b = el('i'); b.style.cssText = `--c:${['#ff8db7', '#6fc8ff', '#ffd95c', '#8ee6b8'][i % 4]};animation-delay:${-(i * 7 % 16) / 5}s`; return b; }));
 function draw(m) {
   const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 120 || m.me;
   if (m.note) log.append(el('div', 'note', m.note));
@@ -238,6 +239,8 @@ function draw(m) {
     if (m.pic) { const b = el('button', 'ph'); b.type = 'button'; b.setAttribute('aria-label', 'ดูรูปขนาดใหญ่'); const i = img(m.pic); i.onload = () => { if (stick) log.scrollTop = log.scrollHeight; }; b.append(i); b.addEventListener('click', () => { $('#dPic img').src = m.pic; $('#dPic').showModal(); }); box.append(b); }
     else if (st && Object.hasOwn(Art.stickers, st[1])) { const i = img(Art.stickers[st[1]], 'st'); i.alt = 'สติกเกอร์หมี' + Art.moods[st[1]]; box.append(i); }
     else box.append(el('p', '', m.t));
+    // Each sender keeps one glow colour.
+    e.style.setProperty('--g', ['#ff8db7', '#6fc8ff', '#ffd95c', '#8ee6b8', '#c9a2ff', '#ffb27a'][[...m.n].reduce((s, c) => (s * 31 + c.codePointAt(0)) % 9973, 7) % 6]);
     e.append(img(src(m.a)), box); log.append(e);
   }
   while (log.children.length > 120) log.firstChild.remove();
@@ -383,10 +386,53 @@ $('#pform').addEventListener('submit', async e => {
 /* ---------- who is online ---------- */
 const WHERE = { uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
 const myPlace = () => ({ n: myName(), a: tiny, k: !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : '' });
-const online = () => People.start(cid, myPlace, m => typeof m.a === 'string' && (/^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: m.a, k: m.k, r: str(m.r, 30) } : null, list => {
-  const me = { ...myPlace(), me: true }; list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th'));
-  $('#onN').textContent = `ผู้เล่นออนไลน์ ${list.length + 1} คน`;
-  $('#online').replaceChildren(...[me, ...list].map(p => { const e = el('div', 'on1' + (p.me ? ' me' : '')), d = el('div'); d.append(el('b', '', p.n + (p.me ? ' (คุณ)' : '')), el('small', '', WHERE[p.k](p.r))); e.append(img(src(p.a)), d); return e; }));
+let folks = [];
+const online = () => { inviteKeys().then(() => People.start(cid, () => ({ ...myPlace(), e: myKey.pub }), m => typeof m.a === 'string' && (/^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: m.a, k: m.k, r: str(m.r, 30), e: typeof m.e === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.e) ? m.e : '' } : null, list => {
+  folks = list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th')); drawFolks();
+})); };
+function person(p, inviting) {
+  const e = el('div', 'on1' + (p.me ? ' me' : '')), d = el('div'); d.append(el('b', '', p.n + (p.me ? ' (คุณ)' : '')), el('small', '', WHERE[p.k](p.r))); e.append(img(src(p.a)), d);
+  if (!p.me && p.e) { const wait = asked.get(p.c) > Date.now(), b = el('button', 'inv', wait ? 'ชวนแล้ว' : 'ชวน'); b.type = 'button'; b.disabled = wait; b.setAttribute('aria-label', `ชวน ${p.n}`); b.addEventListener('click', () => inviting(p)); e.append(b); }
+  return e;
+}
+function drawFolks() {
+  const me = { ...myPlace(), me: true }, all = [me, ...folks], key = JSON.stringify(all.map(p => [p.c, p.n, p.a.slice(-16), p.k, p.r, p.e, asked.get(p.c) > Date.now()]));
+  for (const h of document.querySelectorAll('.onN')) h.textContent = `ผู้เล่นออนไลน์ ${all.length} คน`;
+  for (const box of document.querySelectorAll('.online')) if (box.dataset.key !== key) { box.dataset.key = key; box.replaceChildren(...all.map(p => person(p, chooseGame))); }
+  if ($('#dLink').open) drawGuests();
+}
+
+/* ---------- inviting someone who is online ---------- */
+// The people channel is public, so the room and its password are sealed for the invited player only.
+const EC = { name: 'ECDH', namedCurve: 'P-256' }, asked = new Map(), refused = new Map();
+let myKey = null, keying = null, guest = null, invite = null, inviteT;
+const inviteKeys = () => keying = keying || crypto.subtle.generateKey(EC, false, ['deriveKey']).then(async k => { myKey = { k, pub: btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey)))) }; });
+const sharedKey = async e => crypto.subtle.deriveKey({ name: 'ECDH', public: await crypto.subtle.importKey('raw', Uint8Array.from(atob(e), c => c.charCodeAt(0)), EC, false, []) }, myKey.k.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+async function sendInvite(p) {
+  if (!room || room.info.local) return; const i = room.info, r = { g: i.g || 'c', id: i.id, n: i.n, lock: i.lock, lim: i.lim, pw: pass };
+  asked.set(p.c, Date.now() + 20000); setTimeout(drawFolks, 20100); drawFolks();
+  try { Net.pub('people', { t: 'inv', f: cid, to: p.c, d: await Net.seal(JSON.stringify(r), await sharedKey(p.e)) }); toast(`ส่งคำชวนให้ ${p.n} แล้ว`); } catch { toast('ส่งคำชวนไม่ได้ ลองส่งลิงก์แทน'); }
+}
+function chooseGame(p) { if (!Net.online()) return toast('ยังเชื่อมต่อไม่ได้ ลองอีกครั้ง'); guest = p; $('#gInv').textContent = `ชวน ${p.n} เล่นอะไรดี`; $('#dInv').showModal(); }
+document.querySelectorAll('#dInv [data-game]').forEach(b => b.addEventListener('click', async () => {
+  const p = guest; $('#dInv').close(); if (!p) return; guest = null; game = b.dataset.game; const id = uid();
+  await join({ id, n: `ห้องของ${myName()}`.slice(0, 30), lock: false, g: game, lim: 0 }, await Net.makeKey(id, ''), '', { made: true }); sendInvite(p);
+}));
+function drawGuests() { const l = folks.filter(p => !room?.members.has(p.c)); $('#guests').replaceChildren(...(l.length ? l.map(p => person(p, sendInvite)) : [el('p', 'fine', 'ตอนนี้ไม่มีคนอื่นออนไลน์ ส่งลิงก์ให้เพื่อนได้เลย')])); }
+People.mail = async (m, from) => {
+  if (m.t === 'ans') { if (asked.has(m.f)) toast(m.ok ? `${from.n} กำลังเข้ามา` : `${from.n} ยังไม่ว่าง`); return; }
+  if (!invites || refused.get(m.f) > Date.now() || !from.e || typeof m.d !== 'string' || m.d.length > 2000) return;
+  let r; try { r = JSON.parse(await Net.unseal(m.d, await sharedKey(from.e))); } catch { return; }
+  if (!r || !/^[0-9a-f]{12}$/.test(r.id) || !['c', 'w', 'u'].includes(r.g) || r.id === room?.info.id) return;
+  invite = { f: m.f, g: r.g, id: r.id, n: str(r.n, 30) || 'ห้องของเพื่อน', lock: !!r.lock, lim: [0, 30, 60].includes(r.lim) ? r.lim : 0, pw: str(r.pw, 30) };
+  $('#invite img').src = src(from.a); $('#invite b').textContent = `${from.n} ชวนเล่น${titleOf(r.g) === 'Werewolf' ? ' Werewolf' : titleOf(r.g)}`; $('#invite small').textContent = inGame() || party()?.playing() ? 'ถ้าไปตอนนี้ เกมที่เล่นอยู่จะถือว่าแพ้' : invite.n;
+  $('#invite').hidden = false; beep(660, 880, 1100); clearTimeout(inviteT); inviteT = setTimeout(() => $('#invite').hidden = true, 30000);
+};
+const answer = ok => { const v = invite; invite = null; clearTimeout(inviteT); $('#invite').hidden = true; if (v) Net.pub('people', { t: 'ans', f: cid, to: v.f, ok: ok ? 1 : 0 }); return v; };
+$('#invNo').addEventListener('click', () => { const v = answer(false); if (v) refused.set(v.f, Date.now() + 120000); });
+$('#invYes').addEventListener('click', async () => {
+  const v = answer(true); if (!v) return; document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  if (mode) exitGame(); wanted = ''; game = v.g; join({ id: v.id, n: v.n, lock: v.lock, lim: v.lim, g: v.g }, await Net.makeKey(v.id, v.pw), v.pw);
 });
 async function pictures() { small = await shrink(prof[0].a); tiny = await shrink(prof[0].a, [[56, .6], [48, .5], [40, .4], [32, .3]], 2400); }
 
@@ -488,7 +534,7 @@ async function join(info, key, pw, opt = {}) {
   room = null; seat = opt.seat ?? -1; sat = opt.sat || 0; clean = true; offer = ''; msgs = []; heard = new Set(); muted = new Set(); hist = []; wins = opt.wins || [0, 0]; pass = pw; wasSeat = [null, null]; drawSeen = '';
   play('net'); $('#title').textContent = info.n; clearChat(); reset(opt.S || { ...fresh(1), g: 0 });
   if (opt.chat) opt.chat.forEach(m => { chat.push(m); draw(m); });
-  room = await Room.enter({ id: info.id, n: info.n, lock: !!info.lock, lim: info.lim || 0 }, key, cid, handlers);
+  room = await Room.enter({ id: info.id, n: info.n, lock: !!info.lock, lim: info.lim || 0, g: 'c' }, key, cid, handlers);
   try { history.replaceState(null, '', '#' + info.id); } catch { /* sandboxed */ }
   if (opt.made) { note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); sitDown(0); } else if (!opt.chat) note(`เข้าห้อง ${info.n} แล้ว`);
   save(); sync(); online();
@@ -572,7 +618,8 @@ $('#people').addEventListener('click', () => $('#dPeople').showModal());
 function twice(b, ask, need, go) { let t = 0, was = ''; const undo = () => { clearTimeout(t); t = 0; b.textContent = was; }; b.addEventListener('click', () => { if (t) { undo(); return go(); } if (!need()) return go(); was = b.textContent; b.textContent = ask; t = setTimeout(undo, 3500); }); }
 twice($('#bGive'), 'ยืนยันยอมแพ้', () => true, () => { if (S.over !== null || busy || (net() && !inGame())) return; end(1 - (net() ? seat : S.t), 'give'); });
 twice($('#bStand'), 'ลุก = แพ้', inGame, () => { if (seat < 0) return; if (inGame()) end(1 - seat, 'give'); seat = -1; clean = true; room.push(); room.list(); rebuild(); save(); });
-twice($('#bBack'), 'ออก = แพ้', () => inGame() || party() && party().playing(), () => { leaveRoom(); epoch++; busy = false; prog = sel = null; toLobby(); });
+twice($('#bBack'), 'ออก = แพ้', () => inGame() || party() && party().playing(), () => { exitGame(); toLobby(); });
+function exitGame() { leaveRoom(); epoch++; busy = false; prog = sel = null; mode = null; }
 $('#bDraw').addEventListener('click', () => { if (!inGame() || busy) return; if (rival()?.dr === `${S.g}:${S.v}`) return end(2, 'draw'); offer = `${S.g}:${S.v}`; note('ขอเสมอไปแล้ว รออีกฝ่ายตอบ'); room.push(); paint(); });
 document.querySelectorAll('.sit').forEach(b => b.addEventListener('click', () => sitDown(+b.closest('.pl').dataset.i)));
 $('#bAgain').addEventListener('click', () => { if (S.over !== null && (!net() || (seat >= 0 && paired()))) newGame(); });
@@ -583,7 +630,8 @@ $('#bUndo').addEventListener('click', () => {
   reset(s); think();
 });
 $('#bHint').addEventListener('click', () => { if (!canPlay() || prog) return; const t = Rules.best(S.b, S.t, 2); if (t) { hint = t.path; sel = t.path[0]; paint(); bearSay('ลองเดินไปช่องกรอบน้ำเงินสิ'); } });
-$('#bLink').addEventListener('click', async () => {
+$('#bLink').addEventListener('click', () => { drawGuests(); $('#dLink').showModal(); });
+$('#bCopy').addEventListener('click', async () => {
   const u = location.href.split('#')[0] + (party() ? `#${room.info.g}-` : '#') + room.info.id, t = room.info.lock ? `${u}\nรหัสผ่าน: ${pass}` : u;
   try { await navigator.clipboard.writeText(t); toast(room.info.lock ? 'คัดลอกลิงก์และรหัสผ่านแล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch { toast(t); }
 });
@@ -592,7 +640,7 @@ $('#wear').innerHTML = Object.keys(Art.wear).map(k => `<label><input type="radio
 $(`[name=wr][value=${outfit}]`).checked = true; $(`[name=th][value=${theme}]`).checked = true; $('#face').checked = face; $('#snd').checked = sound; body.dataset.th = theme;
 $('#wear').addEventListener('change', e => { outfit = e.target.value; saveMe(); dress(); });
 $('#theme').addEventListener('change', e => { theme = body.dataset.th = e.target.value; saveMe(); });
-$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); $('#snowOn').checked = snowOn; $('#snowOn').addEventListener('change', e => { snowOn = e.target.checked; if (!snowOn) snow.width = 0; saveMe(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
+$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); body.dataset.lt = glow ? 1 : 0; $('#glow').checked = glow; $('#glow').addEventListener('change', e => { glow = e.target.checked; body.dataset.lt = glow ? 1 : 0; saveMe(); }); $('#invOn').checked = invites; $('#invOn').addEventListener('change', e => { invites = e.target.checked; saveMe(); }); $('#snowOn').checked = snowOn; $('#snowOn').addEventListener('change', e => { snowOn = e.target.checked; if (!snowOn) snow.width = 0; saveMe(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
 
 /* ---------- start ---------- */
 dress();
