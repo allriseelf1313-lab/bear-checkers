@@ -1,32 +1,46 @@
 {
-const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $ = s => document.querySelector(s), body = document.body, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 60) : ms));
 const store = (area, k, v) => { try { const s = window[area]; if (v === undefined) return JSON.parse(s.getItem(k)); v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch { return null; } };
-const uid = () => Math.random().toString(36).slice(2, 10);
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const img = (src, cls) => { const i = new Image(); i.alt = ''; if (cls) i.className = cls; i.src = src; return i; };
+let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 4000); };
 const COLOR = ['ชมพู', 'เหลือง'];
 
 /* ---------- state ---------- */
 // Profile picture: "p0".."p4" = a drawn one, otherwise a data URI.
 const saved = store('localStorage', 'bc-me') || {};
 const prof = [Object.assign({ n: '', a: 'p1' }, saved.a), Object.assign({ n: '', a: 'p3' }, saved.b)];
-let face = saved.face !== false, sound = saved.sound !== false;
+let face = saved.face !== false, sound = saved.sound !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
+const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
 const src = a => /^p[0-4]$/.test(a) ? Art.presets[+a[1]] : a;
-let mode = 'bot', level = 1, wins = [0, 0], chat = [], hist = [], speaker = 0;
-let S, sel = null, prog = null, busy = false, epoch = 0, hint = null, talk = [null, null];
-const fresh = g => ({ g, v: 0, b: Rules.start(), t: (g - 1) % 2, q: 0, lm: null, over: null, rs: false }); // over: 0/1 winner, 2 draw
-const net = { room: null, code: '', role: '', cid: store('sessionStorage', 'bc-cid') || uid(), opp: null, oppHere: false, seat: 0, msgs: [], seen: new Set(), clean: true, small: '', people: 0 };
-store('sessionStorage', 'bc-cid', net.cid);
-const view = () => mode === 'net' && net.seat === 1 ? 1 : 0;
-const mySide = () => mode === 'net' ? net.seat : 0;
-const player = i => {
-  if (mode === 'net') { if (net.seat === i) return { n: prof[0].n || 'ฉัน', a: prof[0].a }; const o = net.names?.[i]; return o || { n: 'รอเพื่อน…', a: 'p0' }; }
-  if (i === 0) return { n: prof[0].n || 'ผู้เล่น 1', a: prof[0].a };
+const cid = store('sessionStorage', 'bc-id') || uid(); store('sessionStorage', 'bc-id', cid);
+let mode = null, level = 1, wins = [0, 0], chat = [], hist = [], speaker = 0, small = 'p1';
+let S, sel = null, prog = null, busy = false, epoch = 0, hint = null, talk = [null, null], turnAt = Date.now();
+// g game number, v move number, b board, t side to move, q quiet moves, lm last path,
+// over null / 0,1 winner / 2 draw, rs why it ended early, p the two players' ids (online)
+const fresh = (g, p) => ({ g, v: 0, b: Rules.start(), t: g % 2 ? 0 : 1, q: 0, lm: null, over: null, rs: '', p: p || null });
+S = fresh(1);
+// Online: my seat, when I sat down, whether I have yet to receive the game, my draw offer.
+let room = null, pass = '', seat = -1, sat = 0, clean = true, offer = '', msgs = [], heard = new Set(), muted = new Set();
+const net = () => mode === 'net', me = () => ({ seat, sat });
+const owner = k => room && room.owner(k, me());
+const paired = () => !!S.p && [0, 1].every(k => owner(k)?.c === S.p[k]);
+const live = () => paired() && S.over === null, inGame = () => net() && seat >= 0 && live();
+const rival = () => seat < 0 ? null : owner(1 - seat);
+const view = () => net() && seat === 1 ? 1 : 0;
+const mySide = () => net() ? seat : 0;
+const myName = () => prof[0].n || 'ผู้เล่น 1';
+function player(i) {
+  if (net()) { const o = owner(i); return !o ? null : o.me ? { n: myName(), a: prof[0].a } : o; }
+  if (i === 0) return { n: myName(), a: prof[0].a };
   return mode === 'bot' ? { n: 'หมีขาว', a: 'p0' } : { n: prof[1].n || 'ผู้เล่น 2', a: prof[1].a };
-};
-const canPlay = () => S.over === null && !busy && (mode === 'two' || (mode === 'bot' ? S.t === 0 : S.t === net.seat && net.oppHere));
-const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound });
-const saveGame = () => store('sessionStorage', 'bc-game', { mode, level, wins, S, hist: hist.slice(-60), chat: chat.slice(-50), net: mode === 'net' ? { code: net.code, role: net.role, opp: net.opp } : null });
+}
+const nameOf = i => player(i)?.n || 'หมาก' + COLOR[i];
+const canPlay = () => S.over === null && !busy && (mode === 'two' || (mode === 'bot' ? S.t === 0 : inGame() && S.t === seat && !rival().gone));
+const saveMe = () => store('localStorage', 'bc-me', { a: prof[0], b: prof[1], face, sound, theme, outfit });
+const save = () => mode && store('sessionStorage', 'bc-play', { mode, level, wins, S, hist: net() ? [] : hist.slice(-60), chat: chat.filter(m => !m.pic).slice(-40), room: net() && room ? { info: room.info, pass, seat, sat } : null });
 
 /* ---------- sound ---------- */
 let ac;
@@ -34,37 +48,41 @@ function beep(...fs) {
   if (!sound) return;
   try {
     ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume().catch(() => {});
-    fs.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .17); });
+    fs.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .17); });
   } catch { /* no audio here */ }
 }
 
 /* ---------- board ---------- */
 const board = $('#board'), cells = [], els = new Map();
 for (let i = 0; i < 64; i++) {
-  const dark = ((i >> 3) + (i & 7)) % 2, e = document.createElement(dark ? 'button' : 'i');
+  const dark = ((i >> 3) + (i & 7)) % 2, e = el(dark ? 'button' : 'i');
   if (dark) { e.type = 'button'; e.addEventListener('click', () => tap(view() ? 63 - i : i)); }
   board.append(e); cells.push(e);
 }
-const place = (el, sq) => { const p = view() ? 63 - sq : sq; el.style.transform = `translate(${(p & 7) * 100}%,${(p >> 3) * 100}%)`; };
-function skin(el, p) {
-  const s = Rules.sideOf(p), d = document.createElement('div');
-  el.className = 'pc s' + s;
-  if (face) { const im = new Image(); im.alt = ''; im.src = src(player(s).a); d.append(im); }
+const place = (e, sq) => { const p = view() ? 63 - sq : sq; e.style.transform = `translate(${(p & 7) * 100}%,${(p >> 3) * 100}%)`; };
+function skin(e, p) {
+  const s = Rules.sideOf(p), d = el('div'), who = player(s);
+  e.className = 'pc s' + s;
+  if (face && who) d.append(img(src(who.a)));
   if (Rules.isKing(p)) d.insertAdjacentHTML('beforeend', Art.crown);
-  el.replaceChildren(d);
+  e.replaceChildren(d);
 }
+let look = '';
 function rebuild() {
   for (const e of els.values()) e.remove();
-  els.clear();
-  const b = prog ? prog.b : S.b;
-  b.forEach((p, sq) => { if (!p) return; const e = document.createElement('div'); skin(e, p); place(e, sq); board.append(e); els.set(sq, e); });
+  els.clear(); look = looks();
+  (prog ? prog.b : S.b).forEach((p, sq) => { if (!p) return; const e = el('div'); skin(e, p); place(e, sq); board.append(e); els.set(sq, e); });
   paint();
 }
+const looks = () => [view(), face, player(0)?.a, player(1)?.a].join('|');
+// Redraw pieces only when a picture or the viewing side changed.
+const refresh = () => { if (!busy && !prog && looks() !== look) rebuild(); else paint(); };
 async function animate(b, from, to, cap) {
   const e = els.get(from), r = Rules.step(b, from, to, cap ?? -1);
   els.delete(from); els.set(to, e); place(e, to);
   await wait(230);
-  if (cap !== undefined) { const c = els.get(cap); els.delete(cap); c.classList.add('gone'); setTimeout(() => c.remove(), 220); beep(520, 700); } else beep(420);
+  const c = cap !== undefined && els.get(cap);
+  if (c) { els.delete(cap); c.classList.add('gone'); setTimeout(() => c.remove(), 220); beep(520, 700); } else beep(420);
   if (r.crowned) { skin(e, r.b[to]); beep(600, 800, 1050); }
   return r.b;
 }
@@ -74,48 +92,69 @@ const options = () => {
   if (prog) return ts.filter(t => prog.path.every((q, i) => t.path[i] === q));
   return sel === null ? ts : ts.filter(t => t.path[0] === sel);
 };
+function status(i, left, must, play) {
+  const o = net() && owner(i), on = S.over === null && S.t === i;
+  if (net()) {
+    if (!o) return 'ที่นั่งว่าง';
+    if (o.gone) return 'หลุดการเชื่อมต่อ รอสักครู่';
+    if (!paired()) return owner(1 - i) ? 'กำลังเริ่มเกม…' : 'รอคู่เล่นนั่งลง';
+  }
+  if (!on) return `หมาก${COLOR[i]} เหลือ ${left} ตัว`;
+  return mode === 'bot' && i ? 'กำลังคิด…' : play && must ? 'ถึงตาเดิน ต้องกินหมาก' : `ถึงตาเดิน เหลือ ${left} ตัว`;
+}
 function paint() {
-  const b = prog ? prog.b : S.b, play = canPlay(), ts = play ? Rules.turns(S.b, S.t) : [];
+  if (!mode) return;
+  const b = prog ? prog.b : S.b, play = canPlay(), ts = play ? Rules.turns(S.b, S.t) : [], going = !net() || paired();
   const starts = new Set(prog ? [] : ts.map(t => t.path[0])), k = prog ? prog.path.length : 1;
-  const tos = new Set(play && (prog || sel !== null) ? options().map(t => t.path[k]) : []);
-  const cur = prog ? prog.path[k - 1] : sel;
+  const tos = new Set(play && (prog || sel !== null) ? options().map(t => t.path[k]) : []), cur = prog ? prog.path[k - 1] : sel;
+  board.classList.toggle('idle', !going);
   cells.forEach((e, i) => {
     if (e.tagName === 'I') return;
     const sq = view() ? 63 - i : i, p = b[sq];
     e.className = [starts.has(sq) && 'can', cur === sq && 'sel', tos.has(sq) && 'to', !prog && S.lm && (S.lm[0] === sq || S.lm[S.lm.length - 1] === sq) && 'last', hint && hint.includes(sq) && 'hint'].filter(Boolean).join(' ');
     e.setAttribute('aria-label', `แถว ${(i >> 3) + 1} ช่อง ${(i & 7) + 1} ${p ? (Rules.isKing(p) ? 'ฮอส' : 'เบี้ย') + COLOR[Rules.sideOf(p)] : 'ว่าง'}${tos.has(sq) ? ' เดินมาได้' : ''}`);
   });
-  const must = ts[0]?.caps.length;
   [['#pTop', 1 - view()], ['#pBot', view()]].forEach(([id, i]) => {
-    const e = $(id), p = player(i), on = S.over === null && S.t === i;
-    e.className = `pl s${i}${on ? ' on' : ''}`;
-    e.querySelector('img').src = src(p.a);
-    e.querySelector('b').textContent = p.n;
-    const left = b.filter(x => x && Rules.sideOf(x) === i).length, sm = e.querySelector('small');
-    let st = `หมาก${COLOR[i]} เหลือ ${left} ตัว`;
-    if (on && mode === 'net' && net.seat >= 0 && !net.oppHere) st = 'รอเพื่อนเข้าห้อง';
-    else if (on) st = mode === 'bot' && i === 1 ? 'กำลังคิด…' : play && must ? 'ถึงตาเดิน ต้องกินหมาก' : `ถึงตาเดิน เหลือ ${left} ตัว`;
-    sm.className = talk[i] ? 'talk' : ''; sm.textContent = talk[i] || st;
-    const w = e.querySelector('strong'); w.textContent = wins[i]; const l = document.createElement('span'); l.textContent = 'ชนะ'; w.append(l);
+    const e = $(id), p = player(i), on = going && S.over === null && S.t === i, sm = e.querySelector('small'), im = e.querySelector('img'), pic = src(p ? p.a : 'p0');
+    e.className = `pl s${i}${on ? ' on' : ''}${p ? '' : ' free'}`; e.dataset.i = i;
+    if (im.getAttribute('src') !== pic) im.src = pic;
+    e.querySelector('b').textContent = p ? p.n + (net() && seat === i ? ' (คุณ)' : '') : `ที่นั่ง${COLOR[i]}`;
+    sm.className = talk[i] ? 'talk' : ''; sm.textContent = talk[i] || status(i, b.filter(x => x && Rules.sideOf(x) === i).length, ts[0]?.caps.length, play);
+    e.querySelector('.sit').hidden = !!p || seat >= 0;
+    e.querySelector('strong').hidden = !p;
   });
-  const o = $('#over'); o.hidden = S.over === null || busy;
+  clock();
+  const o = $('#over'); o.hidden = S.over === null || busy || !going;
   if (!o.hidden) {
-    const draw = S.over === 2, mine = mode === 'two' || S.over === mySide(), w = draw ? null : player(S.over);
-    o.querySelector('img').src = Art.stickers[draw ? 'wow' : mine ? 'love' : mode === 'bot' ? 'laugh' : 'cry'];
-    o.querySelector('h2').textContent = draw ? 'เสมอกัน' : `${w.n} ชนะ`;
-    o.querySelector('p').textContent = draw ? 'สูสีมากทั้งสองฝ่าย' : S.rs ? 'อีกฝ่ายขอยอมแพ้' : 'อีกฝ่ายไม่มีหมากให้เดินแล้ว';
-    $('#bAgain').hidden = mode === 'net' && net.seat < 0;
+    const draw = S.over === 2, mine = mode === 'two' || seat < 0 && net() || S.over === mySide(), key = [S.g, S.over, mine].join();
+    if (o.dataset.k !== key) { o.dataset.k = key; $('#oBear').innerHTML = Art.sit(outfit, draw || mine || mode === 'bot', draw ? 'wow' : mine ? 'love' : mode === 'bot' ? 'laugh' : 'cry'); }
+    o.querySelector('h2').textContent = draw ? 'เสมอกัน' : `${nameOf(S.over)} ชนะ`;
+    o.querySelector('p').textContent = draw ? (S.rs ? 'ทั้งสองฝ่ายตกลงเสมอ' : 'สูสีมากทั้งสองฝ่าย') : S.rs === 'time' ? 'อีกฝ่ายหมดเวลา' : S.rs ? 'อีกฝ่ายขอยอมแพ้' : 'อีกฝ่ายไม่มีหมากให้เดินแล้ว';
+    $('#bAgain').hidden = net() && seat < 0;
   }
-  $('#bUndo').hidden = $('#bHint').hidden = mode === 'net';
-  $('#bLink').hidden = mode !== 'net' || net.oppHere; if (mode !== 'net' || net.oppHere) $('#link').hidden = true;
+  const n = net(), theirs = n && seat >= 0 && rival()?.dr === `${S.g}:${S.v}`;
+  $('#bUndo').hidden = $('#bHint').hidden = n; $('#bDraw').hidden = !n || !inGame(); $('#bStand').hidden = !n || seat < 0; $('#bGive').hidden = n && !inGame();
   $('#bUndo').disabled = busy || !hist.length || (mode === 'bot' && S.t === 1 && S.over === null);
   $('#bHint').disabled = !play || !!prog;
-  $('#bGive').disabled = S.over !== null || busy || (mode === 'net' && (net.seat < 0 || !net.oppHere)) || (mode === 'bot' && S.t === 1);
-  $('#info').textContent = mode === 'net' ? `ห้อง ${net.code} · ${net.people} คน` : mode === 'bot' ? 'คุยกับหมีขาว' : 'สลับคนพิมพ์ที่รูปด้านล่าง';
-  const sp = mode === 'two' ? speaker : Math.max(0, mySide());
-  $('#who').className = 's' + sp; $('#who img').src = src(mode === 'two' ? player(speaker).a : prof[0].a);
-  $('#who').setAttribute('aria-label', mode === 'two' ? `กำลังพิมพ์เป็น ${player(speaker).n} กดเพื่อสลับ` : 'แก้ชื่อและรูปของฉัน');
+  $('#bGive').disabled = S.over !== null || busy || (mode === 'bot' && S.t === 1);
+  $('#bDraw').textContent = theirs ? 'ตกลงเสมอ' : offer === `${S.g}:${S.v}` ? 'รอคำตอบ…' : 'ขอเสมอ'; $('#bDraw').classList.toggle('go', theirs); $('#bDraw').disabled = busy || (!theirs && offer === `${S.g}:${S.v}`);
+  const sp = mode === 'two' ? speaker : mySide(); $('#who').className = sp < 0 ? '' : 's' + sp; $('#who img').src = src(mode === 'two' ? prof[speaker].a : prof[0].a);
+  $('#who').setAttribute('aria-label', mode === 'two' ? `กำลังพิมพ์เป็น ${nameOf(speaker)} กดเพื่อสลับ` : myName()); $('#who').disabled = mode !== 'two';
+  crowd();
 }
+function clock() {
+  for (const e of document.querySelectorAll('.pl')) {
+    const i = +e.dataset.i, w = e.querySelector('strong'), lim = net() && room && room.info.lim, on = lim && live() && S.t === i, left = on ? Math.max(0, Math.ceil(lim - (Date.now() - turnAt) / 1000)) : 0;
+    const a = on ? left : wins[i], t = on ? 'วินาที' : 'ชนะ', key = a + t; if (w.dataset.k !== key) { w.dataset.k = key; w.textContent = a; w.append(el('span', '', t)); }
+    w.classList.toggle('hot', !!on && left <= 10);
+  }
+}
+setInterval(() => {
+  const lim = net() && room && room.info.lim; if (!lim) return;
+  if (!live() || rival()?.gone) turnAt = Date.now();
+  clock();
+  if (inGame() && S.t === seat && !busy && Date.now() - turnAt > lim * 1000) end(1 - seat, 'time');
+}, 300);
 async function tap(sq) {
   if (!canPlay()) return;
   hint = null;
@@ -137,68 +176,76 @@ async function tap(sq) {
   paint();
 }
 function commit(t, remote) {
-  const before = S, was = S.b[t.path[0]], now = t.b[t.path[t.path.length - 1]], crowned = was !== now, me = S.t;
-  hist.push(before);
+  const was = S.b[t.path[0]], crowned = was !== t.b[t.path[t.path.length - 1]], who = S.t;
+  hist.push(S);
   const q = t.caps.length || !Rules.isKing(was) ? 0 : S.q + 1;
-  S = { g: S.g, v: S.v + 1, b: t.b, t: 1 - me, q, lm: t.path, over: null, rs: false };
-  if (!Rules.turns(S.b, S.t).length) S.over = me; else if (q >= 40) S.over = 2;
-  net.clean = false; sel = prog = null;
+  S = { ...S, v: S.v + 1, b: t.b, t: 1 - who, q, lm: t.path, over: null, rs: '' };
+  if (!Rules.turns(S.b, S.t).length) S.over = who; else if (q >= 40) S.over = 2;
+  clean = false; sel = prog = null; turnAt = Date.now();
   if (S.over !== null) finish();
   else if (mode === 'bot') {
-    if (crowned) bot(me ? 'myKing' : 'yourKing');
-    else if (t.caps.length > 1 || (t.caps.length && Math.random() < .45)) bot(me ? 'iEat' : 'youEat');
-  } else if (crowned) bearSay('ว้าว ได้ฮอสแล้ว');
-  if (mode === 'net' && !remote) publish();
-  paint(); saveGame(); think();
+    if (crowned) bot(who ? 'myKing' : 'yourKing');
+    else if (t.caps.length > 1 || (t.caps.length && Math.random() < .45)) bot(who ? 'iEat' : 'youEat');
+  } else if (crowned) bearSay('ว้าว ได้ฮอสแล้ว'); else if (t.caps.length > 1) bearSay(`กินรวด ${t.caps.length} ตัว`);
+  if (net() && !remote) room.push();
+  refresh(); save(); think();
 }
 function finish() {
   if (S.over < 2) wins[S.over]++;
+  const s = mode === 'bot' ? stats.bot : inGameSeat() ? stats.net : null;
+  if (s) { s[S.over === 2 ? 2 : S.over === mySide() ? 0 : 1]++; store('localStorage', 'bc-stats', stats); }
   beep(520, 660, 780, 1040);
-  note(S.over === 2 ? 'ตานี้เสมอกัน' : `${player(S.over).n} ชนะตานี้`);
+  note(S.over === 2 ? 'ตานี้เสมอกัน' : `${nameOf(S.over)} ชนะตานี้`);
   if (mode === 'bot') bot(S.over === 2 ? 'draw' : S.over ? 'win' : 'lose'); else bearSay('สนุกมากเลย');
-  hop();
+  pose('party', 6000);
+}
+const inGameSeat = () => net() && seat >= 0 && S.p?.[seat] === cid;
+// Ends the game early: resign, out of time or an agreed draw.
+function end(over, why) {
+  if (S.over !== null) return;
+  epoch++; busy = false; hist.push(S); prog = sel = hint = null;
+  S = { ...S, v: S.v + 1, over, rs: why, lm: null }; clean = false; finish();
+  if (net()) room.push(); rebuild(); save();
 }
 async function think() {
   if (mode !== 'bot' || S.t !== 1 || S.over !== null) return;
   const id = epoch; await new Promise(r => setTimeout(r, 550)); if (id !== epoch) return;
-  const t = Rules.best(S.b, 1, level); await runTurn(t);
+  runTurn(Rules.best(S.b, 1, level));
 }
 async function runTurn(t, remote) {
-  const id = epoch; busy = true; paint();
+  const id = epoch; busy = true; sel = prog = null; paint();
   let b = S.b;
   for (let i = 1; i < t.path.length; i++) { b = await animate(b, t.path[i - 1], t.path[i], t.caps[i - 1]); if (id !== epoch) return; await wait(90); if (id !== epoch) return; }
   busy = false; commit(t, remote);
 }
-function reset(state) { epoch++; busy = false; sel = prog = hint = null; S = state; rebuild(); saveGame(); }
+function reset(state) { epoch++; busy = false; sel = prog = hint = null; S = state; turnAt = Date.now(); rebuild(); save(); }
 function newGame(first) {
-  hist = [];
-  reset(fresh(first ? 1 : S.g + 1));
-  note(`เกมใหม่ ${player(S.t).n} เดินก่อน`);
-  if (mode === 'net') publish();
-  think();
+  hist = []; reset(fresh(first ? 1 : S.g + 1, S.p));
+  note(`เริ่มเกม ${nameOf(S.t)} เดินก่อน`); if (net()) room.push(); think();
 }
 
 /* ---------- chat ---------- */
 const log = $('#log');
 function draw(m) {
-  if (m.note) { const p = document.createElement('div'); p.className = 'note'; p.textContent = m.note; log.append(p); }
+  const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 120 || m.me;
+  if (m.note) log.append(el('div', 'note', m.note));
   else {
-    const e = document.createElement('div'), im = new Image(), box = document.createElement('div'), n = document.createElement('small');
-    e.className = 'm' + (m.me ? ' me' : ''); im.alt = ''; im.src = src(m.a); n.textContent = m.n; box.append(n);
-    const st = /^\[\[(\w+)\]\]$/.exec(m.t);
-    if (st && Object.hasOwn(Art.stickers, st[1])) { const i = new Image(); i.className = 'st'; i.src = Art.stickers[st[1]]; i.alt = 'สติกเกอร์หมี' + Art.moods[st[1]]; box.append(i); }
-    else { const p = document.createElement('p'); p.textContent = m.t; box.append(p); }
-    e.append(im, box); log.append(e);
+    const e = el('div', 'm' + (m.me ? ' me' : '')), box = el('div'), st = /^\[\[(\w+)\]\]$/.exec(m.t || '');
+    box.append(el('small', '', m.n));
+    if (m.pic) { const b = el('button', 'ph'); b.type = 'button'; b.setAttribute('aria-label', 'ดูรูปขนาดใหญ่'); const i = img(m.pic); i.onload = () => { if (stick) log.scrollTop = log.scrollHeight; }; b.append(i); b.addEventListener('click', () => { $('#dPic img').src = m.pic; $('#dPic').showModal(); }); box.append(b); }
+    else if (st && Object.hasOwn(Art.stickers, st[1])) { const i = img(Art.stickers[st[1]], 'st'); i.alt = 'สติกเกอร์หมี' + Art.moods[st[1]]; box.append(i); }
+    else box.append(el('p', '', m.t));
+    e.append(img(src(m.a)), box); log.append(e);
   }
   while (log.children.length > 120) log.firstChild.remove();
-  log.scrollTop = log.scrollHeight;
+  if (stick) log.scrollTop = log.scrollHeight;
 }
-function push(m) { chat.push(m); if (chat.length > 120) chat.shift(); draw(m); saveGame(); }
-const note = t => push({ note: t });
+function push(m) { chat.push(m); if (chat.length > 120) chat.shift(); draw(m); save(); }
+const note = t => push({ note: t }), clearChat = () => { chat = []; log.replaceChildren(); };
 const talkT = [];
-function post(side, who, t, me) {
-  push({ n: who.n, a: who.a, t, me });
-  if (side >= 0) { talk[side] = t.startsWith('[[') ? 'ส่งสติกเกอร์' : t; clearTimeout(talkT[side]); talkT[side] = setTimeout(() => { talk[side] = null; paint(); }, 5000); paint(); }
+function post(side, who, t, mine, pic) {
+  push({ n: who.n, a: who.a, t, me: mine, pic });
+  if (side >= 0) { talk[side] = pic ? 'ส่งรูป' : t.startsWith('[[') ? 'ส่งสติกเกอร์' : t; clearTimeout(talkT[side]); talkT[side] = setTimeout(() => { talk[side] = null; paint(); }, 5000); paint(); }
 }
 const LINES = {
   hello: ['สวัสดี เรามาเล่นกันเถอะ', 'หวัดดีจ้า วันนี้อากาศดี ผีเสื้อเยอะเลย'],
@@ -206,34 +253,56 @@ const LINES = {
   myKing: ['เราได้ฮอสแล้ว เย้', 'มงกุฎสวยไหม'], yourKing: ['ว้าว ได้ฮอสแล้วเหรอ', 'น่ากลัวแล้วสิแบบนี้'],
   win: ['เราชนะ! เล่นอีกตาไหม', 'ชนะแล้ว แต่เธอเล่นดีมากเลย'], lose: ['แพ้แล้ว เธอเก่งมาก', 'ยอมเลย ขอแก้มือได้ไหม'], draw: ['เสมอกัน สูสีสุด ๆ'],
   praise: ['เขินเลย ขอบคุณนะ', 'เธอก็เก่งเหมือนกัน'], cute: ['เธอก็น่ารักนะ', 'ขอกอดทีหนึ่ง'], fun: ['ฮ่าฮ่าฮ่า', 'ขำอะไรน่ะ ขำด้วย'], sad: ['ไม่เป็นไรนะ เดี๋ยวก็พลิกกลับมาได้', 'เราอยู่ตรงนี้นะ สู้ ๆ'],
-  rules: ['ถ้ากินได้ต้องกินนะ กดปุ่มกติกาด้านบนดูได้เลย'], name: ['เราชื่อหมีขาว ชอบเดินเล่นกับผีเสื้อ'], hint: ['กดปุ่มขอคำใบ้ได้เลย ไม่ถือว่าโกง'], food: ['เราชอบปลากับน้ำผึ้ง', 'พูดเรื่องกินแล้วหิวเลย'], bye: ['บ๊ายบาย แล้วมาเล่นกันอีกนะ'],
+  rules: ['ถ้ากินได้ต้องกินนะ เปิดเมนูแล้วดูกติกาได้เลย'], name: ['เราชื่อหมีขาว ชอบเดินเล่นกับผีเสื้อ'], hint: ['กดปุ่มขอคำใบ้ได้เลย ไม่ถือว่าโกง'], food: ['เราชอบปลากับน้ำผึ้ง', 'พูดเรื่องกินแล้วหิวเลย'], bye: ['บ๊ายบาย แล้วมาเล่นกันอีกนะ'], pic: ['รูปสวยจัง', 'ว้าว ขอดูใกล้ ๆ หน่อย'], sleep: ['ง่วงเหมือนกันเลย งีบไหม'], angry: ['โอ๋ ๆ ไม่งอนนะ'],
   any: ['อื้ม ๆ ฟังอยู่นะ', 'จริงเหรอ เล่าต่อสิ', 'เห็นด้วยเลย', 'คุยไปเดินไปแบบนี้สนุกดี', 'ดูสิ ผีเสื้อบินผ่านไปแล้ว']
 };
-const KEYS = [[/สวัสดี|หวัดดี|ดีจ้า|ฮัลโหล|hello|\bhi\b/i, 'hello'], [/ใบ้|ช่วย|เดินไง|hint/i, 'hint'], [/กติกา|กฎ|เล่นยังไง|rule/i, 'rules'], [/ชื่อ/, 'name'], [/น่ารัก|รัก|cute|love/i, 'cute'], [/เก่ง|สุดยอด/, 'praise'], [/555|ฮ่า|ขำ|laugh|lol/i, 'fun'], [/เศร้า|แพ้|แย่|ร้องไห้|cry/i, 'sad'], [/กิน|หิว|ข้าว|ขนม/, 'food'], [/บาย|ไปก่อน|bye/i, 'bye']];
-function bot(k) { const id = epoch, t = pick(LINES[k]); setTimeout(() => { if (mode === 'bot' && id === epoch) { post(1, player(1), t, false); bearSay(t); beep(760); } }, 500); }
-function send(t) {
-  t = t.trim().slice(0, 160); if (!t) return;
-  if (mode === 'two') return post(speaker, player(speaker), t, speaker === 0);
-  post(mySide(), { n: prof[0].n || (mode === 'net' ? 'ฉัน' : 'ผู้เล่น 1'), a: prof[0].a }, t, true);
-  if (mode === 'net') { net.msgs.push([uid(), t]); publish(); }
-  else { const k = KEYS.find(x => x[0].test(t)); bot(k ? k[1] : 'any'); }
+const KEYS = [[/สวัสดี|หวัดดี|ดีจ้า|ฮัลโหล|hello|\bhi\b/i, 'hello'], [/ใบ้|ช่วย|เดินไง|hint/i, 'hint'], [/กติกา|กฎ|เล่นยังไง|rule/i, 'rules'], [/ชื่อ/, 'name'], [/น่ารัก|รัก|cute|love/i, 'cute'], [/ง่วง|นอน|sleep/, 'sleep'], [/งอน|โกรธ|angry/, 'angry'], [/เก่ง|สุดยอด/, 'praise'], [/555|ฮ่า|ขำ|laugh|party|lol/i, 'fun'], [/เศร้า|แพ้|แย่|ร้องไห้|cry/i, 'sad'], [/กิน|หิว|ข้าว|ขนม/, 'food'], [/บาย|ไปก่อน|bye/i, 'bye']];
+function bot(k) { const id = epoch, t = pick(LINES[k]); setTimeout(() => { if (mode === 'bot' && id === epoch) { post(1, player(1), t, false); bearSay(t); beep(760); if (k === 'sleep') pose('nap', 6000); } }, 500); }
+function send(t, pic) {
+  t = t.trim().slice(0, 160); if (!t && !pic) return;
+  if (mode === 'two') return post(speaker, player(speaker), t, speaker === 0, pic);
+  post(mySide(), { n: myName(), a: prof[0].a }, t, true, pic);
+  if (!net()) { const k = KEYS.find(x => x[0].test(t)); return bot(pic ? 'pic' : k ? k[1] : 'any'); }
+  if (pic) room.send({ t: 'img', d: pic }); else { msgs = [...msgs, [uid(), t]].slice(-8); room.push(); }
 }
-$('#form').addEventListener('submit', e => { e.preventDefault(); const i = $('#msg'); send(i.value); i.value = ''; store('sessionStorage', 'bc-draft', null); });
-$('#msg').value = store('sessionStorage', 'bc-draft') || '';
-$('#msg').addEventListener('input', e => store('sessionStorage', 'bc-draft', e.target.value));
-$('#who').addEventListener('click', () => { if (mode === 'two') { speaker = 1 - speaker; paint(); } else openSetup(); });
+const msg = $('#msg');
+$('#form').addEventListener('submit', e => { e.preventDefault(); send(msg.value); msg.value = ''; store('sessionStorage', 'bc-draft', null); });
+msg.value = store('sessionStorage', 'bc-draft') || '';
+let typed = 0;
+msg.addEventListener('input', () => { store('sessionStorage', 'bc-draft', msg.value); if (net() && room && msg.value && Date.now() - typed > 1500) { typed = Date.now(); room.send({ t: 'ty' }); } });
+$('#who').addEventListener('click', () => { speaker = 1 - speaker; paint(); });
+$('#bStk img').src = Art.stickers.happy;
+const stk = open => { $('#stk').hidden = !open; $('#bStk').setAttribute('aria-expanded', open); };
+$('#bStk').addEventListener('click', () => stk($('#stk').hidden));
 for (const k in Art.stickers) {
-  const b = document.createElement('button'), i = new Image(); b.type = 'button'; b.setAttribute('aria-label', 'ส่งสติกเกอร์หมี' + Art.moods[k]); i.src = Art.stickers[k]; i.alt = ''; b.append(i);
-  b.addEventListener('click', () => send(`[[${k}]]`)); $('#stk').append(b);
+  const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'ส่งสติกเกอร์หมี' + Art.moods[k]); b.append(img(Art.stickers[k]));
+  b.addEventListener('click', () => { send(`[[${k}]]`); stk(false); }); $('#stk').append(b);
 }
+$('#fpic').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const im = await open(f); for (const [n, q] of [[640, .7], [520, .6], [400, .5], [300, .4]]) { const d = fit(im, n, q); if (d.length < 60000) return send('', d); } } catch { /* unreadable */ }
+  toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG');
+});
+// On phones the keyboard covers half the screen: show just the chat while typing.
+const vv = window.visualViewport;
+function room4kb() { const h = vv ? vv.height : innerHeight, typing = document.activeElement === msg && innerWidth <= 680; if (!typing) tall = Math.max(h, innerHeight); body.classList.toggle('kb', typing && h < tall * .78); document.documentElement.style.setProperty('--h', typing ? h + 'px' : '100dvh'); if (typing) { scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
+let tall = innerHeight; if (vv) vv.addEventListener('resize', room4kb); msg.addEventListener('focus', () => setTimeout(room4kb, 300)); msg.addEventListener('blur', () => setTimeout(room4kb, 60));
 
 /* ---------- the bear and the butterflies ---------- */
-const bear = $('#bear'), say = $('#say'); bear.innerHTML = Art.walker;
-const bw = { x: 40, dir: 1, walk: true, until: 0 }; let sayT;
+const bear = $('#bear'), say = $('#say'), bw = { x: 40, dir: 1, act: '', until: 0 }; let sayT;
+function dress() { bw.act = ''; pose('walk', 5000); $('#heroBear').innerHTML = Art.sit(outfit, true, 'happy'); }
+function pose(act, ms) {
+  bw.until = performance.now() + ms;
+  if (bw.act === act) return;
+  const front = act === 'sit' || act === 'party', now = front ? 'f' + act : act === 'nap' ? 'nap' : 'side';
+  bw.act = act; bear.className = act;
+  if (bear.dataset.k !== now + outfit) { bear.dataset.k = now + outfit; bear.innerHTML = front ? Art.sit(outfit, act === 'party', act === 'party' ? 'laugh' : 'happy') : act === 'nap' ? Art.nap(outfit) : Art.walker(outfit); }
+  turn();
+}
+function turn() { const f = bear.querySelector('#flip'); if (f) f.setAttribute('transform', bw.dir < 0 ? 'translate(130 0) scale(-1 1)' : ''); }
 function bearSay(t) { say.textContent = t; say.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => say.hidden = true, 3200); putSay(); }
-function putSay() { const W = $('#mid').clientWidth, w = say.offsetWidth; say.style.transform = `translateX(${Math.max(6, Math.min(W - w - 6, bw.x + 52 - w / 2))}px)`; }
-function hop() { bear.classList.remove('hop'); void bear.offsetWidth; bear.classList.add('hop'); }
-bear.addEventListener('click', () => { hop(); beep(660, 880); bearSay(pick(['โฮ่ ๆ จั๊กจี้', 'เดินเล่นอยู่น่ะ', 'สู้ ๆ นะ', 'เห็นผีเสื้อไหม', 'กอดหน่อย'])); });
+function putSay() { const W = $('#mid').clientWidth, w = say.offsetWidth; say.style.transform = `translateX(${Math.max(6, Math.min(W - w - 6, bw.x + bear.offsetWidth / 2 - w / 2))}px)`; }
+bear.addEventListener('click', () => { const nap = bw.act === 'nap'; pose(nap ? 'sit' : bw.act, 2500); bear.classList.remove('hop'); void bear.offsetWidth; bear.classList.add('hop'); setTimeout(() => bear.classList.remove('hop'), 500); beep(660, 880); bearSay(nap ? 'หาว ตื่นแล้ว ๆ' : pick(['โฮ่ ๆ จั๊กจี้', 'เดินเล่นอยู่น่ะ', 'สู้ ๆ นะ', 'เห็นผีเสื้อไหม', 'กอดหน่อย'])); });
 const flies = [['#ff8db7', '#ffd95c'], ['#6fc1f0', '#fff'], ['#ffd95c', '#ff8db7'], ['#ff8db7', '#6fc1f0'], ['#fff', '#ffb0cd']].map(([a, b], i) => {
   const host = i < 2 ? $('#mid') : $('#sky'); host.insertAdjacentHTML('beforeend', Art.butterfly(a, b));
   return { e: host.lastElementChild, host, p: i * 1.9 + 1, s: .75 + i * .11 };
@@ -241,189 +310,235 @@ const flies = [['#ff8db7', '#ffd95c'], ['#6fc1f0', '#fff'], ['#ffd95c', '#ff8db7
 let lastT = 0;
 function frame(now) {
   const dt = Math.min(50, now - lastT) / 1000, T = now / 1000; lastT = now;
-  const W = $('#mid').clientWidth - 104;
-  if (now > bw.until) { bw.walk = !bw.walk || Math.random() < .5; bw.until = now + (bw.walk ? 4000 + Math.random() * 5000 : 1500 + Math.random() * 1500); if (Math.random() < .3) bw.dir *= -1; }
-  if (bw.walk) bw.x += bw.dir * 30 * dt;
-  if (bw.x > W) { bw.x = W; bw.dir = -1; } if (bw.x < 0) { bw.x = 0; bw.dir = 1; }
-  pose();
+  if (mode) {
+    const W = $('#mid').clientWidth - bear.offsetWidth, r = Math.random();
+    if (now > bw.until) { if (bw.act !== 'walk') { if (r < .4) bw.dir *= -1; pose('walk', 5000 + r * 6000); } else r < .4 ? pose('sit', 4500) : r < .55 ? pose('nap', 8000) : pose('stand', 1800); turn(); }
+    if (bw.act === 'walk') bw.x += bw.dir * 30 * dt;
+    if (bw.x > W) { bw.x = Math.max(0, W); bw.dir = -1; turn(); } if (bw.x < 0) { bw.x = 0; bw.dir = 1; turn(); }
+    bear.style.transform = `translateX(${bw.x}px)`; if (!say.hidden) putSay();
+  }
   for (const f of flies) {
     const w = f.host.clientWidth - 30, h = f.host.clientHeight - 30, t = T * f.s * .33 + f.p * 7;
-    const x = w * (.5 + .34 * Math.sin(t) + .15 * Math.sin(t * 2.3 + f.p)), y = h * (.45 + .3 * Math.sin(t * 1.3 + f.p) + .1 * Math.sin(t * 3.7)) + 5 * Math.sin(T * 5 + f.p);
-    f.e.style.transform = `translate(${x}px,${y}px) rotate(${18 * Math.sin(t * 2)}deg)`;
+    f.e.style.transform = `translate(${w * (.5 + .34 * Math.sin(t) + .15 * Math.sin(t * 2.3 + f.p))}px,${h * (.45 + .3 * Math.sin(t * 1.3 + f.p) + .1 * Math.sin(t * 3.7)) + 5 * Math.sin(T * 5 + f.p)}px) rotate(${18 * Math.sin(t * 2)}deg)`;
   }
   if (!calm) requestAnimationFrame(frame);
 }
-const flip = $('#flip');
-function pose() { bear.style.transform = `translateX(${bw.x}px)`; bear.classList.toggle('walk', bw.walk); flip.setAttribute('transform', bw.dir < 0 ? 'translate(130 0) scale(-1 1)' : ''); if (!say.hidden) putSay(); }
 requestAnimationFrame(frame);
 
 /* ---------- profiles ---------- */
-async function readPic(file) {
-  const url = URL.createObjectURL(file);
-  try { const im = new Image(); im.src = url; await im.decode(); return square(im, 256, .85); } finally { URL.revokeObjectURL(url); }
-}
-function square(im, n, q) {
-  const c = document.createElement('canvas'), k = Math.min(im.naturalWidth, im.naturalHeight), x = c.getContext('2d');
-  c.width = c.height = n; x.fillStyle = '#fff'; x.fillRect(0, 0, n, n);
-  x.drawImage(im, (im.naturalWidth - k) / 2, (im.naturalHeight - k) / 2, k, k, 0, 0, n, n);
-  return c.toDataURL('image/jpeg', q);
-}
-// Friends get a small copy: everything a player sends live must fit in 4 KB.
+async function open(file) { const url = URL.createObjectURL(file); try { const im = new Image(); im.src = url; await im.decode(); return im; } finally { URL.revokeObjectURL(url); } }
+function toJpeg(im, w, h, q, ...crop) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, ...crop, 0, 0, w, h); return c.toDataURL('image/jpeg', q); }
+const square = (im, n, q) => { const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(w, h); return toJpeg(im, n, n, q, (w - k) / 2, (h - k) / 2, k, k); };
+const fit = (im, n, q) => { const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, n / Math.max(w, h)); return toJpeg(im, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), q, 0, 0, w, h); };
+// The copy other people get, sent again every few seconds, so it is kept small.
 async function shrink(a) {
   if (/^p\d$/.test(a)) return a;
-  const im = new Image(); im.src = a; await im.decode();
-  for (const [n, q] of [[72, .6], [64, .5], [56, .45], [48, .4], [36, .3]]) { const s = square(im, n, q); if (s.length < 2100) return s; }
+  try { const im = new Image(); im.src = a; await im.decode(); for (const [n, q] of [[96, .7], [80, .6], [64, .5], [48, .4]]) { const s = square(im, n, q); if (s.length < 3500) return s; } } catch { /* fall through */ }
   return 'p1';
 }
 prof.forEach((p, i) => {
-  const e = document.createElement('div'); e.className = `prof s${i}`; e.id = 'prof' + i;
-  e.innerHTML = `<img alt="รูปโปรไฟล์"><div><label for="nm${i}">${i ? 'ชื่อผู้เล่น 2' : 'ชื่อของคุณ'}</label><input type="text" id="nm${i}" maxlength="20" autocomplete="off" placeholder="ตั้งชื่อเล่น"></div><div class="row pick" style="grid-column:1/-1">${Art.presets.map((s, k) => `<button type="button" data-k="p${k}" aria-label="ตัวละครแบบที่ ${k + 1}"><img src="${s}" alt=""></button>`).join('')}<label class="up"><input type="file" id="f${i}" accept="image/*">เลือกรูปจากเครื่อง</label></div><p class="err" style="grid-column:1/-1;margin:0" role="status" hidden></p>`;
-  $('#profs').append(e);
-  const err = e.querySelector('.err'), show = () => { e.querySelector('img').src = src(p.a); e.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === p.a)); };
-  const set = a => { p.a = a; err.hidden = true; show(); changed(); };
-  const nm = e.querySelector('input[type=text]'); nm.value = p.n; nm.addEventListener('input', () => { p.n = nm.value.trim(); changed(); });
+  const e = el('div', 'prof s' + i);
+  e.innerHTML = `<img class="av" alt="รูปโปรไฟล์"><div><label for="nm${i}">${i ? 'ชื่อผู้เล่น 2' : 'ชื่อของคุณ'}</label><input type="text" id="nm${i}" maxlength="20" autocomplete="off" placeholder="ตั้งชื่อเล่น"></div><div class="pick">${Art.presets.map((s, k) => `<button type="button" data-k="p${k}" aria-label="ตัวละครแบบที่ ${k + 1}"><img src="${s}" alt=""></button>`).join('')}<label class="up"><input type="file" id="f${i}" accept="image/*">เลือกรูปจากเครื่อง</label></div><p class="err" style="grid-column:1/-1;margin:0" role="status"></p>`;
+  $('#p' + i).append(e);
+  const err = e.querySelector('.err'), show = () => { e.querySelector('.av').src = src(p.a); e.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === p.a)); };
+  const set = a => { p.a = a; err.textContent = ''; show(); saveMe(); }, nm = e.querySelector('input[type=text]');
+  nm.value = p.n; nm.addEventListener('input', () => { p.n = nm.value.trim(); err.textContent = ''; saveMe(); });
   e.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => set(b.dataset.k)));
-  const load = async f => { if (!f) return; try { set(await readPic(f)); } catch { err.textContent = 'เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; err.hidden = false; } };
+  const load = async f => { if (!f) return; try { set(square(await open(f), 256, .85)); } catch { err.textContent = 'เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; } };
   e.querySelector('[type=file]').addEventListener('change', ev => { load(ev.target.files[0]); ev.target.value = ''; });
   e.addEventListener('dragover', ev => ev.preventDefault());
   e.addEventListener('drop', ev => { ev.preventDefault(); load(ev.dataTransfer.files[0]); });
   show();
 });
-let picFor = null;
-async function changed() {
-  saveMe(); if (S) rebuild();
-  if (mode === 'net' && net.room) { await fitPic(); publish(); }
-}
-async function fitPic() { const a = prof[0].a; if (picFor === a) return; try { net.small = await shrink(a); } catch { net.small = 'p1'; } picFor = a; }
+$('#pform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!prof[0].n) { $('#p0 .err').textContent = 'ตั้งชื่อก่อนนะ เพื่อนจะได้รู้ว่าเป็นใคร'; $('#nm0').focus(); return; }
+  small = await shrink(prof[0].a); toLobby();
+});
 
-/* ---------- setup dialog ---------- */
-const setup = $('#setup'), formMode = () => $('[name=mode]:checked').value;
-function syncSetup() { const m = formMode(); $('#prof1').hidden = m !== 'two'; $('#oBot').hidden = m !== 'bot'; $('#oNet').hidden = m !== 'net'; $('#bStart').hidden = m === 'net'; }
-function openSetup() { $(`[name=mode][value=${mode}]`).checked = true; $(`[name=lv][value="${level}"]`).checked = true; $('#face').checked = face; syncSetup(); setup.showModal(); }
-$('#modes').addEventListener('change', syncSetup);
-$('#face').addEventListener('change', e => { face = e.target.checked; changed(); });
-$('#bNew').addEventListener('click', openSetup); $('#bClose').addEventListener('click', () => setup.close());
-$('#bStart').addEventListener('click', () => { const m = formMode(); leave(); mode = m; level = +$('[name=lv]:checked').value; wins = [0, 0]; talk = [null, null]; clearChat(); setup.close(); newGame(true); if (mode === 'bot') bot('hello'); });
-const clearChat = () => { chat = []; log.replaceChildren(); };
-$('#bRules').addEventListener('click', () => $('#rules').showModal()); $('#bRok').addEventListener('click', () => $('#rules').close());
-const sndLabel = () => { const b = $('#bSnd'); b.textContent = 'เสียง: ' + (sound ? 'เปิด' : 'ปิด'); b.setAttribute('aria-pressed', sound); };
-$('#bSnd').addEventListener('click', () => { sound = !sound; sndLabel(); saveMe(); beep(660); }); sndLabel();
-$('#bAgain').addEventListener('click', () => { if (S.over !== null) newGame(); });
+/* ---------- lobby ---------- */
+let closeLobby = null, rooms = [], wanted = (/^#([0-9a-f]{12})$/.exec(location.hash) || [])[1] || '', since = 0;
+const show = s => { body.dataset.s = s; scrollTo(0, 0); };
+const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
+function toLobby() {
+  mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
+  $('#me img').src = src(prof[0].a); $('#me b').textContent = myName();
+  const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
+  Net.start(conn); conn(); if (closeLobby) closeLobby();
+  closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } });
+  setTimeout(() => { if (body.dataset.s === 'lobby') listRooms(); }, 3500);
+  if (wanted) { const w = wanted; toast('กำลังหาห้องที่เพื่อนชวน…'); setTimeout(() => { if (wanted === w && body.dataset.s === 'lobby') { wanted = ''; toast('ห้องที่ชวนปิดไปแล้ว เลือกห้องอื่นหรือสร้างใหม่ได้เลย'); } }, 12000); }
+}
+const LOCK = '<svg viewBox="0 0 16 16" aria-label="มีรหัสผ่าน"><path d="M4.500 7V5a3.500 3.500 0 0 1 7 0v2" fill="none" stroke="#2f7fb5" stroke-width="2"/><rect x="2.500" y="7" width="11" height="8" rx="2.500" fill="#2f7fb5"/></svg>';
+const cards = new Map();
+// Cards are updated in place, so a list that refreshes never moves the button being pressed.
+function listRooms() {
+  const box = $('#rooms'), n = rooms.length;
+  $('#count').textContent = n ? `มี ${n} ห้อง` : Net.online() && Date.now() - since > 3000 ? 'ยังไม่มีห้อง' : 'กำลังหาห้อง…';
+  let none = box.querySelector('.none');
+  if (!n && !none) { none = el('div', 'none'); none.innerHTML = Art.sit(outfit, false, 'happy') + '<p>สร้างห้องแรกแล้วชวนเพื่อนมาเล่น หรือเล่นกับหมีรอไปก่อน</p>'; box.append(none); } else if (n && none) none.remove();
+  for (const [id, c] of cards) if (!rooms.some(r => r.id === id)) { c.remove(); cards.delete(id); }
+  for (const r of rooms) {
+    let c = cards.get(r.id);
+    if (!c) { c = el('div', 'room'); const d = el('div'), b = el('button', '', 'เข้าห้อง'); d.append(el('b'), el('small'), el('small')); c.append(d, b); b.addEventListener('click', () => { const x = rooms.find(y => y.id === r.id); if (x) knock(x); }); box.append(c); cards.set(r.id, c); }
+    const free = r.s.filter(x => !x).length, [t, a, b] = [c.querySelector('b'), ...c.querySelectorAll('small')];
+    c.classList.toggle('play', !free); t.textContent = r.n; if (r.lock) t.insertAdjacentHTML('afterbegin', LOCK);
+    a.textContent = `${r.c} คน · ${free ? `ที่นั่งว่าง ${free}` : 'กำลังเล่น เข้าไปดูได้'}${r.lim ? ` · ตาละ ${r.lim} วินาที` : ''}`;
+    b.textContent = r.p.filter(Boolean).join(' กับ '); b.hidden = !b.textContent;
+    c.querySelector('button').setAttribute('aria-label', 'เข้าห้อง ' + r.n);
+  }
+}
+let door = null;
+async function knock(r) {
+  if (!r.lock) { const key = await Room.unlock(r.id, '', r.chk); return key ? join(r, key, '') : toast('เข้าห้องนี้ไม่ได้'); }
+  door = r; $('#jpL').textContent = `รหัสผ่านของ "${r.n}"`; $('#jp').value = ''; $('#jpErr').textContent = ''; if (!$('#dPw').open) $('#dPw').showModal();
+}
+$('#dPw form').addEventListener('submit', async e => { e.preventDefault(); const r = door, pw = $('#jp').value.trim(), key = r && await Room.unlock(r.id, pw, r.chk); if (!key) { $('#jpErr').textContent = 'รหัสผ่านไม่ถูกต้อง'; return; } if (door !== r || !$('#dPw').open) return; $('#dPw').close(); join(r, key, pw); });
+$('#me').addEventListener('click', () => { if (closeLobby) closeLobby(); closeLobby = null; show('profile'); });
+document.querySelectorAll('dialog .x').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+$('#bMake').addEventListener('click', () => { $('#rn').value = `ห้องของ${myName()}`.slice(0, 30); $('#mkErr').textContent = ''; $('#dMake').showModal(); });
+$('#kind').addEventListener('change', () => { const l = $('[name=kind]:checked').value === 'lock'; $('#pwBox').hidden = !l; if (l) $('#rp').focus(); });
+$('#dMake form').addEventListener('submit', async e => {
+  e.preventDefault(); const lock = $('[name=kind]:checked').value === 'lock', pw = lock ? $('#rp').value.trim() : '', err = t => $('#mkErr').textContent = t;
+  if (lock && pw.length < 4) return err('ตั้งรหัสผ่านอย่างน้อย 4 ตัว');
+  if (!Net.online()) return err('ยังเชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง');
+  const id = uid(); $('#mkGo').disabled = true;
+  try { await join({ id, n: $('#rn').value.trim() || `ห้องของ${myName()}`, lock, lim: +$('[name=lim]:checked').value }, await Net.makeKey(id, pw), pw, { made: true }); $('#dMake').close(); } finally { $('#mkGo').disabled = false; }
+});
+function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net'; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); }
+function local(m) { play(m); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
+$('#bBot').addEventListener('click', () => $('#dBot').showModal()); $('#bTwo').addEventListener('click', () => $('#dTwo').showModal());
+$('#dBot form').addEventListener('submit', () => { level = +$('[name=lv]:checked').value; local('bot'); });
+$('#dTwo form').addEventListener('submit', () => local('two'));
+
+/* ---------- online room ---------- */
+// Other people's data is untrusted: check every field before use.
+const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+function cleanState(s) {
+  if (!s || !int(s.g, 1, 9999) || !int(s.v, 0, 9999) || !int(s.t, 0, 1) || !int(s.q, 0, 99) || typeof s.b !== 'string' || !/^[0-4]{64}$/.test(s.b)) return null;
+  if (s.over !== null && !int(s.over, 0, 2) || !['', 'give', 'time', 'draw'].includes(s.rs)) return null;
+  if (s.lm !== null && !(Array.isArray(s.lm) && s.lm.length > 1 && s.lm.length < 20 && s.lm.every(x => int(x, 0, 63)))) return null;
+  if (!Array.isArray(s.p) || s.p.length !== 2 || !s.p.every(x => /^[0-9a-f]{12}$/.test(x))) return null;
+  const b = [...s.b].map(Number); if (b.some((p, i) => p && !(((i >> 3) + (i & 7)) % 2))) return null;
+  return { g: s.g, v: s.v, b, t: s.t, q: s.q, lm: s.lm, over: s.over, rs: s.rs, p: [...s.p] };
+}
+const handlers = {
+  self: () => ({ n: myName(), a: small, seat, sat, dr: offer, m: msgs, s: S.p ? { ...S, b: S.b.join('') } : null }),
+  listing: () => ({ s: [0, 1].map(i => owner(i) ? 1 : 0), p: room && !room.info.lock ? [0, 1].map(i => player(i)?.n || '') : ['', ''], play: live() }),
+  clean: m => typeof m.a === 'string' && (/^p[0-4]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,6000}$/.test(m.a)) && Number.isInteger(m.q)
+    ? { n: str(m.n, 20).trim() || 'เพื่อน', a: m.a, seat: int(m.seat, -1, 1) ? m.seat : -1, sat: Number.isFinite(m.sat) ? m.sat : Infinity, dr: str(m.dr, 12), s: cleanState(m.s), m: Array.isArray(m.m) ? m.m.slice(-8) : [] } : null,
+  event(kind, m) {
+    if (kind === 'join') { note(`${m.n} เข้าห้อง`); beep(660, 880); if (Math.random() < .5) bearSay(`สวัสดี ${m.n}`); }
+    if (kind === 'gone') note(m.seat < 0 ? `${m.n} ออกจากห้อง` : `${m.n} หลุดหรือออกจากห้อง`);
+    if (kind === 'back') note(`${m.n} กลับมาแล้ว`);
+  },
+  chat(m, x) {
+    if (muted.has(m.c)) return;
+    if (x.t === 'ty') { typing.set(m.c, Date.now()); showTyping(); setTimeout(showTyping, 3100); }
+    if (x.t === 'img' && typeof x.d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,64000}$/.test(x.d)) { typing.delete(m.c); showTyping(); post(sideOf(m), m, '', false, x.d); beep(760); }
+  },
+  change() { if (room) sync(); }
+};
+const typing = new Map(), showTyping = () => { const n = [...typing].filter(([c, t]) => Date.now() - t < 3000 && room?.members.has(c)).map(([c]) => room.members.get(c).n); $('#typing').textContent = n.length ? `${n.slice(0, 2).join(', ')} กำลังพิมพ์…` : ''; };
+const sideOf = m => [0, 1].findIndex(k => owner(k)?.c === m.c);
+let wasSeat = [null, null], drawSeen = '';
+async function join(info, key, pw, opt = {}) {
+  room = null; seat = opt.seat ?? -1; sat = opt.sat || 0; clean = true; offer = ''; msgs = []; heard = new Set(); muted = new Set(); hist = []; wins = opt.wins || [0, 0]; pass = pw; wasSeat = [null, null]; drawSeen = '';
+  play('net'); $('#title').textContent = info.n; clearChat(); reset(opt.S || { ...fresh(1), g: 0 });
+  if (opt.chat) opt.chat.forEach(m => { chat.push(m); draw(m); });
+  room = await Room.enter({ id: info.id, n: info.n, lock: !!info.lock, lim: info.lim || 0 }, key, cid, handlers);
+  try { history.replaceState(null, '', '#' + info.id); } catch { /* sandboxed */ }
+  if (opt.made) { note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); sitDown(0); } else if (!opt.chat) note(`เข้าห้อง ${info.n} แล้ว`);
+  save(); sync();
+}
+function leaveRoom() { if (!room) return; if (inGame()) end(1 - seat, 'give'); const r = room; seat = -1; setTimeout(() => r.leave(), 80); room = null; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ } }
+function sitDown(k) { if (!net() || seat >= 0 || owner(k)) return; seat = k; sat = Date.now(); room.push(); room.list(); rebuild(); save(); sync(); }
+// Runs on every message and every two seconds: settle seats, take over newer games, start new ones.
+function sync() {
+  if (!net() || !room) return;
+  if (seat >= 0 && owner(seat).c !== cid) { seat = -1; clean = true; note('มีคนนั่งก่อนแล้ว'); room.push(); }
+  const now = [0, 1].map(k => owner(k)?.c || null);
+  if (now.join() !== wasSeat.join()) { wasSeat = now; room.list(); }
+  for (const m of room.members.values()) for (const x of m.m) {
+    if (!Array.isArray(x) || typeof x[0] !== 'string' || typeof x[1] !== 'string') continue;
+    const k = m.c + x[0]; if (heard.has(k)) continue; heard.add(k);
+    if (muted.has(m.c) || !x[1].trim()) continue; typing.delete(m.c); post(sideOf(m), m, x[1].slice(0, 160), false); beep(760);
+  }
+  showTyping(); follow();
+  const o = rival(), ask = o?.dr && inGame() && o.dr === `${S.g}:${S.v}` ? o.dr : '';
+  if (ask && ask !== drawSeen) { drawSeen = ask; note(`${o.n} ขอเสมอ`); beep(500, 600); }
+  if (seat === 0 && o && !o.gone && !paired() && !busy && Date.now() - room.born > 2500) { wins = [0, 0]; S = { ...S, p: [cid, o.c] }; clean = false; newGame(); }
+  refresh();
+}
+// Take over a newer game state; a move is replayed through our own rules.
+const rank = s => s.g * 1e6 + s.v * 10 + (s.rs ? 5 : 0);
+function follow() {
+  if (busy) return;
+  const mine = inGameSeat() && !clean; let r = null, from = null;
+  for (const m of room.members.values()) if (m.s && (!r || rank(m.s) > rank(r))) if (mine ? m.c === S.p[1 - seat] || (m.seat >= 0 && m.s.p.includes(cid) && m.s.p.includes(m.c)) : true) { r = m.s; from = m; }
+  if (!r || rank(r) <= rank(S)) return;
+  const same = r.g === S.g && S.p && r.p.join() === S.p.join();
+  if (same && r.v === S.v + 1 && r.lm && !r.rs && !(mine && S.t === seat)) {
+    const t = Rules.turns(S.b, S.t).find(t => t.path.join() === r.lm.join());
+    if (t) { runTurn(t, true).then(() => room && sync()); return; }
+  }
+  if (!mine) { const news = r.g > S.g, over = r.over !== null && S.over === null && !news && !clean; if (news && S.p && S.p.join() !== r.p.join()) wins = [0, 0]; clean = false; hist = []; reset(r); if (over) finish(); if (inGameSeat()) room.push(); return; }
+  if (same && r.rs && S.over === null && ((r.rs !== 'draw' && r.over === seat) || (r.rs === 'draw' && r.over === 2 && offer === `${S.g}:${S.v}`))) { epoch++; busy = false; prog = sel = null; S = { ...S, v: r.v, over: r.over, rs: r.rs, lm: null }; finish(); room.push(); rebuild(); save(); return; }
+  if (r.g > S.g && r.v === 0 && r.p[seat] === cid && r.p[1 - seat] === from.c && (S.over !== null || !paired() || r.p.join() !== S.p.join())) { if (r.p.join() !== S.p.join()) wins = [0, 0]; hist = []; reset(fresh(r.g, r.p)); note(`เริ่มเกม ${nameOf(S.t)} เดินก่อน`); room.push(); }
+}
+let crowdKey = '';
+function crowd() {
+  const box = $('#people');
+  const list = net() ? [{ c: cid, n: myName(), a: prof[0].a, me: true, gone: 0 }, ...(room ? room.members.values() : [])] : [0, 1].map(i => ({ ...player(i), side: i, c: i }));
+  for (const m of list) if (m.side === undefined) m.sd = m.me ? seat : sideOf(m); else m.sd = m.side;
+  list.sort((a, b) => (a.sd < 0) - (b.sd < 0) || a.sd - b.sd);
+  const key = JSON.stringify(list.map(m => [m.c, m.n, m.a.length, m.a.slice(-20), m.sd, !!m.gone, muted.has(m.c)])); if (key === crowdKey) return; crowdKey = key;
+  box.replaceChildren(el('b', '', net() ? `${list.filter(m => !m.gone).length} คน` : 'แชท'), ...list.map(m => { const s = el('span', (m.sd >= 0 ? 's' + m.sd : '') + (m.gone ? ' off' : '')); s.append(img(src(m.a)), el('i', '', m.n)); return s; }));
+  $('#plist').replaceChildren(...list.map(m => {
+    const e = el('div', 'per' + (m.sd >= 0 ? ' s' + m.sd : '') + (m.gone ? ' off' : '')), d = el('div'); d.append(el('b', '', m.n + (m.me ? ' (คุณ)' : '')), el('small', '', m.gone ? 'หลุดการเชื่อมต่อ' : m.sd >= 0 ? `ผู้เล่น หมาก${COLOR[m.sd]}` : 'ผู้ชม')); e.append(img(src(m.a)), d);
+    if (net() && !m.me) { const b = el('button', '', muted.has(m.c) ? 'เลิกซ่อน' : 'ซ่อนข้อความ'); b.addEventListener('click', () => { muted.has(m.c) ? muted.delete(m.c) : muted.add(m.c); crowd(); }); e.append(b); }
+    return e;
+  }));
+}
+$('#people').addEventListener('click', () => $('#dPeople').showModal());
+
+/* ---------- buttons ---------- */
+// Second press confirms.
+function twice(b, ask, need, go) { let t = 0, was = ''; const undo = () => { clearTimeout(t); t = 0; b.textContent = was; }; b.addEventListener('click', () => { if (t) { undo(); return go(); } if (!need()) return go(); was = b.textContent; b.textContent = ask; t = setTimeout(undo, 3500); }); }
+twice($('#bGive'), 'ยืนยันยอมแพ้', () => true, () => { if (S.over !== null || busy || (net() && !inGame())) return; end(1 - (net() ? seat : S.t), 'give'); });
+twice($('#bStand'), 'ลุก = แพ้', inGame, () => { if (seat < 0) return; if (inGame()) end(1 - seat, 'give'); seat = -1; clean = true; room.push(); room.list(); rebuild(); save(); });
+twice($('#bBack'), 'ออก = แพ้', inGame, () => { leaveRoom(); epoch++; busy = false; prog = sel = null; toLobby(); });
+$('#bDraw').addEventListener('click', () => { if (!inGame() || busy) return; if (rival()?.dr === `${S.g}:${S.v}`) return end(2, 'draw'); offer = `${S.g}:${S.v}`; note('ขอเสมอไปแล้ว รออีกฝ่ายตอบ'); room.push(); paint(); });
+document.querySelectorAll('.sit').forEach(b => b.addEventListener('click', () => sitDown(+b.closest('.pl').dataset.i)));
+$('#bAgain').addEventListener('click', () => { if (S.over !== null && (!net() || (seat >= 0 && paired()))) newGame(); });
 $('#bUndo').addEventListener('click', () => {
   if (!hist.length || busy) return;
   if (S.over !== null && S.over < 2) wins[S.over] = Math.max(0, wins[S.over] - 1);
   let s = hist.pop(); while (mode === 'bot' && s.t === 1 && hist.length) s = hist.pop();
   reset(s); think();
 });
-$('#bHint').addEventListener('click', () => { if (!canPlay() || prog) return; const t = Rules.best(S.b, S.t, 2); if (t) { hint = t.path; sel = t.path[0]; paint(); bearSay('ลองเดินช่องสีชมพูดูสิ'); } });
-let giveT; const give = $('#bGive'), calmGive = () => { clearTimeout(giveT); giveT = 0; give.textContent = 'ยอมแพ้'; };
-give.addEventListener('click', () => {
-  if (!giveT) { give.textContent = 'กดอีกครั้งเพื่อยอมแพ้'; giveT = setTimeout(calmGive, 3500); return; }
-  calmGive(); if (S.over !== null || busy) return;
-  const loser = mode === 'net' ? net.seat : S.t; hist.push(S); prog = sel = hint = null;
-  S = { ...S, v: S.v + 1, over: 1 - loser, rs: true, lm: null }; net.clean = false; finish(); if (mode === 'net') publish(); rebuild(); saveGame();
-});
-
-/* ---------- online rooms ---------- */
-// Each player publishes one state object; net.js carries it. Host = side 0.
-const netErr = t => $('#netErr').textContent = t;
-const NETMSG = { noroom: 'ไม่พบห้องนี้ ตรวจรหัสอีกครั้ง และให้เจ้าของห้องเปิดหน้าเกมค้างไว้', blocked: 'ต่อกับเครื่องเพื่อนไม่ได้ เครือข่ายอาจปิดกั้น ลองเปลี่ยนไปใช้เน็ตมือถือ', server: 'ติดต่อเซิร์ฟเวอร์จับคู่ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง', browser: 'เบราว์เซอร์นี้เล่นออนไลน์ไม่ได้ ลองใช้ Chrome หรือ Safari รุ่นใหม่', taken: 'รหัสห้องนี้มีคนใช้อยู่ กดสร้างห้องอีกครั้ง' };
-const invite = () => location.href.split('#')[0] + '#' + net.code;
+$('#bHint').addEventListener('click', () => { if (!canPlay() || prog) return; const t = Rules.best(S.b, S.t, 2); if (t) { hint = t.path; sel = t.path[0]; paint(); bearSay('ลองเดินไปช่องกรอบน้ำเงินสิ'); } });
 $('#bLink').addEventListener('click', async () => {
-  const b = $('#bLink');
-  try { await navigator.clipboard.writeText(invite()); b.textContent = 'คัดลอกแล้ว ส่งให้เพื่อนได้เลย'; setTimeout(() => b.textContent = 'คัดลอกลิงก์ชวนเพื่อน', 2500); }
-  catch { const i = $('#link'); i.hidden = false; i.value = invite(); i.focus(); i.select(); }
+  const u = location.href.split('#')[0] + '#' + room.info.id, t = room.info.lock ? `${u}\nรหัสผ่าน: ${pass}` : u;
+  try { await navigator.clipboard.writeText(t); toast(room.info.lock ? 'คัดลอกลิงก์และรหัสผ่านแล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch { toast(t); }
 });
-async function enter(code, role, opp, again) {
-  netErr('กำลังเชื่อมต่อ…'); $('#bMake').disabled = $('#bJoin').disabled = true;
-  try {
-    const room = await BearRoom.join(code, role, again);
-    leave(); mode = 'net'; wins = [0, 0]; hist = []; talk = [null, null];
-    Object.assign(net, { room, code, role, opp: opp || null, oppHere: false, gone: 0, seat: role === 'host' ? 0 : 1, msgs: [], seen: new Set(), clean: true, names: [], people: 1 });
-    await fitPic(); clearChat(); reset(fresh(1));
-    note(role === 'host' ? `รหัสห้องคือ ${code} กดปุ่มคัดลอกลิงก์แล้วส่งให้เพื่อนได้เลย` : `เข้าห้อง ${code} แล้ว`);
-    room.onPeers(c => { if (net.room === room) hear(c.peers); }, () => { if (net.room === room) { net.oppHere = false; note('การเชื่อมต่อหลุด ลองเข้าห้องใหม่อีกครั้ง'); paint(); } });
-    publish(); netErr(''); if (setup.open) setup.close(); return true;
-  } catch (e) { netErr(NETMSG[e.code] || 'เข้าห้องไม่สำเร็จ ลองอีกครั้ง'); return false; }
-  finally { $('#bMake').disabled = $('#bJoin').disabled = false; }
-}
-function leave() { const r = net.room; net.room = null; net.oppHere = false; if (r) r.leave().catch(() => {}); }
-const bytes = o => new TextEncoder().encode(JSON.stringify(o)).length;
-function publish() {
-  if (!net.room) return;
-  const o = { r: net.role, c: net.cid, n: prof[0].n || (net.role === 'host' ? 'เจ้าของห้อง' : 'เพื่อน'), a: net.small, o: net.opp, m: net.msgs = net.msgs.slice(-6), s: { ...S, b: S.b.join('') } };
-  while (o.m.length > 1 && bytes(o) > 3900) o.m = o.m.slice(1);
-  net.room.presence(o).catch(() => {});
-}
-// Peers' data is untrusted: check every field before use.
-const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
-function cleanState(s) {
-  if (!s || !int(s.g, 1, 9999) || !int(s.v, 0, 9999) || !int(s.t, 0, 1) || !int(s.q, 0, 99) || typeof s.b !== 'string' || !/^[0-4]{64}$/.test(s.b)) return null;
-  if (s.over !== null && !int(s.over, 0, 2)) return null;
-  if (s.lm !== null && !(Array.isArray(s.lm) && s.lm.length > 1 && s.lm.length < 20 && s.lm.every(x => int(x, 0, 63)))) return null;
-  const b = [...s.b].map(Number); if (b.some((p, i) => p && !(((i >> 3) + (i & 7)) % 2))) return null;
-  return { g: s.g, v: s.v, b, t: s.t, q: s.q, lm: s.lm, over: s.over, rs: !!s.rs };
-}
-function cleanPeer(p) {
-  const x = p.presence || {}; if (p.sameTab || p.kind !== 'viewer' || typeof x.c !== 'string' || x.c === net.cid) return null;
-  const a = typeof x.a === 'string' && (/^p[0-4]$/.test(x.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,4000}$/.test(x.a)) ? x.a : 'p1';
-  return { c: x.c, host: x.r === 'host', n: String(x.n || 'เพื่อน').slice(0, 20), a, o: x.o, s: cleanState(x.s), m: Array.isArray(x.m) ? x.m.slice(-6) : [] };
-}
-const HOLD = 45000;
-function hear(raw) {
-  net.raw = raw;
-  const ps = raw.map(cleanPeer).filter(Boolean); net.people = ps.length + 1;
-  const host = ps.find(p => p.host), had = net.oppHere, oldSeat = net.seat; let opp;
-  if (net.role === 'host') {
-    opp = ps.find(p => !p.host && p.c === net.opp);
-    // Keep a dropped player's seat for a while, so a reload does not hand it to a spectator.
-    if (opp) net.gone = 0; else if (net.opp && !net.gone) { const room = net.room; net.gone = Date.now(); setTimeout(() => { if (net.room === room && net.gone) hear(net.raw); }, HOLD + 100); }
-    if (!opp && !(net.opp && Date.now() - net.gone < HOLD) && (opp = ps.find(p => !p.host))) { net.gone = 0; const again = net.opp; net.opp = opp.c; if (again) { wins = [0, 0]; hist = []; reset({ ...fresh(S.g + 1), t: 0 }); } publish(); }
-    if (opp) net.names[1] = opp;
-  } else if (host) {
-    net.seat = host.o === net.cid || !host.o ? 1 : -1;
-    opp = host.o === net.cid ? host : null; net.names[0] = host;
-    if (net.seat < 0) { const g = ps.find(p => p.c === host.o); if (g) net.names[1] = g; }
-  }
-  net.oppHere = !!opp;
-  if (opp && !had) { note(`${opp.n} อยู่ในห้องแล้ว`); beep(660, 880); bearSay('เพื่อนมาแล้ว'); }
-  if (!opp && had) note('เพื่อนหลุดจากห้อง รอกลับมาเล่นต่อได้');
-  if (net.seat < 0 && oldSeat >= 0) note('ห้องเต็มแล้ว ชมเกมและคุยแชทได้');
-  for (const p of ps) for (const m of p.m) {
-    if (!Array.isArray(m) || typeof m[0] !== 'string' || typeof m[1] !== 'string') continue;
-    const k = p.c + m[0]; if (net.seen.has(k)) continue; net.seen.add(k);
-    post(p.host ? 0 : p.c === (net.role === 'host' ? net.opp : host?.o) ? 1 : -1, p, m[1].slice(0, 160), false); beep(760);
-  }
-  net.last = net.seat < 0 ? host : opp; follow(); if (!busy && !prog) rebuild(); else paint();
-}
-// Take over the other player's newer state; a move is replayed through our own rules.
-function follow() {
-  const r = net.last?.s; if (!r || busy) return;
-  const newer = r.g > S.g || (r.g === S.g && (r.v > S.v || (r.v === S.v && r.rs && !S.rs)));
-  if (!newer) return;
-  if (r.g === S.g && r.v === S.v + 1 && r.lm && !r.rs && (net.seat < 0 || S.t !== net.seat)) {
-    const t = Rules.turns(S.b, S.t).find(t => t.path.join() === r.lm.join());
-    if (t) runTurn(t, true).then(follow);
-    return;
-  }
-  if (r.g === S.g && r.rs && net.seat >= 0 && r.over === net.seat && S.over === null) { hist.push(S); S = { ...S, v: r.v, over: r.over, rs: true, lm: null }; prog = sel = null; finish(); publish(); rebuild(); saveGame(); return; }
-  if (net.clean || net.seat < 0) { net.clean = r.v === 0; hist = []; reset(r); if (net.seat >= 0) publish(); return; }
-  if (r.g > S.g && r.v === 0 && (S.over !== null || net.role !== 'host')) { hist = []; reset({ ...fresh(r.g), t: r.t }); note(`เกมใหม่ ${player(S.t).n} เดินก่อน`); publish(); }
-}
-$('#bMake').addEventListener('click', () => enter(String(10000 + Math.floor(Math.random() * 90000)), 'host'));
-$('#bJoin').addEventListener('click', () => { const c = $('#code').value.trim(); /^\d{5}$/.test(c) ? enter(c, 'guest') : netErr('ใส่รหัสห้องเป็นตัวเลข 5 หลัก'); });
+$('#bMenu').addEventListener('click', () => $('#dMenu').showModal());
+$('#wear').innerHTML = Object.keys(Art.wear).map(k => `<label><input type="radio" name="wr" value="${k}">${Art.sit(k, false, 'happy')}${Art.wear[k]}</label>`).join('');
+$(`[name=wr][value=${outfit}]`).checked = true; $(`[name=th][value=${theme}]`).checked = true; $('#face').checked = face; $('#snd').checked = sound; body.dataset.th = theme;
+$('#wear').addEventListener('change', e => { outfit = e.target.value; saveMe(); dress(); });
+$('#theme').addEventListener('change', e => { theme = body.dataset.th = e.target.value; saveMe(); });
+$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
 
 /* ---------- start ---------- */
-$('#logo').src = Art.stickers.happy;
-const old = store('sessionStorage', 'bc-game'), invited = (/^#(\d{5})$/.exec(location.hash) || [])[1];
-function showInvite() { openSetup(); $('[name=mode][value=net]').checked = true; syncSetup(); $('#code').value = invited; netErr('ตั้งชื่อ เลือกรูป แล้วกดเข้าห้องได้เลย'); }
-S = fresh(1);
-if (invited && old?.net?.code !== invited) { rebuild(); showInvite(); }
-else if (old && old.S && old.mode !== 'net') {
-  ({ mode, level, wins, S, hist, chat } = old); chat.forEach(draw); rebuild(); think();
-} else {
-  rebuild();
-  if (old?.net?.code) { rebuild(); enter(old.net.code, old.net.role, old.net.opp, true).then(ok => { if (!ok) { mode = 'net'; openSetup(); mode = 'bot'; paint(); } }); }
-  else { bot('hello'); openSetup(); }
-}
+dress();
+addEventListener('hashchange', () => { const m = /^#([0-9a-f]{12})$/.exec(location.hash); if (m && m[1] !== room?.info.id) { wanted = m[1]; if (mode) $('#bBack').click(); if (body.dataset.s === 'lobby') toLobby(); } });
+const old = store('sessionStorage', 'bc-play');
+(async () => {
+  if (!old || !old.S || (wanted && old.room?.info.id !== wanted)) return;
+  try {
+    small = await shrink(prof[0].a);
+    if (old.mode === 'net') { if (!old.room) return; Net.start(conn); wanted = ''; const r = old.room; await join(r.info, await Net.makeKey(r.info.id, r.pass), r.pass, { seat: r.seat, sat: r.sat, S: old.S, chat: old.chat, wins: old.wins }); }
+    else { play(old.mode); ({ level, wins, hist } = old); $('#title').textContent = mode === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; old.chat.forEach(m => { chat.push(m); draw(m); }); reset(old.S); think(); }
+  } catch (e) { console.error(e); toLobby(); }
+})();
 }

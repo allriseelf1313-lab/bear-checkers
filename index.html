@@ -1,156 +1,57 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>หมากฮอสหมีขาว</title>
-<meta name="description" content="หมากฮอสไทยพร้อมห้องแชท เล่นกับหมีขาว หรือส่งลิงก์ชวนเพื่อนมาเล่นออนไลน์ได้เลย ไม่ต้องสมัครสมาชิก">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="หมากฮอสไทยพร้อมห้องแชท สร้างห้อง ชวนเพื่อน นั่งลงแล้วเล่นได้เลย หรือเล่นกับหมีขาว ไม่ต้องสมัครสมาชิก">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mali:wght@600;700&display=swap">
-<style>
-:root{--sky:#c4e9fc;--blue:#8fd0f5;--deep:#2f7fb5;--pink:#ff9cc0;--rose:#c72f6c;--pale:#ffe6f0;--sun:#ffd95c;--cream:#fff6cf;--ink:#333b66;--soft:#5b6390}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3,.disp{font-family:Mali,Anuphan,Tahoma,sans-serif;font-weight:700;line-height:1.25;margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:8px 18px;background:#fff;font-weight:600;touch-action:manipulation}
-button:hover{background:var(--cream)}button:active{transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-.go{background:var(--sun)}.go:hover{background:#ffe68f}
-img{display:block;max-width:100%}
-[hidden]{display:none!important}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-#app{min-height:100%;max-width:1240px;margin:auto;padding:12px 16px 16px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-header h1{font-size:clamp(24px,3.4vw,34px);margin-right:auto;display:flex;align-items:center;gap:8px}
-header h1 img{width:44px;height:44px}
-header button{padding:6px 14px}
-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr);gap:16px;align-items:stretch}
-#left{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
-.pl{width:100%;max-width:var(--bw);display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:6px 12px 6px 6px;border:3px solid #fff}
-.pl.on{border-color:var(--sun);background:var(--cream)}
-.pl img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--c);flex:none}
-.pl div{flex:1}.pl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl small{display:block;font-size:14px;line-height:1.35;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl .talk{color:var(--rose);font-weight:600}
-.pl strong{font:700 24px Mali,sans-serif;text-align:center;line-height:1}
-.pl strong span{display:block;font:400 13px Anuphan,sans-serif;color:var(--soft)}
-#left{--bw:min(100%,max(300px,calc(100dvh - 275px)))}
-#wrap{position:relative;width:100%;max-width:var(--bw);aspect-ratio:1;background:#fff;border-radius:26px;padding:2.2%;box-shadow:0 6px 0 #ff9cc0}
-#board{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);background:#fffdf4}
-#board button,#board i{border-radius:0;min-height:0;padding:0;display:block}
-#board button{background:#a5dafa;position:relative}
-#board button:active{transform:none}
-#board button.can{background:#7cc4ef}
-#board button.sel{background:var(--sun)}
-#board button.last{box-shadow:inset 0 0 0 3px #fff}
-#board button.hint{background:#ffc3d9}
-#board button.to::after{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px #fff}
-#board button:focus-visible{outline-offset:-4px;z-index:1}
-.pc{position:absolute;width:12.5%;height:12.5%;left:0;top:0;padding:1.1%;pointer-events:none;transition:transform .24s ease,opacity .2s;z-index:2}
-.pc div{position:relative;width:100%;height:100%;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 3px 0 var(--d);display:grid;place-items:center}
-.pc div::before{content:"";position:absolute;inset:13%;border-radius:50%;border:2px solid #ffffffb0}
-.pc img{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;object-fit:cover}
-.pc svg{position:absolute;width:64%;top:16%;left:18%;z-index:1}
-.pc img+svg{width:58%;top:-22%;left:21%}
-.pc.gone{opacity:0}
-.s0{--c:#ff8db7;--d:#d85a8c}.s1{--c:#ffd44a;--d:#d9a213}
-#over{position:absolute;inset:0;margin:auto;width:min(86%,330px);height:max-content;background:#fff;border-radius:26px;padding:16px;text-align:center;z-index:5;border:5px solid var(--sun)}
-#over img{width:92px;margin:auto}#over h2{font-size:26px}#over p{margin:4px 0 12px}
-#acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-#chat{position:relative;display:flex;flex-direction:column;background:var(--pale);border-radius:26px;overflow:hidden;border:4px solid #fff;height:calc(100dvh - 92px);min-height:440px;max-height:900px}
-#chat h2{background:var(--pink);padding:9px 16px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-#chat h2 span{font:500 14px Anuphan,sans-serif;text-align:right}
-#mid{position:relative;flex:1;min-height:0;overflow:hidden}
-#mid>svg:first-child{position:absolute;bottom:0;left:0;width:100%;height:120px}
-#log{position:absolute;inset:0;overflow-y:auto;padding:14px 12px 128px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
-.m{display:flex;gap:8px;align-items:flex-end;max-width:88%}
-.m>img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff}
-.m p{margin:0;background:#fff;border-radius:18px 18px 18px 5px;padding:7px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
-.m small{display:block;font-size:13px;color:var(--soft);margin:0 4px 1px}
-.m .st{width:86px;height:86px}
-.m.me{align-self:flex-end;flex-direction:row-reverse}.m.me p{background:#ffe487;border-radius:18px 18px 5px 18px}.m.me small{text-align:right}
-.note{align-self:center;font-size:14px;background:#d9f1fd;border-radius:99px;padding:3px 13px;text-align:center}
-#bear{position:absolute;left:0;bottom:4px;width:104px;height:84px;background:none;padding:0;border-radius:20px;z-index:3;will-change:transform}
-#bear:hover{background:none}
-#bear svg{width:100%;height:100%;display:block;overflow:visible}
-#say{position:absolute;left:0;bottom:92px;z-index:3;background:#fff;border:3px solid var(--sun);border-radius:16px;padding:3px 11px;font-size:14px;font-weight:600;pointer-events:none;width:max-content;max-width:210px}
-.leg{transform-box:fill-box;transform-origin:50% 8%}
-.walk .a{animation:leg .8s ease-in-out infinite}.walk .b{animation:leg .8s ease-in-out -.4s infinite}
-.walk .bod{animation:bob .4s ease-in-out infinite alternate}
-.hop svg{animation:hop .5s ease}
-@keyframes leg{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
-@keyframes bob{to{transform:translateY(-2px)}}
-@keyframes hop{40%{transform:translateY(-22px)}}
-.bf{position:absolute;left:0;top:0;width:26px;height:24px;pointer-events:none;will-change:transform;z-index:4}
-#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
-.bf g{transform-box:view-box;transform-origin:50% 50%;animation:flap .28s ease-in-out infinite alternate}
-@keyframes flap{to{transform:scaleX(.3)}}
-#stk{display:flex;gap:4px;padding:6px 10px 0;background:#fff;justify-content:space-between}
-#stk button{padding:0;width:46px;height:46px;border-radius:14px}#stk img{width:42px;height:42px;margin:auto}
-#form{display:flex;gap:8px;padding:8px 10px 10px;background:#fff;align-items:center}
-#form input{flex:1}
-#who{padding:0;width:44px;flex:none}#who img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid var(--c)}
-input[type=text]{width:100%;min-height:44px;border-radius:16px;border:2px solid var(--blue);background:#fff;padding:8px 14px;font-size:16px}
-dialog{border:5px solid #fff;border-radius:30px;background:var(--pale);color:inherit;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px;overflow-y:auto}
-dialog::backdrop{background:#5aaede99}
-dialog h2{font-size:26px;margin-bottom:12px}dialog h3{font-size:18px;margin:16px 0 8px}
-.prof{background:#fff;border-radius:22px;padding:14px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 14px;margin-bottom:10px}
-.prof>img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:5px solid var(--c)}
-.prof label{font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pick button{padding:0;width:46px;height:46px;min-height:46px;border:3px solid transparent}.pick img{width:40px;height:40px;border-radius:50%}
-.pick button[aria-pressed=true]{border-color:var(--rose)}
-.up{background:var(--blue);border-radius:99px;min-height:44px;padding:9px 16px;cursor:pointer;font-weight:600}
-.up:focus-within{outline:3px solid var(--deep)}
-.up input,.seg input{position:absolute;opacity:0;width:1px;height:1px}
-.err{color:#a81c50;font-weight:600;margin:6px 0;font-size:15px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seg label{background:#fff;border-radius:18px;padding:10px 6px;text-align:center;font-weight:600;cursor:pointer;border:3px solid #fff;min-height:44px;line-height:1.3}
-.seg label:has(:checked){background:var(--sun);border-color:var(--sun)}
-.seg label:has(:focus-visible){outline:3px solid var(--deep)}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--rose)}
-#rules li{margin-bottom:7px}
-.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-@media(max-width:660px){
- main{grid-template-columns:minmax(0,1fr)}
- #left{--bw:100%}#chat{height:480px;max-height:none}
- #app{padding:10px 16px}header h1{width:100%}
-}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
-</style></head><body>
+<link rel="stylesheet" href="style.css">
+</head><body data-s="profile">
 <svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle cx="1080" cy="110" r="70" fill="#ffe27a"/><circle cx="1080" cy="110" r="100" fill="#ffe27a" opacity=".35"/>
 <g fill="#fff"><path d="M60 190a40 40 0 0 1 50-46 60 60 0 0 1 112 4 38 38 0 0 1 36 42z" opacity=".9"/><path d="M620 120a30 30 0 0 1 38-34 46 46 0 0 1 86 4 28 28 0 0 1 26 30z" opacity=".8"/><path d="M880 330a34 34 0 0 1 42-38 50 50 0 0 1 94 4 32 32 0 0 1 30 34z" opacity=".7"/></g>
 <path d="M0 640Q240 520 520 640T1200 600V800H0z" fill="#ffd3e3"/><path d="M0 720Q300 620 640 720T1200 690V800H0z" fill="#ffb7d1"/><path d="M0 770Q400 710 800 770T1200 760V800H0z" fill="#fff1b0"/></svg>
-<div id="app">
-<header><h1><img id="logo" alt="">หมากฮอสหมีขาว</h1>
-<button id="bNew" class="go">เริ่มเกมใหม่</button><button id="bRules">กติกา</button><button id="bSnd" aria-pressed="true">เสียง: เปิด</button></header>
+
+<section id="profile" class="page"><div class="hero" id="heroBear"></div>
+<form class="card" id="pform"><h1>หมากฮอสหมีขาว</h1><p>ตั้งชื่อและเลือกรูปของคุณก่อนเข้าเล่น</p><div id="p0"></div><button class="go big">ไปหน้าห้องเกม</button></form></section>
+
+<section id="lobby" class="page wide"><header><button id="me" class="chip"><img alt=""><span><b></b><small></small></span></button><h1>ห้องเกม</h1></header>
+<div class="ways"><button id="bMake" class="go big">สร้างห้อง</button><button id="bBot" class="big">เล่นกับหมีขาว</button><button id="bTwo" class="big">2 คน เครื่องเดียว</button></div>
+<div class="card"><div class="bar"><h2 id="count" role="status">กำลังหาห้อง…</h2><small id="conn"></small></div><div id="rooms"></div></div></section>
+
+<section id="game"><header><button id="bBack">ออก</button><h1 id="title"></h1><button id="bLink" class="go">ชวนเพื่อน</button><button id="bMenu">เมนู</button></header>
 <main><section id="left" aria-label="กระดานหมากฮอส">
-<div class="pl" id="pTop"><img alt=""><div><b></b><small></small></div><strong></strong></div>
-<div id="wrap"><div id="board"></div><div id="over" hidden><img alt=""><h2></h2><p></p><button class="go" id="bAgain">เล่นอีกตา</button></div></div>
-<div class="pl" id="pBot"><img alt=""><div><b></b><small></small></div><strong></strong></div>
-<input type="text" id="link" readonly aria-label="ลิงก์ชวนเพื่อน" style="max-width:var(--bw)" hidden><div id="acts"><button id="bUndo">ย้อนตาเดิน</button><button id="bHint">ขอคำใบ้</button><button id="bLink" class="go" hidden>คัดลอกลิงก์ชวนเพื่อน</button><button id="bGive">ยอมแพ้</button></div>
+<div class="pl" id="pTop"><img alt=""><div><b></b><small></small></div><button class="go sit">นั่งลง</button><strong></strong></div>
+<div id="wrap"><div id="board"></div><div id="over" hidden><div id="oBear"></div><h2></h2><p></p><button class="go" id="bAgain">เล่นอีกตา</button></div></div>
+<div class="pl" id="pBot"><img alt=""><div><b></b><small></small></div><button class="go sit">นั่งลง</button><strong></strong></div>
+<div id="acts"><button id="bUndo">ย้อนตาเดิน</button><button id="bHint">ขอคำใบ้</button><button id="bDraw">ขอเสมอ</button><button id="bGive">ยอมแพ้</button><button id="bStand">ลุกขึ้น</button></div>
 </section>
-<section id="chat" aria-label="แชท"><h2>ห้องแชท<span id="info"></span></h2>
+<section id="chat" aria-label="แชท"><button id="people" aria-label="ดูคนในห้องทั้งหมด"></button>
 <div id="mid"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q90 10 200 48T400 34V120H0z" fill="#ffd0e1"/><path d="M0 84Q120 60 230 82T400 74V120H0z" fill="#fff"/></svg>
 <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="ข้อความ"></div>
 <div id="say" hidden></div><button id="bear" aria-label="ทักทายหมีขาว"></button></div>
-<div id="stk"></div>
-<form id="form"><button type="button" id="who"><img alt=""></button><input type="text" id="msg" maxlength="160" autocomplete="off" placeholder="พิมพ์ข้อความ" aria-label="ข้อความ"><button class="go">ส่ง</button></form>
-</section></main></div>
+<div id="typing" aria-live="off"></div><div id="stk" hidden></div>
+<form id="form"><button type="button" id="who"><img alt=""></button><button type="button" id="bStk" class="ic" aria-label="สติกเกอร์" aria-expanded="false"><img alt=""></button><label class="ic" id="pic"><input type="file" id="fpic" accept="image/*" aria-label="ส่งรูปในแชท"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" fill="#fff" stroke="#2f7fb5" stroke-width="2" stroke-linejoin="round"/><circle cx="8.500" cy="9.500" r="2" fill="#ffd44a"/><path d="M4 18l6-6 4 4 3-3 3 3v2z" fill="#ff8db7"/></svg></label><input type="text" id="msg" maxlength="160" autocomplete="off" placeholder="พิมพ์ข้อความ" aria-label="ข้อความ"><button class="go">ส่ง</button></form>
+</section></main></section>
 <div id="sky" aria-hidden="true"></div>
-<dialog id="setup" aria-labelledby="st"><h2 id="st">มาเล่นหมากฮอสกัน</h2>
-<div id="profs"></div>
-<label class="chk"><input type="checkbox" id="face" checked>ใช้รูปของผู้เล่นบนตัวหมาก</label>
-<h3>เล่นแบบไหน</h3>
-<div class="seg" id="modes"><label><input type="radio" name="mode" value="bot" checked>เล่นกับหมีขาว</label><label><input type="radio" name="mode" value="two">2 คน เครื่องเดียว</label><label><input type="radio" name="mode" value="net">ออนไลน์กับเพื่อน</label></div>
-<div id="oBot"><h3>หมีเก่งแค่ไหน</h3><div class="seg"><label><input type="radio" name="lv" value="0">หมีง่วง (ง่าย)</label><label><input type="radio" name="lv" value="1" checked>หมีตื่นแล้ว (กลาง)</label><label><input type="radio" name="lv" value="2">หมีเซียน (ยาก)</label></div></div>
-<div id="oNet" hidden><h3>ห้องออนไลน์</h3><p style="margin:0 0 10px">สร้างห้องแล้วส่งลิงก์หรือรหัส 5 หลักให้เพื่อน ไม่ต้องสมัครสมาชิก เจ้าของห้องต้องเปิดหน้านี้ค้างไว้ระหว่างเล่น</p>
-<div class="row"><button class="go" id="bMake">สร้างห้อง</button><input type="text" id="code" inputmode="numeric" maxlength="5" placeholder="รหัสห้อง" aria-label="รหัสห้อง" style="flex:1 1 110px;width:auto"><button id="bJoin" style="background:var(--blue)">เข้าห้อง</button></div>
-<p class="err" id="netErr" role="status"></p></div>
-<div class="foot"><button id="bClose">ปิด</button><button class="go" id="bStart">เริ่มเล่น</button></div></dialog>
-<dialog id="rules" aria-labelledby="rt"><h2 id="rt">กติกาหมากฮอส</h2><ul style="padding-left:20px;margin:0">
-<li>แต่ละฝ่ายมีหมาก 8 ตัว ผลัดกันเดินคนละตา</li><li>เบี้ยเดินทแยงไปข้างหน้าครั้งละ 1 ช่อง และกินไปข้างหน้าเท่านั้น</li><li>ถ้ากินได้ ต้องกิน และถ้ากินต่อได้ก็ต้องกินต่อจนหมด เลือกได้ว่าจะกินทางไหน</li><li>เบี้ยที่ถึงแถวสุดท้ายกลายเป็นฮอส (มีมงกุฎ) และจบตานั้นทันที</li><li>ฮอสเดินทแยงได้ทุกทิศ ไกลเท่าไรก็ได้ เมื่อกินต้องลงช่องที่ติดหลังตัวที่ถูกกิน</li><li>ฝ่ายที่หมากหมดหรือเดินไม่ได้เป็นฝ่ายแพ้</li><li>ถ้าเดินฮอสติดกัน 40 ตา (นับรวมสองฝ่าย) โดยไม่มีการกินหรือเดินเบี้ย ถือว่าเสมอ</li></ul>
-<div class="foot"><button class="go" id="bRok">เข้าใจแล้ว</button></div></dialog>
-<script src="rules.js"></script><script src="art.js"></script><script src="peerjs.min.js"></script><script src="net.js"></script><script src="game.js"></script>
+
+<dialog id="dMake" aria-labelledby="h1"><form method="dialog"><h2 id="h1">สร้างห้อง</h2><label for="rn">ชื่อห้อง</label><input type="text" id="rn" maxlength="30" autocomplete="off">
+<h3>แบบของห้อง</h3><div class="seg two" id="kind"><label><input type="radio" name="kind" value="open" checked>ธรรมดา<small>ใครก็เข้าได้</small></label><label><input type="radio" name="kind" value="lock">ใส่รหัสผ่าน<small>เฉพาะคนที่รู้รหัส</small></label></div>
+<div id="pwBox" hidden><label for="rp">รหัสผ่านห้อง</label><input type="text" id="rp" maxlength="30" autocomplete="off" autocapitalize="off"></div>
+<h3>เวลาต่อตาเดิน</h3><div class="seg"><label><input type="radio" name="lim" value="0" checked>ไม่จำกัด</label><label><input type="radio" name="lim" value="60">60 วินาที</label><label><input type="radio" name="lim" value="30">30 วินาที</label></div>
+<p class="err" id="mkErr" role="status"></p><div class="foot"><button type="button" class="x">ยกเลิก</button><button class="go" id="mkGo">สร้างห้อง</button></div></form></dialog>
+<dialog id="dPw" aria-labelledby="h2"><form method="dialog"><h2 id="h2">ห้องนี้มีรหัสผ่าน</h2><label for="jp" id="jpL"></label><input type="text" id="jp" maxlength="30" autocomplete="off" autocapitalize="off"><p class="err" id="jpErr" role="status"></p><div class="foot"><button type="button" class="x">ยกเลิก</button><button class="go">เข้าห้อง</button></div></form></dialog>
+<dialog id="dBot" aria-labelledby="h3"><form method="dialog"><h2 id="h3">หมีเก่งแค่ไหน</h2><div class="seg"><label><input type="radio" name="lv" value="0">หมีง่วง<small>ง่าย</small></label><label><input type="radio" name="lv" value="1" checked>หมีตื่นแล้ว<small>กลาง</small></label><label><input type="radio" name="lv" value="2">หมีเซียน<small>ยาก</small></label></div><div class="foot"><button type="button" class="x">ยกเลิก</button><button class="go">เริ่มเล่น</button></div></form></dialog>
+<dialog id="dTwo" aria-labelledby="h4"><form method="dialog"><h2 id="h4">ผู้เล่นคนที่ 2</h2><div id="p1"></div><div class="foot"><button type="button" class="x">ยกเลิก</button><button class="go">เริ่มเล่น</button></div></form></dialog>
+<dialog id="dPeople" aria-labelledby="h5"><h2 id="h5">คนในห้อง</h2><div id="plist"></div><div class="foot"><button class="go x">ปิด</button></div></dialog>
+<dialog id="dPic" aria-label="รูปขนาดใหญ่"><img alt="รูปที่ส่งในแชท"><div class="foot"><button class="go x">ปิด</button></div></dialog>
+<dialog id="dMenu" aria-labelledby="h6"><h2 id="h6">เมนู</h2>
+<h3>สีกระดาน</h3><div class="seg" id="theme"><label><input type="radio" name="th" value="blue">ฟ้า</label><label><input type="radio" name="th" value="pink">ชมพู</label><label><input type="radio" name="th" value="sun">เหลือง</label></div>
+<h3>แต่งตัวหมี</h3><div class="seg four" id="wear"></div>
+<label class="chk"><input type="checkbox" id="face">ใช้รูปของผู้เล่นบนตัวหมาก</label><label class="chk"><input type="checkbox" id="snd">เปิดเสียง</label>
+<details><summary>กติกาหมากฮอส</summary><ul>
+<li>แต่ละฝ่ายมีหมาก 8 ตัว ผลัดกันเดินคนละตา</li><li>เบี้ยเดินทแยงไปข้างหน้าครั้งละ 1 ช่อง และกินไปข้างหน้าเท่านั้น</li><li>ถ้ากินได้ ต้องกิน และถ้ากินต่อได้ก็ต้องกินต่อจนหมด เลือกได้ว่าจะกินทางไหน</li><li>เบี้ยที่ถึงแถวสุดท้ายกลายเป็นฮอส (มีมงกุฎ) และจบตานั้นทันที</li><li>ฮอสเดินทแยงได้ทุกทิศ ไกลเท่าไรก็ได้ เมื่อกินต้องลงช่องที่ติดหลังตัวที่ถูกกิน</li><li>ฝ่ายที่หมากหมดหรือเดินไม่ได้เป็นฝ่ายแพ้</li><li>ถ้าเดินฮอสติดกัน 40 ตา (นับรวมสองฝ่าย) โดยไม่มีการกินหรือเดินเบี้ย ถือว่าเสมอ</li></ul></details>
+<p class="fine">ข้อความในห้องส่งผ่านเซิร์ฟเวอร์สาธารณะ ห้องธรรมดาใครก็เข้ามาอ่านได้ อย่าพิมพ์ข้อมูลส่วนตัวหรือรหัสสำคัญ</p>
+<div class="foot"><button class="go x">ปิด</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="mqtt.min.js"></script><script src="rules.js"></script><script src="art.js"></script><script src="net.js"></script><script src="room.js"></script><script src="game.js"></script>
 </body></html>
