@@ -2,6 +2,7 @@
 // Everybody who topped up reports the own total, signed with a key of their own, and all pass the reports on: nobody has to wait for the owner. Where the
 // owner's device has seen the slips, its signed figures count instead, and it can take somebody off the board.
 const Top = ({ cid, $, el, store, spa, calm }) => {
+  const OUT = ['d469ab8b0ab63336']; // taken off the board by the owner, whatever their reports say
   const T = 'top', KEY = 'bc-top', cv = $('#tsHall'), x = cv.getContext('2d'), W = 400, H = 430, TAU = Math.PI * 2; let board = null, folk = [], on = false, seen = false, room = null, last = 0, heard = 0, art = false;
   const tidy = s => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, 30) : '', body = document.body;
   const reps = new Map(), SLOT = i => 'top/' + i, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, S = crypto.subtle, enc = new TextEncoder(), b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let key = null, view = [], news = new Set();
@@ -18,13 +19,13 @@ const Top = ({ cid, $, el, store, spa, calm }) => {
   /* a player's own report: d = { n name, b baht, q payments, c look, t time } */
   async function report(m, cached) {
     if (!m || typeof m.d !== 'string' || m.d.length > 700 || typeof m.k !== 'string' || m.k.length !== 88 || typeof m.s !== 'string' || m.s.length > 100) return; let o, raw; try { o = JSON.parse(m.d); raw = un64(m.k); } catch { return; }
-    if (!o || !Pay.whole(o.q, 1, 5000) || !Pay.whole(o.b, 0, o.q * Pay.MOST) || !Pay.whole(o.t, 1.7e12, Date.now() + 864e5)) return; const p = await idOf(raw); news.add(p + o.t); const old = reps.get(p); if (old && old.t >= o.t) return;
+    if (!o || !Pay.whole(o.q, 1, 5000) || !Pay.whole(o.b, 0, o.q * Pay.MOST) || !Pay.whole(o.t, 1.7e12, Date.now() + 864e5)) return; const p = await idOf(raw); if (OUT.includes(p)) return; news.add(p + o.t); const old = reps.get(p); if (old && old.t >= o.t) return;
     try { if (!await S.verify(SIG, await S.importKey('raw', raw, EC, false, ['verify']), un64(m.s), enc.encode(m.d))) return; } catch { return; } if (reps.get(p)?.t >= o.t) return;
     reps.set(p, { p, n: tidy(o.n) || 'ไม่มีชื่อ', b: o.b, q: o.q, c: spa.cleanLook(o.c), t: o.t, m: { t: 'r', k: m.k, d: m.d, s: m.s } }); if (reps.size > 300) reps.delete([...reps.values()].sort((a, b) => a.b - b.b)[0].p); if (!cached) { store('localStorage', 'bc-tops', [...reps.values()].map(r => r.m)); draw(); }
   }
   // Called with what I have paid in all; sent when something about it is new.
   let sending = false; async function mine(b, q, name, look) {
-    if (sending || !q) return; sending = true; try { const me = await self(), o = { n: name, b, q, c: look }, old = reps.get(me.p), was = old && JSON.parse(old.m.d); if (was) delete was.t; if (JSON.stringify(was) === JSON.stringify(o)) return; const d = JSON.stringify({ ...o, t: Math.max(Date.now(), (old?.t || 0) + 1) }); await report({ k: me.k, d, s: b64(await S.sign(SIG, me.s, enc.encode(d))) }); order().forEach((r, i) => { if (i < 10 || r.p === me.p) send(r, i); }); } finally { sending = false; }
+    if (sending || !q) return; sending = true; try { const me = await self(); if (OUT.includes(me.p)) return; const o = { n: name, b, q, c: look }, old = reps.get(me.p), was = old && JSON.parse(old.m.d); if (was) delete was.t; if (JSON.stringify(was) === JSON.stringify(o)) return; const d = JSON.stringify({ ...o, t: Math.max(Date.now(), (old?.t || 0) + 1) }); await report({ k: me.k, d, s: b64(await S.sign(SIG, me.s, enc.encode(d))) }); order().forEach((r, i) => { if (i < 10 || r.p === me.p) send(r, i); }); } finally { sending = false; }
   }
   // The first ten have a line of their own each, which the broker keeps for those who come later; the others are passed on by whoever is here.
   const order = () => [...reps.values()].sort((a, b) => b.b - a.b), tag = r => r.p.slice(0, 6) + r.t % 1e6, send = (r, i) => i < 10 ? Net.keep(SLOT(i), r.m) : Net.pub(T, r.m);
@@ -53,7 +54,7 @@ const Top = ({ cid, $, el, store, spa, calm }) => {
 
   function ranks() {
     const s = board ? board.a : { r: [], x: [] }, own = new Map(s.r.filter(r => r.p).map(r => [r.p, r])), out = [...reps.values()].map(r => { const o = own.get(r.p); return o && r.q <= o.q ? { ...r, b: o.b } : r; }), names = new Set(out.map(r => r.n));
-    out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0));
+    out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p) && !OUT.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0));
   }
   const PLAIN = spa.cleanLook({ g: 'm' }), baht = n => n.toLocaleString('en') + ' บาท';
   function draw() {
