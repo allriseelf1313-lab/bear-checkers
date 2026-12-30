@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261230-10'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-11'};
 const W = 2174, H = 1223, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -23,9 +23,9 @@ function dye(c) {
     const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data, m = s.mask, h = HAIR[c.h], sk = SKIN[c.k], sh = SHIRT[c.s], p = SHORTS[c.p], torso = s.torso;
     for (let i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], l = (r + g + b) / 3, dark = torso[i >> 2] ? p : h, kd = m[i] / 255, ks = m[i + 1] / 255, kw = m[i + 2] / 255;
-      if (dark && kd) { const q = l / (torso[i >> 2] ? 44 : 60), up = Math.min(.8, Math.max(0, q - 1) * .3), lo = Math.min(1, q); for (let j = 0; j < 3; j++) { const v = dark[j] * lo; d[i + j] = lerp(d[i + j], v + (255 - v) * up, kd); } }
+      if (dark && kd) { const q = l / 66, up = Math.min(.8, Math.max(0, q - 1) * .3), lo = Math.min(1, q); for (let j = 0; j < 3; j++) { const v = dark[j] * lo; d[i + j] = lerp(d[i + j], v + (255 - v) * up, kd); } }
       if (sk && ks) for (let j = 0; j < 3; j++) d[i + j] = lerp(d[i + j], Math.min(255, d[i + j] * sk[j]), ks);
-      if (sh && kw) for (let j = 0; j < 3; j++) d[i + j] = lerp(d[i + j], Math.min(255, d[i + j] * sh[j] / 238), kw);
+      if (sh && kw) for (let j = 0; j < 3; j++) d[i + j] = lerp(d[i + j], Math.min(255, d[i + j] * sh[j] / 246), kw);
     }
     x.putImageData(im, 0, 0);
   }
@@ -44,29 +44,34 @@ const ready = () => loading = loading || Promise.all([load('bath'), load('m'), l
 }).catch(e => { loading = null; throw e; });
 
 /* ---------- drawing one character ---------- */
-const RIG = { m: { hip: 432, arm: [43, 297], side: -16, leg: 27, foot: 531 }, f: { hip: 414, arm: [38, 292], side: -9, leg: 25, foot: 532 } };
+// Joints in the painting's own height: sit is how far somebody sinks when sitting down, wet the lines the water reaches (standing, crouching), hem where shorts begin.
+const RIG = { m: { hip: 412, arm: [41, 258], up: 264, side: -19, leg: 30, foot: 531, neck: 233, sit: 80, wet: [368, 292], hem: 355, cheek: [201, 50, 22] }, f: { hip: 373, arm: [33, 241], up: 246, side: -9, leg: 25, foot: 531, neck: 214, sit: 112, wet: [350, 268], hem: 308, cheek: [187, 50, 22] } };
 const piece = (x, img, p, dx = 0, dy = 0) => x.drawImage(img, p[0], p[1], p[2], p[3], p[4] + dx, p[5] + dy, p[2], p[3]);
 function turned(x, px, py, a, f, sy = 1) { x.save(); x.translate(px, py); x.rotate(a); if (sy !== 1) x.scale(1, sy); x.translate(-px, -py); f(); x.restore(); }
 // Feet at 0,0, one unit = one pixel of the painting. pose: dir f b r l, walk 0..1, step (radians), act, t, blink 0..1, look [x,y], tilt.
 function figure(x, look, q) {
   const img = dye(look); if (!img) return; // until what is worn has loaded, the starter figure shows
-  if (look.w && Outfit.draw(x, look.g, look.w, q, { g: look.g, P: META[look.g].parts, eyes: META[look.g].eyes.f, raw: sheets[look.g].art, img, tone: SKIN[look.k] }, look.a ? () => hat(x, look, 'f') : null)) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, samba = q.act === 'samba', six = samba || q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * (samba ? 5.5 : 7.5)) : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
+  const wing = look.w ? look.w[6] || 0 : 0; if (look.w && look.w.slice(0, 6).some(n => n) && Outfit.draw(x, look.g, look.w, q, { g: look.g, P: META[look.g].parts, eyes: META[look.g].eyes.f, raw: sheets[look.g].art, img, tone: SKIN[look.k], rig: RIG[look.g] }, look.a ? () => hat(x, look, 'f') : null)) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, samba = q.act === 'samba', six = samba || q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * (samba ? 5.5 : 7.5)) : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
   x.save(); x.scale((q.dir === 'l' ? -1 : 1) * (q.flip || 1), 1);
-  const hop = samba ? 0 : six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 16, bob = w * (.5 + .5 * Math.cos(q.step * 2)) * 5 + hop - sit * 62; x.translate(0, -R.foot);
+  const hop = samba ? 0 : six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 16, bob = w * (.5 + .5 * Math.cos(q.step * 2)) * 5 + hop - sit * R.sit; x.translate(0, -R.foot);
   const roll = six ? beat * (samba ? .8 : .35) : Math.sin(t * 3.5); if (dance) x.transform(1, 0, roll * .06 * dance, 1, -roll * .06 * dance * R.foot, 0);
-  const legs = (n, px, a, lift, shade) => { const p = P[`${v}.${n}`]; x.save(); if (shade) x.filter = 'none'; x.translate(0, -bob * (sit ? 1 : .5)); turned(x, px, R.hip, a, () => piece(x, img, p, 0, -lift), 1 - sit * .56); x.restore(); };
+  const legs = (n, px, a, lift, shade) => { const p = P[`${v}.${n}`]; x.save(); if (shade) x.filter = 'none'; x.translate(0, -bob * (sit ? 1 : .5)); turned(x, px, R.hip, a, () => piece(x, img, p, 0, -lift), 1 - sit * R.sit / (R.foot - R.hip) * .92); x.restore(); };
+  const nod = (q.tilt || 0) + w * Math.sin(q.step) * .014 + dance * roll * .12;
+  const fly = () => { if (!wing) return; x.save(); x.translate(0, R.foot); Outfit.wings(x, g, wing, q, bob, v, Math.max(w, dance)); x.restore(); }; if (v !== 'b') fly();
+  if (P[v + '.back']) turned(x, 0, R.neck - bob, nod, () => { const c = (w * sn * .05 + Math.sin(t * 1.4) * .012 + dance * roll * .06) - (v === 's' ? w * .06 : 0); x.translate(0, -bob + breath * 1.2); x.transform(1, 0, c, 1, -c * 200, 0); piece(x, img, P[v + '.back']); }); // long hair hangs behind the body
   if (v === 's') {
     const far = -sn * .46 * w, near = sn * .46 * w;
-    turned(x, R.side, R.arm[1] - bob, sn * .45 * w, () => { x.globalAlpha *= .999; piece(x, img, P['s.arm'], 6, -bob); });
+    turned(x, R.side, R.up - bob, sn * .45 * w, () => { x.globalAlpha *= .999; piece(x, img, P['s.arm'], 6, -bob); });
     legs('leg', 2, far, (.5 + .5 * Math.sin(q.step + 1.57)) * 6 * w); x.save(); legs('leg', 0, near, (.5 - .5 * Math.sin(q.step + 1.57)) * 6 * w); x.restore();
     piece(x, img, P['s.torso'], 0, -bob);
-    turned(x, R.side, R.arm[1] - bob, -sn * .45 * w + breath * .02, () => piece(x, img, P['s.arm'], 0, -bob));
+    turned(x, R.side, R.up - bob, -sn * .45 * w + breath * .02, () => piece(x, img, P['s.arm'], 0, -bob));
   } else {
     legs('legL', -R.leg, 0, (.5 + .5 * sn) * 13 * w); legs('legR', R.leg, 0, (.5 - .5 * sn) * 13 * w);
     piece(x, img, P[v + '.torso'], 0, -bob);
     for (const m of [1, -1]) { if (dance || wave && m < 0) continue; x.save(); if (m < 0) x.scale(-1, 1); turned(x, -R.arm[0], R.arm[1] - bob, m * sn * .2 * w + .03 * breath - sit * .25, () => piece(x, img, P['f.arm'], 0, -bob)); x.restore(); }
   }
-  turned(x, 0, 272 - bob, (q.tilt || 0) + w * Math.sin(q.step) * .014 + dance * roll * .12, () => {
+  if (v === 'b') fly();
+  turned(x, 0, R.neck - bob, nod, () => {
     x.translate(0, -bob + breath * 1.2); piece(x, img, P[v + '.head']);
     const eyes = META[g].eyes[v]; if (eyes) eyes.forEach((e, j) => {
       const open = 1 - q.blink, base = e[1] + e[3] * .72;
@@ -76,20 +81,20 @@ function figure(x, look, q) {
         piece(x, img, P[`${v}.lash${j}`]); x.restore();
       } else { x.beginPath(); x.strokeStyle = '#2b1410'; x.lineWidth = 5; x.lineCap = 'round'; x.moveTo(e[0] - e[2] * .72, e[1] + 7); x.quadraticCurveTo(e[0], e[1] + e[3] * .85, e[0] + e[2] * .72, e[1] + 7); x.stroke(); }
     });
-    if (q.warm && v !== 'b') { x.fillStyle = `rgba(255,96,96,${.26 * q.warm})`; for (const s of v === 's' ? [34] : [-62, 62]) { x.beginPath(); x.ellipse(s, 238, 21, 12, 0, 0, TAU); x.fill(); } }
-    if (look.a) hat(x, look, v);
+    if (q.warm && v !== 'b') { x.fillStyle = `rgba(255,96,96,${.26 * q.warm})`; const [cy, cx, cs] = R.cheek; for (const s of v === 's' ? [cs] : [-cx, cx]) { x.beginPath(); x.ellipse(s, cy, 17, 10, 0, 0, TAU); x.fill(); } }
+    if (look.a) hat(x, look, v); if (wing) Outfit.crown(x, wing, P[v + '.head'][5], t);
   });
   // A raised arm goes in front of the big head, or it would vanish behind the hair.
-  if (v !== 's' && (dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(six ? six * (samba ? 1.05 - m * beat * .55 : 1.4 - m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.arm[1] - 4); piece(x, img, P['s.up']); x.restore(); }
+  if (v !== 's' && (dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(six ? six * (samba ? 1.05 - m * beat * .55 : 1.4 - m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.up); piece(x, img, P['s.up']); x.restore(); }
   x.restore();
 }
 function hat(x, look, v) {
   const f = look.g === 'f'; x.lineJoin = x.lineCap = 'round';
   if (look.a === 1) { // a folded towel, as bathers wear it
-    const y = f ? 58 : 46; x.save(); x.translate(v === 's' ? 0 : 0, y); x.rotate(-.05); x.fillStyle = '#fff'; x.strokeStyle = '#8fa9c4'; x.lineWidth = 4; x.beginPath(); x.roundRect(-58, -26, 116, 34, 12); x.fill(); x.stroke(); x.beginPath(); x.roundRect(-50, -44, 100, 26, 12); x.fill(); x.stroke(); x.strokeStyle = '#ff9cc0'; x.lineWidth = 5; x.beginPath(); x.moveTo(-30, -42); x.lineTo(-30, -21); x.moveTo(-34, -15); x.lineTo(-34, 5); x.stroke(); x.restore();
+    const y = f ? 38 : 40; x.save(); x.translate(v === 's' ? 0 : 0, y); x.rotate(-.05); x.fillStyle = '#fff'; x.strokeStyle = '#8fa9c4'; x.lineWidth = 4; x.beginPath(); x.roundRect(-58, -26, 116, 34, 12); x.fill(); x.stroke(); x.beginPath(); x.roundRect(-50, -44, 100, 26, 12); x.fill(); x.stroke(); x.strokeStyle = '#ff9cc0'; x.lineWidth = 5; x.beginPath(); x.moveTo(-30, -42); x.lineTo(-30, -21); x.moveTo(-34, -15); x.lineTo(-34, 5); x.stroke(); x.restore();
   } else if (look.a === 2) {
-    x.save(); x.translate(v === 's' ? -20 : v === 'b' ? -84 : 84, 108); for (let i = 0; i < 5; i++) { x.save(); x.rotate(i * TAU / 5); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-20, -10, -17, -30, -6, -33); x.lineTo(0, -27); x.lineTo(6, -33); x.bezierCurveTo(17, -30, 20, -10, 0, 0); x.fillStyle = '#ffd3e6'; x.fill(); x.strokeStyle = '#e0608f'; x.lineWidth = 2.5; x.stroke(); x.restore(); } x.fillStyle = '#ffc53d'; x.beginPath(); x.arc(0, 0, 6, 0, TAU); x.fill(); x.restore();
-  } else if (look.a === 3) for (const s of v === 's' ? [-14] : [-82, 82]) { const y = f ? 78 : 58; x.beginPath(); x.arc(s, y, 31, 0, TAU); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#6b5a66'; x.lineWidth = 4; x.stroke(); if (v !== 'b') { x.beginPath(); x.arc(s, y + 3, 16, 0, TAU); x.fillStyle = '#ffb3cd'; x.fill(); } }
+    x.save(); x.translate(v === 's' ? -20 : v === 'b' ? -78 : 78, 84); for (let i = 0; i < 5; i++) { x.save(); x.rotate(i * TAU / 5); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-20, -10, -17, -30, -6, -33); x.lineTo(0, -27); x.lineTo(6, -33); x.bezierCurveTo(17, -30, 20, -10, 0, 0); x.fillStyle = '#ffd3e6'; x.fill(); x.strokeStyle = '#e0608f'; x.lineWidth = 2.5; x.stroke(); x.restore(); } x.fillStyle = '#ffc53d'; x.beginPath(); x.arc(0, 0, 6, 0, TAU); x.fill(); x.restore();
+  } else if (look.a === 3) for (const s of v === 's' ? [-14] : [-72, 72]) { const y = f ? 48 : 46; x.beginPath(); x.arc(s, y, 31, 0, TAU); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#6b5a66'; x.lineWidth = 4; x.stroke(); if (v !== 'b') { x.beginPath(); x.arc(s, y + 3, 16, 0, TAU); x.fillStyle = '#ffb3cd'; x.fill(); } }
 }
 
 /* ---------- the garden: where one can walk ---------- */
@@ -208,7 +213,7 @@ function drawPerson(x, p, t) {
   if (j) { q.dir = j.dir; q.flip = j.flip; q.act = 'wave'; q.k = j.arm; }
   x.save(); x.translate(p.x + go * Math.sin(q.t * 2.75) * 20 * s, p.y - up);
   // On a rock the legs hang down in front.
-  const w = p.sink; x.translate(0, p.on && p.pose === 'sit' ? 74 * clamp(p.k, 0, 1.05) * s : 0); x.scale(s * (1 + sq), s * (1 - sq)); const down = w * (lerp(foot - 384, foot - 318, p.deep) + Math.sin(t * 1.7 + p.x) * 3), lift = up / s;
+  const w = p.sink; x.translate(0, p.on && p.pose === 'sit' ? 74 * clamp(p.k, 0, 1.05) * s : 0); x.scale(s * (1 + sq), s * (1 - sq)); const down = w * (lerp(foot - RIG[p.look.g].wet[0], foot - RIG[p.look.g].wet[1], p.deep) + Math.sin(t * 1.7 + p.x) * 3), lift = up / s;
   if (w < 1) { x.globalAlpha = 1 - w; x.fillStyle = 'rgba(10,8,24,.38)'; x.beginPath(); x.ellipse(0, 2 + lift - (p.on && p.pose === 'sit' ? 74 * clamp(p.k, 0, 1) : 0), 84, 20, 0, 0, TAU); x.fill(); x.globalAlpha = 1; }
   if (w > 0) {
     // The body stands lower than the surface: clip there, and let a little show through the water.
@@ -225,7 +230,7 @@ function drawPerson(x, p, t) {
   }
   x.restore();
 }
-const headY = p => { const f = RIG[p.look.g].foot, s = sizeOf(p); return p.y - s * p.up + (p.on && p.pose === 'sit' ? 74 * p.k * s : 0) - s * lerp(f - 8 - (p.pose === 'sit' ? 62 * p.k : 0), lerp(384, 318, p.deep) - 10, p.sink); };
+const headY = p => { const R = RIG[p.look.g], f = R.foot, s = sizeOf(p); return p.y - s * p.up + (p.on && p.pose === 'sit' ? 74 * p.k * s : 0) - s * lerp(f - 8 - (p.pose === 'sit' ? R.sit * p.k : 0), lerp(...R.wet, p.deep) - 10, p.sink) - (Outfit.halo(p.look.w) ? 62 * s : 0); };
 
 /* ---------- the picture ---------- */
 const cv = $('#spaView'), ctx = cv.getContext('2d', { alpha: false }), LAMPS = [[247, 103, 62], [407, 182, 46], [554, 222, 38], [698, 248, 32], [796, 251, 28], [1157, 185, 74], [1330, 215, 48], [212, 390, 60], [275, 690, 130], [1025, 425, 46], [1367, 450, 46], [1430, 440, 30], [960, 335, 54]].map(l => l.map(v => v * K)), flies = [], puffs = [], petals = [], snow = [];
@@ -363,15 +368,15 @@ $('#spaCam').addEventListener('click', () => { if (!on) return; cv.toBlob(b => {
 
 /* ---------- making a character ---------- */
 // Clothes and hair are kept apart for him and for her; shoes, eyes and mouth stay on when switching.
-const ZERO = [0, 0, 0, 0, 0, 0], TABS = [['who', 'ตัวละคร'], ...[0, 4, 5, 1, 2, 3].map(i => [i, Outfit.SLOTS[i][1]])];
+const ZERO = [0, 0, 0, 0, 0, 0, 0], TABS = [['who', 'ตัวละคร'], ...[0, 4, 5, 1, 2, 3, 6].map(i => [i, Outfit.SLOTS[i][1]])];
 let draft = null, first = false, after = null, act2 = '', actAt = 0, previewOn = false, tab = 'who', other = {}; const dlg = $('#dChar'), pv = $('#charView');
 async function edit(isFirst, then) {
-  first = isFirst; after = then || null; draft = { ...(look || { g: 'm', h: 0, k: 0, s: 0, p: 0, a: 0 }) }; draft.w = (draft.w || ZERO).slice(); other = app.store('localStorage', 'bc-wear') || {}; tab = 'who'; act2 = ''; choices(); if (!dlg.open) dlg.showModal();
+  first = isFirst; after = then || null; draft = { ...(look || { g: 'm', h: 0, k: 0, s: 0, p: 0, a: 0 }) }; draft.w = ZERO.map((_, i) => draft.w && draft.w[i] || 0); other = app.store('localStorage', 'bc-wear') || {}; tab = 'who'; act2 = ''; choices(); if (!dlg.open) dlg.showModal();
   try { await ready(); } catch { dlg.close(); return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!previewOn) { previewOn = true; requestAnimationFrame(preview); }
 }
 const POSES = ['walk', 'wave', 'dance', 'sit'];
 function preview(now) {
-  if (!dlg.open) { previewOn = false; return; } const t = now / 1000, x = pv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pv.width, pv.height); const s = pv.height / 640; x.translate(pv.width / 2, pv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill();
+  if (!dlg.open) { previewOn = false; return; } const t = now / 1000, x = pv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pv.width, pv.height); const s = pv.height / 690; x.translate(pv.width / 2, pv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill();
   const a = t - actAt; if (act2 && a > 4) act2 = ''; figure(x, draft, { dir: 'f', walk: act2 === 'walk' ? 1 : 0, step: t * 9, act: act2 === 'walk' ? '' : act2, k: act2 ? clamp(Math.min(a, 4 - a) * 4, 0, 1) : 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .03 }); requestAnimationFrame(preview);
 }
 const css = (key, c, base) => key === 'k' ? `rgb(${[252, 224, 206].map((v, i) => Math.min(255, v * (c ? c[i] : 1))).join()})` : `rgb(${(c || base).join()})`;
@@ -388,10 +393,10 @@ function choices(focus) {
     const zero = el('button', 'zero', 'กลับเป็นชุดเริ่มต้น'); zero.type = 'button'; zero.disabled = !w.some(n => n); zero.addEventListener('click', () => { draft.w = ZERO.slice(); choices(); });
     box.replaceChildren(row('ตัวละคร', [word('ชาย', g === 'm', () => toGender('m')), word('หญิง', g === 'f', () => toGender('f'))]), ...paint('k'), row('บนหัว', HEADS.map((h, i) => word(h, draft.a === i, () => draft.a = i))), zero);
   } else {
-    const n = TABS.find(t => t[0] === tab)[1], f = Outfit.file(g, tab), c = Outfit.count(g, tab), rows = Math.ceil(c / 10), grid = el('div', `wg w${tab}`), cell = i => { const b = btn('ft', w[tab] === i, i ? `${n}แบบที่ ${i}` : `${n}เริ่มต้น`, () => { draft.w[tab] = i; Outfit.ready(g, draft.w); }); if (i) { const e = el('i'); e.style.backgroundImage = `url(wear/th-${f}.webp?v=${META.v})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(i - 1) % 10 / 9 * 100}% ${rows > 1 ? Math.floor((i - 1) / 10) / (rows - 1) * 100 : 0}%`; b.append(e); } else b.textContent = ['เริ่มต้น', 'เริ่มต้น', 'เริ่มต้น', 'เท้าเปล่า', 'เริ่มต้น', 'เริ่มต้น'][tab]; return b; };
-    // her styles from the gacha are only offered once they have been drawn
-    const special = tab === 0 && g === 'f', own = special ? app.hair() : {}, free = special ? Frames.HAIR.all[0] - 1 : c; grid.append(...Array.from({ length: free + 1 }, (_, i) => cell(i))); box.replaceChildren(...(w[tab] ? [] : paint(['h', 's', 'p'][tab] || '')), grid);
-    if (special) { const mine = Frames.HAIR.all.filter(i => own[i]).sort((a, b) => Frames.HAIR.of(b) - Frames.HAIR.of(a) || a - b), more = el('div', 'wg w0'); more.append(...mine.map(i => { const b = cell(i); b.classList.add('h' + Frames.HAIR.of(i)); return b; })); box.append(el('p', 'gh', `จากกาชาทรงผม (${mine.length}/${Frames.HAIR.all.length})`), mine.length ? more : el('p', 'fine', 'ยังไม่มี กดปุ่มกาชาทรงผมด้านล่างเพื่อลุ้น')); }
+    const n = TABS.find(t => t[0] === tab)[1], G = Frames.HAIR, f = Outfit.file(g, tab), c = Outfit.count(g, tab), rows = Math.ceil(c / 10), grid = el('div', `wg w${tab}`), cell = i => { const b = btn('ft', w[tab] === i, i ? `${n}แบบที่ ${i}` : `${n}เริ่มต้น`, () => { draft.w[tab] = i; Outfit.ready(g, draft.w); }); if (i) { const e = el('i'); e.style.backgroundImage = `url(wear/th-${f}.webp?v=${META.v})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(i - 1) % 10 / 9 * 100}% ${rows > 1 ? Math.floor((i - 1) / 10) / (rows - 1) * 100 : 0}%`; b.append(e); } else b.textContent = ['เริ่มต้น', 'เริ่มต้น', 'เริ่มต้น', 'เท้าเปล่า', 'เริ่มต้น', 'เริ่มต้น', 'ไม่ใส่'][tab]; return b; };
+    // wings and her styles from the gacha are only offered once they have been drawn
+    const wing = tab === 6, special = wing || tab === 0 && g === 'f', own = special ? app.hair() : {}, free = wing ? 0 : special ? G.all[0] - 1 : c, lot = G.all.filter(i => G.wing(i) === wing), at0 = wing ? G.WING : 0; grid.append(...Array.from({ length: free + 1 }, (_, i) => cell(i))); box.replaceChildren(...(w[tab] ? [] : paint(['h', 's', 'p'][tab] || '')), grid);
+    if (special) { const mine = lot.filter(i => own[i]).sort((a, b) => G.ORDER.indexOf(G.of(a)) - G.ORDER.indexOf(G.of(b)) || a - b), more = el('div', `wg w${tab}`); more.append(...mine.map(i => { const b = cell(i - at0); b.classList.add('h' + G.of(i)); return b; })); box.append(el('p', 'gh', `จากกาชา (${mine.length}/${lot.length})`), mine.length ? more : el('p', 'fine', 'ยังไม่มี กดปุ่มกาชาทรงผมและปีกด้านล่างเพื่อลุ้น')); }
   }
   box.scrollTop = at; if (focus) [...box.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === focus)?.focus({ preventScroll: true });
 }
@@ -407,8 +412,8 @@ async function face() {
   if (!look) return ''; await Promise.all([ready(), Outfit.fetchSet(look.g, look.w)]); const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#cfeaff'); g.addColorStop(1, '#ffe3ee'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   const s = 256 / 390; x.translate(128, 256 + 178 * s); x.scale(s, s); figure(x, look, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t: 0, blink: 0, look: [0, 0], tilt: 0 }); return c.toDataURL('image/jpeg', .88);
 }
-// For the hair gacha: her with hairstyle n, and trying one on.
-function model(x, n, t) { const l = look && look.g === 'f' ? look : { g: 'f', h: 0, k: 0, s: 0, p: 0, a: 0, w: 0 }; x.fillStyle = 'rgba(20,10,50,.35)'; x.beginPath(); x.ellipse(0, 0, 105, 18, 0, 0, TAU); x.fill(); figure(x, { ...l, a: 0, w: [n, ...(l.w ? l.w.slice(1) : [3, 6, 2, 3, 2])] }, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .04 }); }
-async function tryHair(n) { if (!dlg.open) await edit(false); if (!dlg.open) return; toGender('f'); draft.w[0] = n; tab = 0; Outfit.ready('f', draft.w); choices(); $('#ct0').scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+// For the gacha: her with hairstyle n, or whoever is played with wings n, and trying one on.
+function model(x, n, t) { const wing = Frames.HAIR.wing(n), l = look && (wing || look.g === 'f') ? look : { g: 'f', h: 0, k: 0, s: 0, p: 0, a: 0, w: 0 }; x.fillStyle = 'rgba(20,10,50,.35)'; x.beginPath(); x.ellipse(0, 0, 105, 18, 0, 0, TAU); x.fill(); figure(x, { ...l, a: 0, w: wing ? [...(l.w ? l.w.slice(0, 6) : ZERO.slice(0, 6)), n - Frames.HAIR.WING] : [n, ...(l.w ? l.w.slice(1, 6) : [3, 6, 2, 3, 2])] }, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .04 }); }
+async function tryHair(n) { if (!dlg.open) await edit(false); if (!dlg.open) return; if (Frames.HAIR.wing(n)) { tab = 6; draft.w[6] = n - Frames.HAIR.WING; } else { toGender('f'); tab = 0; draft.w[0] = n; } Outfit.ready(draft.g, draft.w); choices(); $('#ct' + tab).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 return { enter, stop, hud, edit, face, model, ready, tryHair, refit: () => { if (dlg.open) choices(); }, on: () => on, look: () => look, test: { jam, figure, ready, view: () => view, route, kind, nearest, size, SEATS, go, perchOn, me: () => me, all } };
 };

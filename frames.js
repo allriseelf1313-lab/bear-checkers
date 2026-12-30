@@ -93,11 +93,12 @@ const Frames = (() => {
   const BASE = list.filter(f => f.lv < 4).length, order = list.map((f, i) => i).sort((a, b) => list[b].lv - list[a].lv || a - b);
   // What some levels bring besides the usual ticket. frame = a new frame of at least that rank.
   const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
-  // Hairstyles for her that only come from the hair gacha, by their number in the wardrobe: 41 to 60 common, 21 to 40 very rare, 61 to 65 the rarest.
-  const HAIR = { TIER: ['ทั่วไป', 'หายากมาก', 'หายากที่สุด'], ODDS: [94, 5, 1], GEMS: [10, 100, 300], all: Array.from({ length: 45 }, (_, i) => i + 21), of: n => n > 60 ? 2 : n > 40 ? 0 : 1 };
+  // What only comes from the hair and wing gacha. Hairstyles for her go by their number in the wardrobe: 41 to 60 common, 21 to 40 very rare, 61 to 65 the
+  // rarest. Wings are 100 + their number: 1 to 6 very rare, 7 to 26 in between, 27 to 46 common. ORDER goes from the best tier down; LIT tiers wait in their light.
+  const HAIR = { TIER: ['หาง่าย', 'หายากมาก', 'หายากที่สุด', 'ปานกลาง'], ODDS: [74, 5, 1, 20], GEMS: [10, 100, 300, 30], ORDER: [2, 1, 3, 0], WING: 100, wing: n => n > 100, lit: t => t === 1 || t === 2, all: [...Array.from({ length: 45 }, (_, i) => i + 21), ...Array.from({ length: 46 }, (_, i) => i + 101)], of: n => n > 126 ? 0 : n > 106 ? 3 : n > 100 ? 1 : n > 60 ? 2 : n > 40 ? 0 : 1 };
   function pullHair(s, n = 1, rnd = Math.random) {
     if (s.tk < n) return null; s.tk -= n;
-    return Array.from({ length: n }, () => { const x = rnd() * 100, t = x < HAIR.ODDS[2] ? 2 : x < HAIR.ODDS[2] + HAIR.ODDS[1] ? 1 : 0, pool = HAIR.all.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
+    return Array.from({ length: n }, () => { let x = rnd() * 100; const t = HAIR.ORDER.find(t => (x -= HAIR.ODDS[t]) < 0) ?? 0, pool = HAIR.all.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
   }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
   const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {} });
