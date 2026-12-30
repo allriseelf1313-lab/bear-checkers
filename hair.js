@@ -1,10 +1,10 @@
-// The hair and wing gacha, a box for her (45 hairstyles, 10 gowns) and a box for him (36 hairstyles, 49 tops, 44 trousers, 5 whole suits); 46 pairs of wings are in both. All of it only comes out of here. Drawing the lots is in frames.js; this is the window.
+// The hair and wing gacha, a box for her (45 hairstyles, 10 gowns) and a box for him (36 hairstyles, 49 tops, 44 trousers, 5 whole suits); 46 pairs of wings and 8 effects are in both. All of it only comes out of here. Drawing the lots is in frames.js; this is the window.
 // A common one is simply there. A rare one waits in its light until it is tapped.
 function HairBox({ $, el, app }) {
-  const H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-39', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-40', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let man = 0, busy = false, shown = 61, running = false, wait = [], turn = 0, popAt = 0; const pause = ms => new Promise(ok => setTimeout(ok, calm ? Math.min(ms, 200) : ms));
-  const thumb = id => { const slot = H.slot(id), n = id - H.base(id), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
-  const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => n > H.SUIT ? `ชุดเต็มตัวชายแบบที่ ${n - H.SUIT}` : H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `${['ทรงผม', 'เสื้อ', 'กางเกง'][H.slot(n)]}ชายแบบที่ ${n - H.base(n)}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
+  const thumb = id => { if (H.fx(id)) { const e = el('i', 'fxi'); e.append(Fx.icon(id - H.FX)); return e; } const slot = H.slot(id), n = id - H.base(id), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
+  const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.fx(n) ? 'เอฟเฟกต์' + Fx.NAMES[n - H.FX - 1] : n > H.SUIT ? `ชุดเต็มตัวชายแบบที่ ${n - H.SUIT}` : H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `${['ทรงผม', 'เสื้อ', 'กางเกง'][H.slot(n)]}ชายแบบที่ ${n - H.base(n)}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
 
   // the girl on the stage
   function frame(now) {
@@ -54,9 +54,9 @@ function HairBox({ $, el, app }) {
   // Closing before tapping loses nothing: what was drawn is already kept.
   dlg.addEventListener('close', () => { turn++; busy = false; if (wait.length) { wait = []; app.toast('เก็บของที่สุ่มได้ไว้ให้แล้ว'); } app.closed(); });
   function draw2(tiers, box) { // what differs between his box and hers
-    $('#h11').textContent = man ? 'กาชาทรงผม เสื้อผ้า และปีกผู้ชาย' : 'กาชาทรงผม ปีก และชุดผู้หญิง'; for (const [i, b] of [$('#hbHer'), $('#hbHim')].entries()) { b.setAttribute('aria-pressed', i === man); b.disabled = busy || wait.length > 0; }
-    $('#hbFor').textContent = man ? 'ทรงผม เสื้อ กางเกง และชุดเต็มตัวสำหรับตัวละครชาย ปีกใส่ได้ทั้งชายและหญิง' : 'ทรงผมและชุดราตรีสำหรับตัวละครหญิง ปีกใส่ได้ทั้งชายและหญิง'; $('#hbRule').hidden = !H.has(2, man); const odds = H.odds(man);
-    $('#hbOdds').replaceChildren(...tiers.map(t => { const e = el('li'), has = box.filter(n => H.of(n) === t), of = s => has.filter(n => H.slot(n) === s).length; e.append(word(one(t)), el('span', '', [[0, 'ผม'], [1, 'เสื้อ'], [2, 'กางเกง'], [7, 'ชุด'], [6, 'ปีก']].filter(([s]) => of(s)).map(([s, t]) => `${t} ${of(s)}`).join(' · ') + ' แบบ' + (H.lit(t) ? ' มีแสง' : '')), el('b', '', odds[t] + '%')); return e; }));
+    $('#h11').textContent = man ? 'กาชาผู้ชาย' : 'กาชาผู้หญิง'; for (const [i, b] of [$('#hbHer'), $('#hbHim')].entries()) { b.setAttribute('aria-pressed', i === man); b.disabled = busy || wait.length > 0; }
+    $('#hbFor').textContent = man ? 'ทรงผม เสื้อ กางเกง และชุดเต็มตัวสำหรับตัวละครชาย ปีกและเอฟเฟกต์ใส่ได้ทั้งชายและหญิง' : 'ทรงผมและชุดราตรีสำหรับตัวละครหญิง ปีกและเอฟเฟกต์ใส่ได้ทั้งชายและหญิง'; $('#hbRule').hidden = !H.has(2, man); const odds = H.odds(man);
+    $('#hbOdds').replaceChildren(...tiers.map(t => { const e = el('li'), has = box.filter(n => H.of(n) === t), of = s => has.filter(n => H.slot(n) === s).length; e.append(word(one(t)), el('span', '', [[0, 'ผม'], [1, 'เสื้อ'], [2, 'กางเกง'], [7, 'ชุด'], [6, 'ปีก'], [8, 'เอฟเฟกต์']].filter(([s]) => of(s)).map(([s, t]) => `${t} ${of(s)}`).join(' · ') + ' แบบ' + (H.lit(t) ? ' มีแสง' : '')), el('b', '', odds[t] + '%')); return e; }));
   }
   const first = () => look(man ? [352, 601][Math.floor(Math.random() * 2)] + Math.floor(Math.random() * 5) : 201 + Math.floor(Math.random() * 10)), turnTo = m => { if (busy || wait.length || m === man) return; man = m; first(); draw(); };
   $('#hbHer').addEventListener('click', () => turnTo(0)); $('#hbHim').addEventListener('click', () => turnTo(1));
