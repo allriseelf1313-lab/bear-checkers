@@ -381,6 +381,12 @@ function toJpeg(im, w, h, q, ...crop) { const c = document.createElement('canvas
 const square = (im, n, q) => { const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(w, h); return toJpeg(im, n, n, q, (w - k) / 2, (h - k) / 2, k, k); };
 const fit = (im, n, q) => { const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, n / Math.max(w, h)); return toJpeg(im, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), q, 0, 0, w, h); };
 // The copy other people get, sent again every few seconds, so it is kept small.
+let showMe = () => {};
+// The character's face as the profile picture. It follows when the character changes clothes.
+async function wearFace() {
+  let a = ''; try { a = await spa.face(); } catch { /* told below */ } if (!a) return toast('ทำรูปจากตัวละครไม่สำเร็จ ลองอีกครั้ง');
+  prof[0].a = a; prof[0].c = 1; saveMe(); showMe(); if (body.dataset.s !== 'profile') { await pictures(); drawLuck(); spa.hud(); if (People.push) People.push(); if (room) room.push(); } toast('ใช้ตัวละครเป็นรูปโปรไฟล์แล้ว');
+}
 async function shrink(a, sizes = [[96, .7], [80, .6], [64, .5], [48, .4]], max = 3500) {
   if (/^p\d$/.test(a)) return a;
   try { const im = new Image(); im.src = a; await im.decode(); for (const [n, q] of sizes) { const s = square(im, n, q); if (s.length < max) return s; } } catch { /* fall through */ }
@@ -388,16 +394,17 @@ async function shrink(a, sizes = [[96, .7], [80, .6], [64, .5], [48, .4]], max =
 }
 prof.forEach((p, i) => {
   const e = el('div', 'prof s' + i);
-  e.innerHTML = `<img class="av" alt="รูปโปรไฟล์"><div><label for="nm${i}">${i ? 'ชื่อผู้เล่น 2' : 'ชื่อของคุณ'}</label><input type="text" id="nm${i}" maxlength="20" autocomplete="off" placeholder="ตั้งชื่อเล่น"></div><div class="pick">${Art.menu.map(([k, name]) => `<button type="button" data-k="p${k}" title="${name}" aria-label="${name}"><img src="${Art.presets[k]}" alt=""></button>`).join('')}<label class="up"><input type="file" id="f${i}" accept="image/*">เลือกรูปจากเครื่อง</label></div><p class="err" style="grid-column:1/-1;margin:0" role="status"></p>`;
+  e.innerHTML = `<img class="av" alt="รูปโปรไฟล์"><div><label for="nm${i}">${i ? 'ชื่อผู้เล่น 2' : 'ชื่อของคุณ'}</label><input type="text" id="nm${i}" maxlength="20" autocomplete="off" placeholder="ตั้งชื่อเล่น"></div><div class="pick">${Art.menu.map(([k, name]) => `<button type="button" data-k="p${k}" title="${name}" aria-label="${name}"><img src="${Art.presets[k]}" alt=""></button>`).join('')}${i ? '' : '<button type="button" class="chibi" aria-pressed="false">ใช้ตัวละครจิบิของฉัน</button>'}<label class="up"><input type="file" id="f${i}" accept="image/*">เลือกรูปจากเครื่อง</label></div><p class="err" style="grid-column:1/-1;margin:0" role="status"></p>`;
   $('#p' + i).append(e);
-  const err = e.querySelector('.err'), show = () => { e.querySelector('.av').src = src(i ? p.a : myPic()); e.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === p.a)); };
-  const set = a => { p.a = a; err.textContent = ''; show(); saveMe(); }, nm = e.querySelector('input[type=text]');
+  const err = e.querySelector('.err'), show = () => { e.querySelector('.av').src = src(i ? p.a : myPic()); e.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === p.a)); e.querySelector('.chibi')?.setAttribute('aria-pressed', !!p.c); };
+  const set = a => { p.a = a; delete p.c; err.textContent = ''; show(); saveMe(); }, nm = e.querySelector('input[type=text]');
   nm.value = p.n; nm.addEventListener('input', () => { p.n = nm.value.trim(); err.textContent = ''; saveMe(); });
   e.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => set(b.dataset.k)));
   const load = async f => { if (!f) return; try { set(square(await open(f), 256, .85)); } catch { err.textContent = 'เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; } };
   e.querySelector('[type=file]').addEventListener('change', ev => { load(ev.target.files[0]); ev.target.value = ''; });
   e.addEventListener('dragover', ev => ev.preventDefault());
   e.addEventListener('drop', ev => { ev.preventDefault(); load(ev.dataTransfer.files[0]); });
+  e.querySelector('.chibi')?.addEventListener('click', () => spa.look() ? wearFace() : spa.edit(false, wearFace)); if (!i) showMe = show;
   show();
 });
 $('#pform').addEventListener('submit', async e => {
@@ -409,16 +416,16 @@ $('#pform').addEventListener('submit', async e => {
 /* ---------- levels, tickets and frames ---------- */
 let gainT, pulling = false;
 function sparkle(n = 70) { // paper confetti over everything
-  if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); ($('#dFit').open ? $('#dFit') : $('#dLuck').open ? $('#dLuck') : body).append(c);
+  if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); ($('#dLuck').open ? $('#dLuck') : body).append(c);
   const bits = Array.from({ length: n }, (_, i) => ({ x: w * (i % 2 ? .1 : .9), y: h * .75, vx: (i % 2 ? 1 : -1) * w * (.1 + Math.random() * .75), vy: -h * (.7 + Math.random() * .8), c: ['#ff5fa2', '#39a9ff', '#ffd02e', '#58c18c', '#b48cff'][i % 5], a: Math.random() * 6, s: 5 + Math.random() * 6 }));
   const step = now => { const t = (now - t0) / 1000; x.clearRect(0, 0, w, h); if (t > 2.8) return c.remove(); x.globalAlpha = Math.min(1, (2.8 - t) * 1.5); for (const b of bits) { x.save(); x.translate(b.x + b.vx * t * .7, b.y + b.vy * t + h * .75 * t * t); x.rotate(b.a + t * 6); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2 * Math.abs(Math.cos(b.a + t * 9)) + 1); x.restore(); } requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-// Winning gives 25 exp, playing to the end 10. Giving up gives nothing, nor does a win handed over in the first moves.
+// Winning gives 30 exp, playing to the end 15. Giving up gives nothing, nor does a win handed over in the first moves.
 function reward(won, none) {
   if (won) sparkle(); if (none) return;
-  readLuck(); const n = won ? 25 : 10, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
-  if (won) spa.won(); cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
+  readLuck(); const n = won ? 30 : 15, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
+  cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
 }
 function cheer(r, title, line) {
   const g = $('#gain'); g.querySelector('b').textContent = title; g.querySelector('small').textContent = line + (r.tk ? ` · ตั๋วกาชา ${r.tk} ใบ` : '') + (r.gem ? ` · เพชร ${r.gem}` : '') + r.frames.map(i => ` · กรอบ${Frames.list[i].n}`).join(''); bar(g.querySelector('.xp')); g.hidden = false; clearTimeout(gainT); gainT = setTimeout(() => g.hidden = true, r.up ? 7000 : 4500); if (r.up) setTimeout(() => beep(660, 880, 1100, 1320), 500);
@@ -475,11 +482,11 @@ function luckSay(t) { const e = $('#lkNote'); e.textContent = t; e.hidden = fals
 document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = GEM;
 $('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
 // The hot spring gets what it needs from here.
-const spa = Spa({ $, el, cid, store, toast, beep, name: myName, pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, home: () => { show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: openLuck, day: today, sparkle, calm,
+const spa = Spa({ $, el, cid, store, toast, beep, name: myName, dressed: () => { if (prof[0].c) wearFace(); }, face: () => wearFace(), pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, home: () => { show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: openLuck, day: today, sparkle, calm,
   spend: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; },
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
   soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
-$('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.openFit()); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
+$('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
 
 /* ---------- who is online ---------- */
 const WHERE = { spa: () => 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };

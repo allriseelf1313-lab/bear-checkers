@@ -88,8 +88,8 @@ const Frames = (() => {
     s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
   }
   function daily(s, day) { if (s.day === day) return false; s.day = day; s.tk++; return true; }
-  // Soaking in the hot spring: 4 exp every 30 seconds, at most 200 a day, however many tabs are open.
-  const SOAK = { give: 4, every: 30, max: 200 };
+  // Soaking in the hot spring: 5 exp every 30 seconds, at most 250 a day, however many tabs are open.
+  const SOAK = { give: 5, every: 30, max: 250 };
   const soakLeft = (s, day) => SOAK.max - (s.sd === day ? s.sn : 0);
   function soak(s, day, now) { if (soakLeft(s, day) <= 0 || Math.abs(now - s.st) < (SOAK.every - 2) * 1000) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give; s.st = now; return gain(s, SOAK.give); }
   function swap(s) { if (s.gem < PRICE) return false; s.gem -= PRICE; s.tk++; return true; }
