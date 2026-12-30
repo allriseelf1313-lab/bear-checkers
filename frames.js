@@ -33,7 +33,7 @@ const Frames = (() => {
   const vine = (c, w = 2) => `<path d="M20 100Q12 88 20 76T20 52 20 28Q22 18 34 20T58 20 82 20 100 26Q108 38 100 48T100 72 100 94Q98 103 86 100T62 100 38 100 20 100z" fill="none" stroke="${c}" stroke-width="${w}"/>`;
   const base = (dark, a, b, c = a) => grad(a, b, c) + box(dark, 6.5) + box('url(#g)', 4.2);
 
-  // Each: level (3 Legend, 2 Epic, 1 Rare, 0 Normal), name, light, colour of the sparkles, drawing.
+  // Each: level (4 Mythic, 3 Legend, 2 Epic, 1 Rare, 0 Normal), name, light, colour of the sparkles, drawing.
   const list = [
     [3, 'จันทราราชา', '#ffb52e', '#fff3b8', base('#8a5a10', '#fff1b8', '#e0a02a', '#ffe58a') + box('#fff6d0', 1, 24, 4) + '<path d="M16 26C2 44 26 58 13 78S20 104 12 112M104 24C118 42 94 56 107 76S100 102 109 111" fill="none" stroke="#fff" stroke-width="4" opacity=".75" stroke-linecap="round"/><path d="M34 22q8 20 20 0M54 22q7 13 16 0" fill="none" stroke="#ffd76a" stroke-width="1.200" stroke-dasharray="1.500 1.500"/><g class="tw"><path d="M40 32v7M66 26v7" stroke="#ffe9a8" stroke-width=".8"/><path d="M40 39l2.500 5-2.500 5-2.500-5zM66 33l2.500 5-2.500 5-2.500-5z" fill="#e6f3ff" stroke="#fff" stroke-width=".6"/></g>' + g(98, 24, moon('#ffd257'), .95, 8) + g(10, 24, leaf('#4d7a4a'), 1, -70) + g(36, 12, leaf('#4d7a4a'), 1, 50) + g(20, 21, lily, .95, -15) + g(17, 97, lily, .95, 30) + g(33, 105, lily, .55, 10) + g(60, 104, spin(5, '<path d="M0 0C-6-4-4-10 0-13 4-10 6-4 0 0z" fill="#ffe9a0" stroke="#d99a1e" stroke-width=".8"/>', -72), .9) + g(100, 98, spin(6, '<path d="M0 0C-6-4-4-10 0-13 4-10 6-4 0 0z" fill="#fff3c4" stroke="#d99a1e" stroke-width=".8"/>') + '<circle r="2.500" fill="#ffb72e"/>', .95)],
     [2, 'ซากุระราตรี', '#ff6fae', '#fff', base('#8f3a63', '#ffd3e6', '#ff8dbd', '#ffe9f3') + vine('#b0587f', 1.5) + g(100, 19, sakura(), 1) + g(84, 15, sakura('#ffe9f3'), .65, 20) + g(106, 36, sakura('#ffe9f3'), .6, 40) + g(18, 98, sakura(), 1.1, 15) + g(36, 105, sakura('#ffe9f3'), .7) + g(14, 78, sakura('#ffb8d6'), .6, 30) + g(19, 20, sakura('#ffb8d6'), .55, 10) + g(101, 100, sakura('#ffb8d6'), .5)],
@@ -56,18 +56,41 @@ const Frames = (() => {
     [0, 'อุ้งเท้าหมี', '#ffd9b8', '#fff', box('#b3a392', 8.5, 20, 3) + box('#fff8ee', 6.5, 20, 3) + box('#e6d8c6', .8, 20, 3) + g(26, 21, '<path d="M-15-6 14-6 16 6-13 6z" fill="#e6bf8a" stroke="#c99a5c" stroke-width=".8"/><path d="M-8-6-6 6M4-6 6 6" stroke="#d6a86a" stroke-width="1"/>', 1, -28) + g(97, 96, '<circle r="13" fill="#fff" stroke="#f0c4b8" stroke-width="1.200"/>' + g(0, -1, paw, .95))],
     [0, 'ฟองน้ำใส', '#4fc0ff', '#fff', base('#2a7fc4', '#c4f0ff', '#5cb8f5', '#e6faff') + '<path d="M22 14C6 40 30 60 14 84S26 108 48 104" fill="none" stroke="#8fe0ff" stroke-width="3" opacity=".8" stroke-linecap="round"/>' + g(20, 21, bubble(9)) + g(34, 15, bubble(4)) + g(98, 98, bubble(10)) + g(82, 105, bubble(5)) + g(106, 82, bubble(4)) + g(21, 99, bubble(7)) + g(102, 24, bubble(5))]
   ].map(([lv, n, c, s, d]) => ({ lv, n, c, s, d }));
+  // The Mythic frames are painted rings: name, two lights, sparkles, then the middle and size of the round opening, and where a pond covers its foot, the height and size of the picture. New frames go at the end, because what people own is kept by number.
+  const ART = typeof FrameArt === 'undefined' ? [] : FrameArt;
+  list.push(...[
+    ['พัดแดงจักรพรรดิ', '#ff3b30', '#ffc83d', '#ffe9a0', 59.5, 58, 50],
+    ['มนตราดาราม่วง', '#7a4dff', '#ff8ef0', '#e6d2ff', 59, 59.8, 48],
+    ['อุทยานบัวมรกต', '#12c48b', '#ffd35c', '#d9ffe9', 59.8, 57.3, 51, 49.5, 51],
+    ['ออนเซ็นใต้แสงจันทร์', '#4d7dff', '#ff9ad1', '#fff0c2', 59.8, 59.5, 58.5, 49, 50],
+    ['ศาลเจ้าจันทราซากุระ', '#a45cff', '#ffcf5c', '#ffe0f2', 57.5, 61.3, 48.5]
+  ].map(([n, c, c2, s, x, y, r, py = y, h = r], art) => ({ lv: 4, n, c, c2, s, x, y, r, py, h, art })));
   const CSS = '<style>.tw{transform-box:fill-box;transform-origin:center}.run{opacity:0}@media(prefers-reduced-motion:no-preference){.run{opacity:1;animation:r 3.2s linear infinite}.glow{animation:g 1.6s ease-in-out infinite alternate}.tw{animation:t 2.2s ease-in-out infinite}@keyframes r{to{stroke-dashoffset:-100}}@keyframes g{from{opacity:.45}}@keyframes t{0%,100%{opacity:.15;transform:scale(.35)}45%,60%{opacity:1;transform:scale(1.15)}}}</style>';
+  // Mythic light: two colours breathing behind the ring, a band of light sweeping over the painted parts only, sparkles all round and stars that circle the ring.
+  const CSS4 = '<style>.tw{transform-box:fill-box;transform-origin:center}.sw,.or{opacity:0}@media(prefers-reduced-motion:no-preference){.sw{opacity:1;animation:s 3.4s ease-in-out infinite}.sw.b{animation-delay:-1.5s}.h1,.h2{animation:g 1.8s ease-in-out infinite alternate}.h2{animation-delay:-1.8s}.tw{animation:t 1.7s ease-in-out infinite}.or{opacity:1;transform-origin:60px 60px;animation:o 9s linear infinite}.or.b{animation-duration:13s;animation-direction:reverse}@keyframes s{0%{transform:translateX(-150px)}70%,100%{transform:translateX(150px)}}@keyframes g{from{opacity:.25}}@keyframes o{to{transform:rotate(360deg)}}@keyframes t{0%,100%{opacity:.1;transform:scale(.25)}45%,60%{opacity:1;transform:scale(1.2)}}}</style>';
+  function mythic(f, pic, still) {
+    // a thin four-pointed star with a soft heart
+    const shine = (x, y, r, i, c) => g(x, y, `<g class="tw" style="animation-delay:-${R(i * .47 % 1.7)}s"><circle r="${r}" fill="none"/><circle r="${R(r * .3)}" fill="${c}" opacity=".45"/><path d="M0-${r}L${R(r * .1)}-${R(r * .1)} ${r} 0 ${R(r * .1)} ${R(r * .1)} 0 ${r}-${R(r * .1)} ${R(r * .1)}-${r} 0-${R(r * .1)}-${R(r * .1)}z" fill="${c}"/></g>`);
+    const halo = (c, k, r) => `<radialGradient id="${k}"><stop offset=".62" stop-color="${c}" stop-opacity="0"/><stop offset=".8" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle class="${k}" cx="60" cy="60" r="${r}" fill="url(#${k})"/>`;
+    const at = (deg, r) => [R(60 + Math.sin(deg * Math.PI / 180) * r), R(60 - Math.cos(deg * Math.PI / 180) * r)], d = 2 * f.h;
+    const stars = Array.from({ length: 30 }, (_, i) => { const [x, y] = at(i * 137.5, 48 + i * 7 % 13); return shine(x, y, [3.5, 6, 4.5, 8, 3][i % 5], i, ['#fff', f.s, '#fff', f.c2][i % 4]); }).join('');
+    const orbit = (n, r, c, more) => `<g class="or${more}">${Array.from({ length: n }, (_, i) => { const [x, y] = at(i * 360 / n, r); return `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}" opacity=".35"/><circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`; }).join('')}</g>`;
+    return `${still ? '' : CSS4}<defs><image id="f" href="data:image/webp;base64,${ART[f.art] || ''}" x="-3" y="-3" width="126" height="126"/><linearGradient id="l"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>${still ? '' : '<mask id="m"><use href="#f"/></mask>'}</defs>${halo(f.c, 'h1', 63)}${halo(f.c2, 'h2', 60)}${pic ? `<clipPath id="c"><circle cx="${f.x}" cy="${f.y}" r="${f.r}"/></clipPath><circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="${f.h < f.r ? '#223066' : '#fff'}"/><image href="${pic.replace(/&/g, '&amp;').replace(/"/g, '%22')}" x="${R(f.x - f.h)}" y="${R(f.py - f.h)}" width="${d}" height="${d}" clip-path="url(#c)" preserveAspectRatio="xMidYMid slice"/>` : ''}<use href="#f"/>${still ? '' : `<g mask="url(#m)"><g transform="rotate(24 60 60)"><rect class="sw" x="38" y="-40" width="44" height="200" fill="url(#l)"/><rect class="sw b" x="50" y="-40" width="16" height="200" fill="url(#l)"/></g></g>${orbit(3, 56, f.s, '')}${orbit(2, 51, f.c2, ' b')}`}${stars}`;
+  }
   const made = new Map();
   // The picture in its frame, as one image; still = without movement.
   function wrap(pic, i, still) {
     const k = `${i}${still ? 's' : ''}|${pic}`; if (made.has(k)) return made.get(k);
     const f = list[i], n = [5, 8, 11, 16][f.lv];
+    if (f.lv > 3) { const s = 'data:image/svg+xml,' + encodeURIComponent(`<svg class="fr" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 126 126" width="240" height="240">${mythic(f, pic, still)}</svg>`); if (made.size > 160) made.clear(); made.set(k, s); return s; }
     const s = 'data:image/svg+xml,' + encodeURIComponent(`<svg class="fr" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 126 126" width="240" height="240">${still ? '' : CSS}${glow(f.c)}${pic ? `<clipPath id="c"><rect x="20" y="20" width="80" height="80" rx="6"/></clipPath><rect x="20" y="20" width="80" height="80" rx="6" fill="#fff"/><image href="${pic.replace(/&/g, '&amp;').replace(/"/g, '%22')}" x="20" y="20" width="80" height="80" clip-path="url(#c)" preserveAspectRatio="xMidYMid slice"/>` : ''}${f.d}${still ? '' : box('#fff', 2.6, 20, 7, 'class="run" pathLength="100" stroke-dasharray="7 93" stroke-linecap="round"') + (f.lv > 1 ? box(f.s, 2.6, 20, 7, 'class="run" style="animation-delay:-1.6s" pathLength="100" stroke-dasharray="7 93" stroke-linecap="round"') : '')}${SPOTS.slice(0, n).map(([x, y, r], j) => spark(x, y, r, j, j % 2 ? '#fff' : f.s)).join('')}</svg>`);
     if (made.size > 160) made.clear(); made.set(k, s); return s;
   }
 
   /* ----- luck and levels ----- */
-  const TIER = ['Normal', 'Rare', 'Epic', 'Legend'], ODDS = [50, 30, 15, 5], LEGEND = 50, GEMS = [10, 20, 50, 100], PRICE = 30;
+  const TIER = ['Normal', 'Rare', 'Epic', 'Legend', 'Mythic'], ODDS = [49, 30, 15, 5, 1], LEGEND = 50, GEMS = [10, 20, 50, 100, 300], PRICE = 30;
+  // Mythic frames come from luck alone: no promise after so many tries, and the bonus for a full set does not ask for them.
+  const BASE = list.filter(f => f.lv < 4).length, order = list.map((f, i) => i).sort((a, b) => list[b].lv - list[a].lv || a - b);
   // What some levels bring besides the usual ticket. frame = a new frame of at least that rank.
   const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
@@ -77,7 +100,7 @@ const Frames = (() => {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
     return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0 };
   }
-  function complete(s) { if (s.all || Object.keys(s.own).length < list.length) return false; s.all = 1; s.gem += 500; return true; }
+  function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.
   function gain(s, n, rnd = Math.random) {
     const got = { up: 0, tk: 0, gem: 0, frames: [] }; s.exp += n;
@@ -94,8 +117,8 @@ const Frames = (() => {
   function soak(s, day, now) { if (soakLeft(s, day) <= 0 || Math.abs(now - s.st) < (SOAK.every - 2) * 1000) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give; s.st = now; return gain(s, SOAK.give); }
   function swap(s) { if (s.gem < PRICE) return false; s.gem -= PRICE; s.tk++; return true; }
   function one(s, rnd, min) {
-    s.tk--; s.g++; const x = rnd() * 100; let t = x < ODDS[3] ? 3 : x < ODDS[3] + ODDS[2] ? 2 : x < 100 - ODDS[0] ? 1 : 0;
-    t = s.g >= LEGEND ? 3 : Math.max(t, min); if (t === 3) s.g = 0;
+    s.tk--; s.g++; const x = rnd() * 100; let t = 4, up = ODDS[4]; while (t && x >= up) up += ODDS[--t];
+    t = t === 4 ? 4 : s.g >= LEGEND ? 3 : Math.max(t, min); if (t === 3) s.g = 0;
     const pool = list.map((f, i) => i).filter(i => list[i].lv === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.own[i], gem = isNew ? 0 : GEMS[t];
     s.own[i] = (s.own[i] || 0) + 1; s.gem += gem; return { i, isNew, gem };
   }
@@ -105,6 +128,6 @@ const Frames = (() => {
     for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
     return { got, all: complete(s) };
   }
-  return { list, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
+  return { list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;
