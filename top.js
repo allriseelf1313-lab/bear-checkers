@@ -1,22 +1,49 @@
 // The Top spender board on the page of games: number one sits on a throne, numbers two and three stand beside it, the rest are listed.
-// The owner's device signs the board. Everybody keeps the newest one and passes it on, so it is there while the owner is away.
+// Everybody who topped up reports the own total, signed with a key of their own, and all pass the reports on: nobody has to wait for the owner. Where the
+// owner's device has seen the slips, its signed figures count instead, and it can take somebody off the board.
 const Top = ({ $, el, store, spa, calm }) => {
   const T = 'top', KEY = 'bc-top', cv = $('#tsHall'), x = cv.getContext('2d'), W = 400, H = 430, TAU = Math.PI * 2; let board = null, folk = [], on = false, seen = false, room = null, last = 0, heard = 0, art = false;
   const tidy = s => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, 30) : '', body = document.body;
-  function read(m) { try { const l = JSON.parse(m.l); if (!Array.isArray(l)) return null; const a = l.slice(0, 10).map(r => ({ n: tidy(r.n) || 'ไม่มีชื่อ', b: r.b, c: spa.cleanLook(r.c) })); return a.every(r => Pay.whole(r.b, 1, 1e8)) ? a : null; } catch { return null; } }
+  const reps = new Map(), SLOT = i => 'top/' + i, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, S = crypto.subtle, enc = new TextEncoder(), b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let key = null, view = [], news = new Set();
+  const idOf = async raw => Array.from(new Uint8Array(await S.digest('SHA-256', raw)).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+  // Who I am on the board: a pair of keys that stays in this browser.
+  const self = () => key ||= (async () => { let j = store('localStorage', 'bc-key'); if (!j || !j.d) { j = await S.exportKey('jwk', (await S.generateKey(EC, true, ['sign', 'verify'])).privateKey); store('localStorage', 'bc-key', j); } const raw = Uint8Array.from([4, ...[j.x, j.y].flatMap(s => [...un64(s.replace(/-/g, '+').replace(/_/g, '/'))])]); return { k: b64(raw), p: await idOf(raw), s: await S.importKey('jwk', { ...j, key_ops: ['sign'] }, EC, false, ['sign']) }; })();
+
+  /* the owner's signed figures: r = [{ p who, n name, b baht, q payments, c look }], x = taken off the board */
+  function read(m) { try { const o = JSON.parse(m.l), l = Array.isArray(o) ? o : o.r, x = Array.isArray(o.x) ? o.x.filter(p => typeof p === 'string') : []; const r = l.slice(0, 40).map(r => ({ p: typeof r.p === 'string' ? r.p : '', n: tidy(r.n) || 'ไม่มีชื่อ', b: r.b, q: r.q || 0, c: spa.cleanLook(r.c) })); return r.every(r => Pay.whole(r.b, 0, 1e8)) ? { r, x } : null; } catch { return null; } }
   async function take(m, mine) {
-    if (!m || !Pay.whole(m.v, 1, Date.now() + 864e5) || typeof m.l !== 'string' || m.l.length > 6000) return; heard = Math.max(heard, m.v); if (board && m.v <= board.v) return; const a = read(m); if (!a || !await Pay.verify('top', m.l, m.v, m.s) || board && m.v <= board.v) return;
+    if (!m || !Pay.whole(m.v, 1, Date.now() + 864e5) || typeof m.l !== 'string' || m.l.length > 9000) return; heard = Math.max(heard, m.v); if (board && m.v <= board.v) return; const a = read(m); if (!a || !await Pay.verify('top', m.l, m.v, m.s) || board && m.v <= board.v) return;
     board = { v: m.v, l: m.l, s: m.s, a }; if (!mine) store('localStorage', KEY, { v: m.v, l: m.l, s: m.s }); draw();
   }
-  const ask = () => Net.pub(T, { t: 'q', v: board ? board.v : 0 });
+  /* a player's own report: d = { n name, b baht, q payments, c look, t time } */
+  async function report(m, cached) {
+    if (!m || typeof m.d !== 'string' || m.d.length > 700 || typeof m.k !== 'string' || m.k.length !== 88 || typeof m.s !== 'string' || m.s.length > 100) return; let o, raw; try { o = JSON.parse(m.d); raw = un64(m.k); } catch { return; }
+    if (!o || !Pay.whole(o.q, 1, 5000) || !Pay.whole(o.b, 0, o.q * Pay.MOST) || !Pay.whole(o.t, 1.7e12, Date.now() + 864e5)) return; const p = await idOf(raw); news.add(p + o.t); const old = reps.get(p); if (old && old.t >= o.t) return;
+    try { if (!await S.verify(SIG, await S.importKey('raw', raw, EC, false, ['verify']), un64(m.s), enc.encode(m.d))) return; } catch { return; } if (reps.get(p)?.t >= o.t) return;
+    reps.set(p, { p, n: tidy(o.n) || 'ไม่มีชื่อ', b: o.b, q: o.q, c: spa.cleanLook(o.c), t: o.t, m: { t: 'r', k: m.k, d: m.d, s: m.s } }); if (reps.size > 60) reps.delete([...reps.values()].sort((a, b) => a.b - b.b)[0].p); if (!cached) { store('localStorage', 'bc-tops', [...reps.values()].map(r => r.m)); draw(); }
+  }
+  // Called with what I have paid in all; sent when something about it is new.
+  let sending = false; async function mine(b, q, name, look) {
+    if (sending || !q) return; sending = true; try { const me = await self(), o = { n: name, b, q, c: look }, old = reps.get(me.p), was = old && JSON.parse(old.m.d); if (was) delete was.t; if (JSON.stringify(was) === JSON.stringify(o)) return; const d = JSON.stringify({ ...o, t: Math.max(Date.now(), (old?.t || 0) + 1) }); await report({ k: me.k, d, s: b64(await S.sign(SIG, me.s, enc.encode(d))) }); spread(new Set()); } finally { sending = false; }
+  }
+  // The first ten go out, each on a line of its own that the broker keeps for those who come later. Skips what was just heard from somebody else.
+  function spread(skip) { [...reps.values()].sort((a, b) => b.b - a.b).slice(0, 10).forEach((r, i) => { if (!skip.has(r.p + r.t)) Net.keep(SLOT(i), r.m); }); }
+  const state = () => [...reps.values()].sort((a, b) => b.b - a.b).slice(0, 10).map(r => r.p.slice(0, 6) + r.t % 1e6).sort().join('');
+  // On every (re)connection: my own report, which may have been written before there was a line, and the question what I have missed.
+  const ask = async () => { Net.pub(T, { t: 'q', v: board ? board.v : 0, h: state() }); if (!store('localStorage', 'bc-key')) return; const p = (await self()).p, i = [...reps.values()].sort((a, b) => b.b - a.b).findIndex(r => r.p === p); if (i >= 0) i < 10 ? Net.keep(SLOT(i), reps.get(p).m) : Net.pub(T, reps.get(p).m); };
   function hear(m) {
-    if (m.t === 'b') return void take(m); if (m.t !== 'q' || !board || !(m.v < board.v)) return; heard = 0; // somebody has an older one: one of us answers
-    setTimeout(() => { if (heard < board.v) { heard = board.v; Net.pub(T, { t: 'b', v: board.v, l: board.l, s: board.s }); } }, 200 + Math.random() * 2600);
+    if (m.t === 'b') return void take(m); if (m.t === 'r') return void report(m); if (m.t !== 'q') return; // somebody came: whoever knows more answers, one is enough
+    if (board && m.v < board.v) { heard = 0; setTimeout(() => { if (heard < board.v) { heard = board.v; Net.pub(T, { t: 'b', v: board.v, l: board.l, s: board.s }); } }, 200 + Math.random() * 2600); }
+    if (reps.size && m.h !== state()) { news = new Set(); setTimeout(() => spread(news), 200 + Math.random() * 2600); }
+  }
+  function ranks() {
+    const s = board ? board.a : { r: [], x: [] }, own = new Map(s.r.filter(r => r.p).map(r => [r.p, r])), out = [...reps.values()].map(r => { const o = own.get(r.p); return o && r.q <= o.q ? { ...r, b: o.b } : r; }), names = new Set(out.map(r => r.n));
+    out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0)).slice(0, 10);
   }
   const PLAIN = spa.cleanLook({ g: 'm' }), baht = n => n.toLocaleString('en') + ' บาท';
   function draw() {
-    const a = board ? board.a : []; $('#tsKing').replaceChildren(...a.length ? [el('small', '', 'ราชาแห่งการเติม'), el('b', '', a[0].n), el('span', '', baht(a[0].b))] : [el('b', '', 'บัลลังก์ยังว่าง'), el('span', '', 'เติมเงินเป็นคนแรกเพื่อขึ้นนั่ง')]);
-    $('#tsList').replaceChildren(...a.slice(1).map((r, i) => { const e = el('li', 'n' + (i + 2)); e.append(el('i', '', i + 2), el('b', '', r.n), el('span', '', baht(r.b))); return e; })); cv.setAttribute('aria-label', a.length ? `${a[0].n} อันดับ 1 นั่งบนบัลลังก์` : 'บัลลังก์ว่าง');
+    const a = view = ranks(), off = r => { if (!r.p || typeof Owner === 'undefined' || !Owner.ready()) return []; const b = el('button', '', 'เอาออก'); b.type = 'button'; b.setAttribute('aria-label', `เอา ${r.n} ออกจากอันดับ`); b.addEventListener('click', () => { if (confirm(`เอา ${r.n} ออกจาก Top spender?`)) Owner.ban(r.p); }); return [b]; }; $('#tsKing').replaceChildren(...a.length ? [el('small', '', 'ราชาแห่งการเติม'), el('b', '', a[0].n), el('span', '', baht(a[0].b)), ...off(a[0])] : [el('b', '', 'บัลลังก์ยังว่าง'), el('span', '', 'เติมเงินเป็นคนแรกเพื่อขึ้นนั่ง')]);
+    $('#tsList').replaceChildren(...a.slice(1).map((r, i) => { const e = el('li', 'n' + (i + 2)); e.append(el('i', '', i + 2), el('b', '', r.n), el('span', '', baht(r.b)), ...off(r)); return e; })); cv.setAttribute('aria-label', a.length ? `${a[0].n} อันดับ 1 นั่งบนบัลลังก์` : 'บัลลังก์ว่าง');
     folk = a.slice(0, 3).map((r, i) => { const p = spa.person('top' + i, r.n, r.c || PLAIN, [200, 62, 338][i], [352, 361, 367][i]); p.wet = p.sink = 0; p.z = [.43, .2, .185][i]; p.path = []; if (!i) spa.act(p, 'sit'); spa.dress(p.look); return p; }); run();
   }
 
@@ -69,6 +96,8 @@ const Top = ({ $, el, store, spa, calm }) => {
     if (calm) { for (let i = 0; i < 40; i++) folk.forEach(p => spa.live(p, .05, i * .05)); return paint(.05, 1); } if (!going) { going = true; last = 0; requestAnimationFrame(frame); }
   }
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; run(); }, { rootMargin: '80px' }).observe(cv); new MutationObserver(run).observe(body, { attributes: true, attributeFilter: ['data-s'] }); document.addEventListener('visibilitychange', run); new ResizeObserver(run).observe(cv);
-  document.addEventListener('board', e => take(e.detail, true)); // signed on this very device
-  return { start() { on = true; draw(); take(store('localStorage', KEY), true); Net.on(T, hear, null, ask); ask(); } };
+  document.addEventListener('board', e => { if (e.detail) take(e.detail, true); draw(); }); // signed on this very device
+  return { mine, me: () => self().then(m => m.p), start() {
+    on = true; draw(); take(store('localStorage', KEY), true); const old = store('localStorage', 'bc-tops'); Promise.all((Array.isArray(old) ? old : []).map(m => report(m, true))).then(draw); Net.on(T, hear, null, ask); for (let i = 0; i < 10; i++) Net.on(SLOT(i), hear); ask();
+  } };
 };

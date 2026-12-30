@@ -7,25 +7,27 @@ const Owner = (() => {
   async function setKey(d) { const k = await Pay.keys(d.trim()); await ask(st('key', 'readwrite').put(k, 'k')); localStorage.setItem('bc-own', 1); keys = k; }
   const right = async r => { if (r && r.fix !== undefined) Net.pub(Pay.OUT, { t: 'fx', id: r.id, n: r.fix * Pay.RATE, s: await Pay.sign(keys, r.id, 'fx', r.fix * Pay.RATE) }); };
   const got = async id => Net.pub(Pay.OUT, { t: 'st', id, s: await Pay.sign(keys, id, 'got', 0) }), text = (v, n) => typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}]/gu, '').slice(0, n) : '';
+  const pid = v => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : '';
   const own = v => { const s = JSON.stringify(v ?? null); return v && typeof v === 'object' && s.length < 300 ? v : null; };
-  // The Top spender board: ten names with what they paid, the first three with their looks. Signed here, shown to all.
+  // The Top spender board: what the slips say, and who was taken off it. Signed here, shown to all.
+  const bans = () => { try { return JSON.parse(localStorage.getItem('bc-ban')) || []; } catch { return []; } }, ban = p => { localStorage.setItem('bc-ban', JSON.stringify(p ? [...new Set([...bans(), p])].slice(-40) : [])); return push(); };
   let busy = Promise.resolve(); const push = () => busy = busy.then(async () => {
-    const m = new Map(); for (const r of list()) if (r.real) { const k = r.wal || r.name, g = m.get(k) || { b: 0 }; g.b += r.real; g.n = who[k]?.n || r.name; g.c = who[k]?.c || r.c || g.c; m.set(k, g); } if (!rows.size) return;
-    const l = JSON.stringify([...m.values()].sort((a, b) => b.b - a.b).slice(0, 10).map((g, i) => i < 3 && g.c ? { n: g.n, b: g.b, c: g.c } : { n: g.n, b: g.b })); let b = null; try { b = JSON.parse(localStorage.getItem('bc-top')); } catch { /* none yet */ }
+const m = new Map(), out = bans(); for (const r of list()) { const k = r.wal || r.name, g = m.get(k) || { b: 0, q: 0 }; g.b += r.real; g.q++; g.p = who[k]?.p || r.p || g.p; g.n = who[k]?.n || r.name; g.c = who[k]?.c || r.c || g.c; m.set(k, g); } if (!rows.size && !out.length) return;
+    const l = JSON.stringify({ r: [...m.values()].sort((a, b) => b.b - a.b).slice(0, 24).map((g, i) => ({ ...(g.p && { p: g.p }), n: g.n, b: g.b, q: g.q, ...(i < 3 && g.c && { c: g.c }) })), x: out }); let b = null; try { b = JSON.parse(localStorage.getItem('bc-top')); } catch { /* none yet */ }
     if (!b || b.l !== l) { const v = Math.max(Date.now(), (b?.v || 0) + 1); b = { v, l, s: await Pay.sign(keys, 'top', l, v) }; localStorage.setItem('bc-top', JSON.stringify(b)); } Net.keep('top', { t: 'b', ...b }); document.dispatchEvent(new CustomEvent('board', { detail: b }));
   }).catch(e => console.error(e));
   // The owner may put an amount right (0: does not count). The player's coupons are put right as well, as soon as both are online.
   async function fix(id, n) { const r = rows.get(id); if (!r) return; r.fix = n; await ask(st('slip', 'readwrite').put(r)); right(r); push(); on(r); }
   async function hear(m) {
-    if (m.t === 'me') { try { const o = await Pay.unlock(keys, m), k = text(o.wal, 12); if (![...rows.values()].some(r => r.wal === k)) return; who[k] = { n: text(o.name, 30) || 'ไม่มีชื่อ', c: own(o.c) }; localStorage.setItem('bc-who', JSON.stringify(who)); push(); } catch { /* not for us */ } return; }
+    if (m.t === 'me') { try { const o = await Pay.unlock(keys, m), k = text(o.wal, 12); if (![...rows.values()].some(r => r.wal === k)) return; who[k] = { n: text(o.name, 30) || 'ไม่มีชื่อ', p: pid(o.p), c: own(o.c) }; localStorage.setItem('bc-who', JSON.stringify(who)); push(); } catch { /* not for us */ } return; }
     if (m.t === 'ask' && Array.isArray(m.ids)) { for (const id of m.ids.slice(0, 20)) if (Pay.isId(id)) rows.has(id) || await ask(st('slip').get(id)) ? (got(id), right(rows.get(id))) : Net.pub(Pay.OUT, { t: 'new', id }); return; }
     if (m.t !== 'req' || !Pay.isId(m.id) || rows.has(m.id) || coming.has(m.id) || rows.size > 20000) return; coming.add(m.id);
     try {
       const o = await Pay.unlock(keys, m); if (o.id !== m.id || !Pay.whole(o.baht, 1, Pay.MOST) || !Pay.whole(o.at, 1.7e12, Date.now() + 864e5) || !Pay.jpg(o.slip)) return; const ref = text(o.ref, 60);
-      const r = { id: o.id, name: text(o.name, 30) || 'ไม่มีชื่อ', wal: text(o.wal, 12), baht: o.baht, n: o.baht * Pay.RATE, u: o.u ? 1 : 0, at: o.at, ref, c: own(o.c), slip: o.slip }; await ask(st('slip', 'readwrite').put(r)); rows.set(r.id, r); got(r.id); push(); on(r);
+      const r = { id: o.id, name: text(o.name, 30) || 'ไม่มีชื่อ', wal: text(o.wal, 12), baht: o.baht, n: o.baht * Pay.RATE, u: o.u ? 1 : 0, at: o.at, ref, p: pid(o.p), c: own(o.c), slip: o.slip }; await ask(st('slip', 'readwrite').put(r)); rows.set(r.id, r); got(r.id); push(); on(r);
     } catch { /* not a slip for us */ } finally { coming.delete(m.id); }
   }
-  let live = false; function start() { if (live || !keys) return; live = true; const hi = () => Net.pub(Pay.OUT, { t: 'hi' }); Net.on(Pay.IN, hear, null, () => { hi(); push(); }); hi(); push(); }
+  let live = false; function start() { if (live || !keys) return; live = true; document.dispatchEvent(new CustomEvent('board')); const hi = () => Net.pub(Pay.OUT, { t: 'hi' }); Net.on(Pay.IN, hear, null, () => { hi(); push(); }); hi(); push(); }
   // Oldest first; a transfer that was used before is marked. real: what counts in the sums.
   const list = () => { const seen = new Set(); return [...rows.values()].sort((a, b) => a.at - b.at).map(r => { const dup = !!r.ref && seen.has(r.ref); seen.add(r.ref); return { ...r, n: r.fix === undefined ? r.n : r.fix * Pay.RATE, dup, real: dup ? 0 : r.fix ?? r.baht }; }); };
 
@@ -60,6 +62,6 @@ const Owner = (() => {
       ['xl/styles.xml', X + `<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\\ hh:mm"/></numFmts><fonts count="3">${font(0, 'FF222222')}${font(1, 'FFFFFFFF')}${font(1, 'FF0B3C9C')}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B4FD8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCECFF"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5">${xf(0, 0, 0)}${xf(0, 1, 2)}${xf(3, 0, 0)}${xf(164, 0, 0)}${xf(3, 2, 3)}</cellXfs></styleSheet>`],
       ...files.map((f, i) => [`xl/worksheets/sheet${i + 1}.xml`, f[1]]), ...(n ? [['xl/worksheets/_rels/sheet1.xml.rels', rels([['drawing', '../drawings/drawing1.xml']])], ['xl/drawings/drawing1.xml', X + `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.join('')}</xdr:wsDr>`], ['xl/drawings/_rels/drawing1.xml.rels', rels(pics.map((p, i) => ['image', `../media/s${i + 1}.jpeg`]))], ...pics.map((p, i) => [`xl/media/s${i + 1}.jpeg`, p])] : [])]);
   }
-  return { load, setKey, start, list, note, fix, excel, change: f => on = f };
+  return { ready: () => live, ban, bans, load, setKey, start, list, note, fix, excel, change: f => on = f };
 })();
 if (!document.querySelector('#own')) Owner.load().then(ok => ok && Owner.start()).catch(() => 0);
