@@ -1,7 +1,7 @@
 // The Top spender board on the page of games: number one sits on a throne, numbers two and three stand beside it, the rest are listed.
 // Everybody who topped up reports the own total, signed with a key of their own, and all pass the reports on: nobody has to wait for the owner. Where the
 // owner's device has seen the slips, its signed figures count instead, and it can take somebody off the board.
-const Top = ({ $, el, store, spa, calm }) => {
+const Top = ({ cid, $, el, store, spa, calm }) => {
   const T = 'top', KEY = 'bc-top', cv = $('#tsHall'), x = cv.getContext('2d'), W = 400, H = 430, TAU = Math.PI * 2; let board = null, folk = [], on = false, seen = false, room = null, last = 0, heard = 0, art = false;
   const tidy = s => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, 30) : '', body = document.body;
   const reps = new Map(), SLOT = i => 'top/' + i, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, S = crypto.subtle, enc = new TextEncoder(), b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let key = null, view = [], news = new Set();
@@ -32,19 +32,32 @@ const Top = ({ $, el, store, spa, calm }) => {
   async function spread(skip, has) { let k = 0; for (const [i, r] of order().entries()) if (!has.includes(tag(r)) && !skip.has(r.p + r.t)) { send(r, i); if (++k % 10 === 0) await new Promise(ok => setTimeout(ok, 150)); } }
   const state = () => order().map(tag).join('');
   // On every (re)connection: my own report, which may have been written before there was a line, and the question what I have missed.
-  const ask = async () => { Net.pub(T, { t: 'q', v: board ? board.v : 0, h: state() }); if (!store('localStorage', 'bc-key')) return; const p = (await self()).p, i = order().findIndex(r => r.p === p); if (i >= 0) send(reps.get(p), i); };
+  const ask = async () => { Net.pub(T, { t: 'q', v: board ? board.v : 0, h: state() }); hail(true); if (!store('localStorage', 'bc-key')) return; const p = (await self()).p, i = order().findIndex(r => r.p === p); if (i >= 0) send(reps.get(p), i); };
   function hear(m) {
-    if (m.t === 'b') return void take(m); if (m.t === 'r') return void report(m); if (m.t !== 'q') return; // somebody came: whoever knows more answers, one is enough
+    if (m.t === 'b') return void take(m); if (m.t === 'r') return void report(m); if (m.t === 'i') return void seated(m); if (m.t !== 'q') return; answer(); // somebody came: whoever knows more answers, one is enough
     if (board && m.v < board.v) { heard = 0; setTimeout(() => { if (heard < board.v) { heard = board.v; Net.pub(T, { t: 'b', v: board.v, l: board.l, s: board.s }); } }, 200 + Math.random() * 2600); }
     const has = typeof m.h === 'string' ? m.h : ''; if (order().some(r => !has.includes(tag(r)))) { news = new Set(); setTimeout(() => spread(news, has), 200 + Math.random() * 2600); }
   }
+  // Who of those here is one of the first three: they say so with a signature that names their seat (c), so nobody else can wear their frame.
+  const seats = new Map(), SEAT = 'seat:'; let badge = null, hailed = false;
+  const rank = c => { const p = seats.get(c), i = p ? view.findIndex(r => r.p === p) : -1; return i >= 0 && i < 3 ? i + 1 : 0; };
+  async function hail(again) {
+    if (!store('localStorage', 'bc-key')) return; const me = await self(), i = view.findIndex(r => r.p === me.p); seats.set(cid, me.p); if (i < 0 || i > 2) { hailed = false; return; } if (hailed && !again) return; hailed = true;
+    badge ||= { t: 'i', c: cid, k: me.k, s: b64(await S.sign(SIG, me.s, enc.encode(SEAT + cid))) }; Net.pub(T, badge);
+  }
+  async function seated(m) {
+    if (typeof m.c !== 'string' || !/^[0-9a-f]{12}$/.test(m.c) || m.c === cid || typeof m.k !== 'string' || m.k.length !== 88 || typeof m.s !== 'string' || m.s.length > 100) return;
+    try { const raw = un64(m.k), p = await idOf(raw); if (seats.get(m.c) === p || rank(m.c)) return; if (!await S.verify(SIG, await S.importKey('raw', raw, EC, false, ['verify']), un64(m.s), enc.encode(SEAT + m.c))) return; seats.delete(m.c); seats.set(m.c, p); if (seats.size > 300) seats.delete([...seats.keys()].find(c => c !== cid)); } catch { /* not a key */ }
+  }
+  let hailT = 0; const answer = () => { if (!hailT) hailT = setTimeout(() => { hailT = 0; hail(true); }, 300 + Math.random() * 1200); }; // many may come at once: one answer does
+
   function ranks() {
     const s = board ? board.a : { r: [], x: [] }, own = new Map(s.r.filter(r => r.p).map(r => [r.p, r])), out = [...reps.values()].map(r => { const o = own.get(r.p); return o && r.q <= o.q ? { ...r, b: o.b } : r; }), names = new Set(out.map(r => r.n));
     out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0));
   }
   const PLAIN = spa.cleanLook({ g: 'm' }), baht = n => n.toLocaleString('en') + ' บาท';
   function draw() {
-    const a = view = ranks(), off = r => { if (!r.p || typeof Owner === 'undefined' || !Owner.ready()) return []; const b = el('button', '', 'เอาออก'); b.type = 'button'; b.setAttribute('aria-label', `เอา ${r.n} ออกจากอันดับ`); b.addEventListener('click', () => { if (confirm(`เอา ${r.n} ออกจาก Top spender?`)) Owner.ban(r.p); }); return [b]; }; $('#tsKing').replaceChildren(...a.length ? [el('small', '', 'ราชาแห่งการเติม'), el('b', '', a[0].n), el('span', '', baht(a[0].b)), ...off(a[0])] : [el('b', '', 'บัลลังก์ยังว่าง'), el('span', '', 'เติมเงินเป็นคนแรกเพื่อขึ้นนั่ง')]);
+    const a = view = ranks(); hail(); const off = r => { if (!r.p || typeof Owner === 'undefined' || !Owner.ready()) return []; const b = el('button', '', 'เอาออก'); b.type = 'button'; b.setAttribute('aria-label', `เอา ${r.n} ออกจากอันดับ`); b.addEventListener('click', () => { if (confirm(`เอา ${r.n} ออกจาก Top spender?`)) Owner.ban(r.p); }); return [b]; }; $('#tsKing').replaceChildren(...a.length ? [el('small', '', 'ราชาแห่งการเติม'), el('b', '', a[0].n), el('span', '', baht(a[0].b)), ...off(a[0])] : [el('b', '', 'บัลลังก์ยังว่าง'), el('span', '', 'เติมเงินเป็นคนแรกเพื่อขึ้นนั่ง')]);
     $('#tsList').replaceChildren(...a.slice(1).map((r, i) => { const e = el('li', 'n' + (i + 2)); e.append(el('i', '', i + 2), el('b', '', r.n), el('span', '', baht(r.b)), ...off(r)); return e; })); cv.setAttribute('aria-label', a.length ? `${a[0].n} อันดับ 1 นั่งบนบัลลังก์` : 'บัลลังก์ว่าง');
     folk = a.slice(0, 3).map((r, i) => { const p = spa.person('top' + i, r.n, r.c || PLAIN, [200, 62, 338][i], [352, 361, 367][i]); p.wet = p.sink = 0; p.z = [.43, .2, .185][i]; p.path = []; if (!i) spa.act(p, 'sit'); spa.dress(p.look); return p; }); run();
   }
@@ -99,7 +112,7 @@ const Top = ({ $, el, store, spa, calm }) => {
   }
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; run(); }, { rootMargin: '80px' }).observe(cv); new MutationObserver(run).observe(body, { attributes: true, attributeFilter: ['data-s'] }); document.addEventListener('visibilitychange', run); new ResizeObserver(run).observe(cv);
   document.addEventListener('board', e => { if (e.detail) take(e.detail, true); draw(); }); // signed on this very device
-  return { mine, me: () => self().then(m => m.p), start() {
+  return { mine, rank, me: () => self().then(m => m.p), start() {
     on = true; draw(); take(store('localStorage', KEY), true); const old = store('localStorage', 'bc-tops'); Promise.all((Array.isArray(old) ? old : []).map(m => report(m, true))).then(draw); Net.on(T, hear, null, ask); for (let i = 0; i < 10; i++) Net.on(SLOT(i), hear); ask();
   } };
 };

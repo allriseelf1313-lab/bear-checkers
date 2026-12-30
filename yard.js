@@ -19,7 +19,7 @@ const Yard = app => {
     const b = cv.getBoundingClientRect(); over = host === mid ? [] : [...document.querySelectorAll('#wTop>*,#wRole>*,#uTop>*,#wrap,#acts button,#left .pl,#uFolk>*,#uMid>*,#uMid .card,#wFolk>*,#wDo button')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.bottom > b.top && r.top < b.bottom).map(r => [r.left - b.left, r.top - b.top, r.width, r.height]);
   }
   function measure(W, H) {
-    w = W; hostH = H; size = innerHeight * .24 / 531; if (host === mid) size = Math.min(size, H * .42 / 531); deep = Math.round(host === mid ? Math.min(20, H * .05) : Math.min(26, H * .28)); h = Math.round(size * 531 * 1.12) + deep + 62;
+    w = W; hostH = H; size = innerHeight * .24 / 531; if (host === mid) size = Math.min(size, H * .42 / 531); deep = Math.round(host === mid ? Math.min(20, H * .05) : Math.min(26, H * .28)); h = Math.round(size * 531 * 1.12) + deep + 78;
     mid.style.setProperty('--yard', host === mid ? Math.round(size * 531 + deep) + 'px' : '');  ratio = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * ratio); cv.height = Math.round(h * ratio); cv.style.height = h + 'px';
     for (const p of people()) { p.x = X(p.to[0]); p.y = Y(p.to[1]); p.wasX = p.x; p.path = []; }
   }
@@ -55,8 +55,8 @@ const Yard = app => {
     x.fillStyle = p === me ? 'rgba(199,47,108,.92)' : 'rgba(40,32,84,.82)'; x.beginPath(); x.roundRect(a - tw / 2, y - 18, tw, 18, 9); x.fill(); x.fillStyle = p.gold ? '#ffe08a' : '#fff'; x.fillText(p.n, a, y - 8.5, 120);
   }
   function bubble(p, now) {
-    if (!p.say || now > p.sayEnd) { p.say = ''; return; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 14px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), bw = Math.min(200, Math.max(...l.map(q => x.measureText(q).width))) + 18, bh = l.length * 18 + 8, y = Math.max(2, spa.headY(p) - 27 - bh), c = clamp(p.x, bw / 2 + 4, w - bw / 2 - 4);
-    x.fillStyle = '#fff'; x.strokeStyle = '#ffb3cf'; x.lineWidth = 2; x.beginPath(); x.roundRect(c - bw / 2, y, bw, bh, 11); x.fill(); x.stroke(); x.beginPath(); x.moveTo(p.x - 5, y + bh); x.lineTo(p.x + 5, y + bh); x.lineTo(p.x, y + bh + 6); x.fill(); x.fillStyle = '#333b66'; l.forEach((q, i) => x.fillText(q, c, y + 13.5 + i * 18, 200));
+    if (!p.say || now > p.sayEnd) { p.say = ''; return; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 14px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), rank = app.rank(p.c), bw = Math.max(rank ? 76 : 0, Math.min(200, Math.max(...l.map(q => x.measureText(q).width))) + 18), bh = l.length * 18 + 8, y = Math.max(rank ? 24 : 2, spa.headY(p) - (rank ? 34 : 27) - bh), side = bw / 2 + (rank ? 12 : 4), c = clamp(p.x, side, w - side);
+    if (rank) spa.plaque(x, rank, c - bw / 2, y, bw, bh, p.x, now / 1000); else { x.fillStyle = '#fff'; x.strokeStyle = '#ffb3cf'; x.lineWidth = 2; x.beginPath(); x.roundRect(c - bw / 2, y, bw, bh, 11); x.fill(); x.stroke(); x.beginPath(); x.moveTo(p.x - 5, y + bh); x.lineTo(p.x + 5, y + bh); x.lineTo(p.x, y + bh + 6); x.fill(); } x.fillStyle = '#333b66'; l.forEach((q, i) => x.fillText(q, c, y + 13.5 + i * 18, 200));
   }
   function frame(now) {
     if (!app.active()) { on = false; all.clear(); me = null; at = ''; x.clearRect(0, 0, cv.width, cv.height); return; }
