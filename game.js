@@ -489,7 +489,7 @@ const spa = Spa({ $, el, cid, store, toast, beep, name: myName, dressed: () => {
   soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
 const openHair = HairBox({ $, el, app: { luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, pull: n => { readLuck(); const got = Frames.pullHair(luck, n); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
   beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
-$('#bHair').addEventListener('click', () => openHair()); $('#charHair').addEventListener('click', () => openHair());
+$('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openLuck(); }); $('#bHair').addEventListener('click', () => openHair()); $('#charHair').addEventListener('click', () => openHair());
 $('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
 
 /* ---------- who is online ---------- */
