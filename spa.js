@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261230-1'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261230-2'};
 const W = 1199, H = 1312, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -126,9 +126,9 @@ const size = y => .4 + (clamp(y, 690, 1290) - 690) * .3 / 600;
 /* ---------- people ---------- */
 const all = new Map(), muted = new Set(); let me = null, on = false, view = { s: 1, x: 0, y: 0 }, off = [], last = 0, sentAt = 0, sendT = 0, air = 'eve', splash = [];
 const START = [470, 1100];
-const person = (c, n, look, x, y) => ({ c, n, look, x, y, path: [], dir: 'f', walk: 0, step: 0, act: '', k: 0, actEnd: 0, blink: 0, nextBlink: 1, eye: [0, 0], eyeTo: [0, 0], nextEye: 0, wet: kind(x, y) === 2 ? 1 : 0, sink: kind(x, y) === 2 ? 1 : 0, v: 0, turn: 0, flip: 1, deep: 0, still: 0, hop: 0, say: '', sayEnd: 0, lv: 1, gold: '', seen: Date.now() });
+const person = (c, n, look, x, y) => ({ c, n, look, x, y, path: [], dir: 'f', walk: 0, step: 0, act: '', pose: '', k: 0, kv: 0, wind: 0, sq: 0, sv: 0, nod: 0, nv: 0, actEnd: 0, blink: 0, nextBlink: 1, eye: [0, 0], eyeTo: [0, 0], nextEye: 0, wet: kind(x, y) === 2 ? 1 : 0, sink: kind(x, y) === 2 ? 1 : 0, v: 0, turn: 0, flip: 1, deep: 0, still: 0, hop: 0, say: '', sayEnd: 0, lv: 1, gold: '', seen: Date.now() });
 function go(p, x, y) { const r = route(p.x, p.y, x, y); p.path = r; p.act = ''; return r.length; }
-function act(p, a) { p.act = a; p.dir = 'f'; p.k = 0; p.actEnd = a === 'sit' ? Infinity : performance.now() / 1000 + (a === 'dance' ? 8 : 2.6); }
+function act(p, a) { p.act = a; p.dir = 'f'; p.actEnd = a === 'sit' ? Infinity : performance.now() / 1000 + (a === 'dance' ? 8 : 2.6); }
 function live(p, dt, t) {
   // Speed builds up and dies down instead of jumping; what is left of a step carries on past each corner.
   let rest = 0, from = [p.x, p.y]; for (const e of p.path) { rest += Math.hypot(e[0] - from[0], (e[1] - from[1]) * 1.25); from = e; }
@@ -144,16 +144,22 @@ function live(p, dt, t) {
   } else { p.still += dt; if (p.still > .5 && p.dir !== 'f' && p.wet) { p.dir = 'f'; p.flip = .72; } }
   const pace = p.path.length ? Math.min(1, p.v / (size(p.y) * 150)) : 0; p.walk += (pace - p.walk) * (1 - Math.exp(-dt * 10)); if (p.walk < .004) p.walk = 0;
   p.flip += (1 - p.flip) * (1 - Math.exp(-dt * 14)); p.sink += (p.wet - p.sink) * (1 - Math.exp(-dt * 6)); if (Math.abs(p.wet - p.sink) < .004) p.sink = p.wet;
-  p.hop = Math.max(0, p.hop - dt * 2.2); p.deep = lerp(p.deep, p.wet && p.still > 1 && !p.act ? 1 : 0, Math.min(1, dt * 1.8));
-  if (p.act) { p.k = Math.min(1, p.k + dt * 5); if (t > p.actEnd) p.act = ''; }
+  const hop0 = p.hop; p.hop = Math.max(0, p.hop - dt * 2.2); p.deep = lerp(p.deep, p.wet && p.still > 1 && !p.act ? 1 : 0, Math.min(1, dt * 1.8));
+  if (p.act && t > p.actEnd) p.act = '';
+  // Poses move on springs: a small wind-up the other way, a little past the mark, then rest. The old pose lets go before the next begins.
+  if (p.pose !== p.act && Math.abs(p.k) < .06) { p.pose = p.act; p.k = 0; p.kv = 0; p.wind = p.act ? .13 : 0; }
+  // Landing and stopping press the body down a touch; it springs back to its own shape. The head follows a moment late.
+  if (hop0 > 0 && !p.hop) p.sv += 1.7; if (p.path.length) p.run = p.walk > .6; else if (p.run && p.walk < .5) { p.run = false; p.sv += .7; p.nv += .9; }
+  p.wind = Math.max(0, p.wind - dt); const to = !p.pose || p.pose !== p.act ? 0 : p.wind ? -.14 : 1, stiff = p.path.length ? 700 : 240, damp = to ? 21 : 2 * Math.sqrt(stiff);
+  for (let left = Math.min(dt, .1); left > 1e-6; left -= .008) { const h = Math.min(.008, left); p.kv += ((to - p.k) * stiff - p.kv * damp) * h; p.k += p.kv * h; p.sv += (-p.sq * 420 - p.sv * 22) * h; p.sq += p.sv * h; p.nv += (-p.nod * 150 - p.nv * 11) * h; p.nod += p.nv * h; }
   p.nextBlink -= dt; if (p.nextBlink < 0) p.nextBlink = p.deep > .8 && Math.random() < .5 ? 3.5 : 2 + Math.random() * 3; const nap = p.deep > .8 && p.nextBlink > 3 ? 1 : 0;
   p.blink = nap ? Math.min(1, p.blink + dt * 5) : p.nextBlink < .16 ? 1 - Math.abs(p.nextBlink - .08) / .08 : Math.max(0, p.blink - dt * 7);
   p.nextEye -= dt; if (p.nextEye < 0) { p.nextEye = 1 + Math.random() * 2.5; p.eyeTo = p.walk ? [0, 0] : [(Math.random() - .5) * 2, (Math.random() - .5) * 1.4]; } p.eye = [lerp(p.eye[0], p.eyeTo[0], Math.min(1, dt * 9)), lerp(p.eye[1], p.eyeTo[1], Math.min(1, dt * 9))];
 }
 function drawPerson(x, p, t) {
-  const s = size(p.y), q = { dir: p.dir, flip: p.flip, walk: p.walk, step: p.step, act: p.act, k: p.k, t: t + p.x * .01, blink: p.blink, look: p.eye, warm: p.deep, tilt: Math.sin(t * .7 + p.x) * .03 }, up = Math.sin(p.hop * Math.PI) ** 2 * 34 * s, foot = RIG[p.look.g].foot;
+  const s = size(p.y), q = { dir: p.dir, flip: p.flip, walk: p.walk, step: p.step, act: p.pose, k: p.k, t: t + p.x * .01, blink: p.blink, look: p.eye, warm: p.deep, tilt: Math.sin(t * .7 + p.x) * .03 - p.nod }, up = Math.sin(p.hop * Math.PI) ** 2 * 34 * s, foot = RIG[p.look.g].foot;
   x.save(); x.translate(p.x, p.y - up);
-  const w = p.sink; x.scale(s, s); const down = w * (lerp(foot - 384, foot - 318, p.deep) + Math.sin(t * 1.7 + p.x) * 3), lift = up / s;
+  const w = p.sink; x.scale(s * (1 + p.sq), s * (1 - p.sq)); const down = w * (lerp(foot - 384, foot - 318, p.deep) + Math.sin(t * 1.7 + p.x) * 3), lift = up / s;
   if (w < 1) { x.globalAlpha = 1 - w; x.fillStyle = 'rgba(10,8,24,.38)'; x.beginPath(); x.ellipse(0, 2 + lift, 84, 20, 0, 0, TAU); x.fill(); x.globalAlpha = 1; }
   if (w > 0) {
     // The body stands lower than the surface: clip there, and let a little show through the water.
@@ -164,7 +170,7 @@ function drawPerson(x, p, t) {
   } else figure(x, p.look, q);
   x.restore();
 }
-const headY = p => { const f = RIG[p.look.g].foot, s = size(p.y); return p.y - s * lerp(f - 8 - (p.act === 'sit' ? 62 * p.k : 0), lerp(384, 318, p.deep) - 10, p.sink); };
+const headY = p => { const f = RIG[p.look.g].foot, s = size(p.y); return p.y - s * lerp(f - 8 - (p.pose === 'sit' ? 62 * p.k : 0), lerp(384, 318, p.deep) - 10, p.sink); };
 
 /* ---------- the picture ---------- */
 const cv = $('#spaView'), ctx = cv.getContext('2d', { alpha: false }), LAMPS = [[648, 377, 90], [263, 370, 70], [852, 511, 55], [1168, 650, 60], [1038, 735, 80], [1150, 990, 150], [1040, 460, 60]], puffs = [], petals = [], snow = [];
