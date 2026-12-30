@@ -4,7 +4,7 @@
 // Characters are drawn and moved by spa.js; this file only holds the strip of ground. Places travel as 0..1000 across and 0..100 in depth.
 const Yard = app => {
   const { $, el, cid, spa, send } = app, mid = $('#mid'), box = $('#yardBox'), cv = $('#yard'), x = cv.getContext('2d'), row = $('#yardActs'), all = new Map(), MAX = 16;
-  const ACTS = [['wave', 'ทักทาย'], ['dance', 'เต้น'], ['six', '67'], ['spin', 'หมุน'], ['sit', 'นั่ง'], ['lie', 'นอน']], KNOWN = ACTS.map(a => a[0]), rests = a => a === 'sit' || a === 'lie', // poses that are kept until something else is done
+  const ACTS = [['wave', 'ทักทาย'], ['dance', 'เต้น'], ['six', '67'], ['spin', 'หมุน'], ['sit', 'นั่ง'], ['lie', 'นอน']], NAPS = spa.NAPS.map((n, i) => ['lie' + (i + 1), n]), KNOWN = [...ACTS, ...NAPS].map(a => a[0]), rests = a => a === 'sit' || spa.lies(a), // poses that are kept until something else is done
     clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let host = null, me = null, at = '', w = 0, h = 0, size = .17, deep = 34, ratio = 1, on = false, art = false, last = 0, look = 0, sentT = 0, sentAt = 0, spot = [500, 50], walked = app.store('localStorage', 'bc-yard') === 1;
   const X = v => 30 + v / 1000 * Math.max(1, w - 60), Y = d => h - 5 - deep + d / 100 * deep, unX = p => clamp(Math.round((p - 30) / Math.max(1, w - 60) * 1000), 0, 1000), unY = p => clamp(Math.round((p - h + 5 + deep) / deep * 100), 0, 100);
@@ -64,7 +64,7 @@ const Yard = app => {
     requestAnimationFrame(frame); if (document.hidden || !art) { last = now; if (now - look > 500) { look = now; settle(); gather(); } return; } if (now - last < (all.size > 7 ? 45 : 30)) return; // a small picture beside the game: thirty times a second is plenty
     const dt = Math.min(.06, (now - last) / 1000), t = now / 1000; last = now; if (now - look > 500) { look = now; settle(); gather(); } if (!w) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(ratio, 0, 0, ratio, 0, 0); const l = people().sort((a, b) => a.y - b.y);
-    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); spa.drawPerson(x, p, t); } if (over.length) { x.save(); x.beginPath(); for (const r of over) x.rect(...r); x.clip('nonzero'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, w, h); x.restore(); } for (const p of l) label(p); for (const p of l) bubble(p, now);
+    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); p.slide = p.lay ? (clamp(p.x, 235 * p.z, w - 200 * p.z) - p.x) * p.lay : 0; spa.drawPerson(x, p, t); } if (over.length) { x.save(); x.beginPath(); for (const r of over) x.rect(...r); x.clip('nonzero'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, w, h); x.restore(); } for (const p of l) label(p); for (const p of l) bubble(p, now);
   }
   function start() {
     if (on) return; on = true; last = look = 0; settle(); gather(); requestAnimationFrame(frame);
@@ -77,9 +77,12 @@ const Yard = app => {
     if (!me || !w || host !== e.currentTarget || e.target.closest('button,a,.m,.note')) return; const r = host.getBoundingClientRect(), py = e.clientY - r.bottom + h; if (host === mid && py < Y(0) - 70) return; step(unX(e.clientX - r.left), unY(py));
   };
   for (const e of [mid, ...document.querySelectorAll('main .lane')]) e.addEventListener('click', tap);
-  $('#yardAct').addEventListener('click', () => { if (!spa.look()) return spa.edit(false, () => { gather(); app.push(); }); row.hidden = !row.hidden; $('#yardAct').setAttribute('aria-expanded', !row.hidden); });
+  $('#yardAct').addEventListener('click', () => { if (!spa.look()) return spa.edit(false, () => { gather(); app.push(); }); show(row.hidden); });
   $('#yardAct').addEventListener('keydown', e => { const d = { ArrowLeft: -120, ArrowRight: 120 }[e.key]; if (d && me) { e.preventDefault(); step(clamp(spot[0] + d, 0, 1000), spot[1]); } });
-  row.append(...ACTS.map(([a, n]) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; $('#yardAct').setAttribute('aria-expanded', false); if (!me) return; const up = rests(a) && me.act === a; if (me.path.length) me.next = a; else if (up) me.act = ''; else spa.act(me, a); tell(up ? '' : a); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
+  // The poses; lying down asks how first.
+  const show = open => { row.hidden = !open; row.classList.remove('nap'); $('#yardAct').setAttribute('aria-expanded', open); };
+  const pose = a => { show(false); if (!me) return; const up = rests(a) && me.act === a; if (me.path.length) me.next = a; else if (up) me.act = ''; else spa.act(me, a); tell(up ? '' : a); };
+  row.append(...[...ACTS, ...NAPS].map(([a, n]) => { const b = el('button', a !== 'lie' && spa.lies(a) ? 'how' : '', n); b.type = 'button'; if (b.className) b.setAttribute('aria-label', 'นอน' + n); b.addEventListener('click', () => { if (a !== 'lie') return pose(a); if (me && spa.lies(me.act)) return pose(me.act); row.classList.add('nap'); row.querySelector('.how').focus({ preventScroll: true }); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
   new ResizeObserver(() => { if (on) settle(); }).observe($('main'));
   return { start, self, clean, hear, moved: () => { if (on) settle(); }, say(c, s) { const p = c === cid ? me : all.get(c); if (p && !/^\[\[/.test(s)) { p.say = s; p.sayEnd = performance.now() + 3500 + s.length * 50; } }, test: { me: () => me, all, spot: () => spot, X, Y } };
 };

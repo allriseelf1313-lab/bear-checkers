@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-29'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-30'};
 const W = 2174, H = 1223, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -60,9 +60,9 @@ function figure(x, look, q) {
   const roll = six ? beat * .35 : Math.sin(t * 3.5); if (dance) x.transform(1, 0, roll * .06 * dance, 1, -roll * .06 * dance * R.foot, 0);
   const legs = (n, px, a, lift, shade) => { const p = P[`${v}.${n}`]; x.save(); if (shade) x.filter = 'none'; x.translate(0, -bob * (sit ? 1 : .5)); turned(x, px, R.hip, a, () => piece(x, img, p, 0, -lift), 1 - sit * R.sit / (R.foot - R.hip) * .92); x.restore(); };
   const nod = (q.tilt || 0) + w * Math.sin(q.step) * .014 + dance * roll * .12;
-  const fly = () => { if (!wing) return; x.save(); x.translate(0, R.foot); Outfit.wings(x, g, wing, q, bob, v, Math.max(w, dance)); x.restore(); }; if (v !== 'b') fly();
-  if (P[v + '.back']) turned(x, 0, R.neck - bob, nod, () => { const c = (w * sn * .05 + Math.sin(t * 1.4) * .012 + dance * roll * .06) - (v === 's' ? w * .06 : 0); x.translate(0, -bob + breath * 1.2); x.transform(1, 0, c, 1, -c * 200, 0); piece(x, img, P[v + '.back']); }); // long hair hangs behind the body
-  if (v === 's') {
+  const fly = () => { if (!wing) return; x.save(); x.translate(0, R.foot); Outfit.wings(x, g, wing, q, bob, v, Math.max(w, dance)); x.restore(); }; const is = n => !q.only || q.only === n; if (v !== 'b' && is('body')) fly();
+  if (P[v + '.back'] && is('hair')) turned(x, 0, R.neck - bob, nod, () => { const c = (w * sn * .05 + Math.sin(t * 1.4) * .012 + dance * roll * .06) - (v === 's' ? w * .06 : 0); x.translate(0, -bob + breath * 1.2); x.transform(1, 0, c, 1, -c * 200, 0); piece(x, img, P[v + '.back']); }); // long hair hangs behind the body
+  if (!is('body')) ; else if (v === 's') {
     const far = -sn * .46 * w, near = sn * .46 * w;
     turned(x, R.side, R.up - bob, sn * .45 * w, () => { x.globalAlpha *= .999; piece(x, img, P['s.arm'], 6, -bob); });
     legs('leg', 2, far, (.5 + .5 * Math.sin(q.step + 1.57)) * 6 * w); x.save(); legs('leg', 0, near, (.5 - .5 * Math.sin(q.step + 1.57)) * 6 * w); x.restore();
@@ -71,10 +71,10 @@ function figure(x, look, q) {
   } else {
     legs('legL', -R.leg, 0, (.5 + .5 * sn) * 13 * w); legs('legR', R.leg, 0, (.5 - .5 * sn) * 13 * w);
     piece(x, img, P[v + '.torso'], 0, -bob);
-    for (const m of [1, -1]) { if (dance || wave && m < 0) continue; x.save(); if (m < 0) x.scale(-1, 1); turned(x, -R.arm[0], R.arm[1] - bob, m * sn * .2 * w + .03 * breath - sit * .25, () => piece(x, img, P['f.arm'], 0, -bob)); x.restore(); }
+    for (const m of [1, -1]) { if (dance || (wave || q.raise) && m < 0) continue; x.save(); if (m < 0) x.scale(-1, 1); turned(x, -R.arm[0], R.arm[1] - bob, m * sn * .2 * w + .03 * breath - sit * .25, () => piece(x, img, P['f.arm'], 0, -bob)); x.restore(); }
   }
-  if (v === 'b') fly();
-  turned(x, 0, R.neck - bob, nod, () => {
+  if (v === 'b' && is('body')) fly();
+  if (is('head')) turned(x, 0, R.neck - bob, nod, () => {
     x.translate(0, -bob + breath * 1.2); piece(x, img, P[v + '.head']);
     const eyes = META[g].eyes[v]; if (eyes) eyes.forEach((e, j) => {
       const open = 1 - q.blink, base = e[1] + e[3] * .72;
@@ -88,7 +88,7 @@ function figure(x, look, q) {
     if (look.a) hat(x, look, v); if (wing) Outfit.crown(x, wing, P[v + '.head'][5], t);
   });
   // A raised arm goes in front of the big head, or it would vanish behind the hair.
-  if (v !== 's' && (dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(six ? six * (1.4 - m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.up); piece(x, img, P['s.up']); x.restore(); }
+  if (v !== 's' && (q.only ? q.only === 'arm' : dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(six ? six * (1.4 - m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : q.raise || wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.up); piece(x, img, P['s.up']); x.restore(); }
   x.restore();
 }
 function hat(x, look, v) {
@@ -155,7 +155,7 @@ const size = y => .22 + (clamp(y, 600, 1200) - 600) * .38 / 600, sizeOf = p => p
 /* ---------- people ---------- */
 const all = new Map(), muted = new Set(); let me = null, on = false, view = { s: 1, x: 0, y: 0 }, off = [], last = 0, sentAt = 0, sendT = 0, air = 'eve', splash = [];
 const START = [900, 1165];
-const person = (c, n, look, x, y) => ({ c, n, look, x, y, path: [], dir: 'f', walk: 0, step: 0, act: '', pose: '', k: 0, kv: 0, wind: 0, sq: 0, sv: 0, st: 0, up: 0, nod: 0, nv: 0, actEnd: 0, blink: 0, nextBlink: 1, eye: [0, 0], eyeTo: [0, 0], nextEye: 0, wet: kind(x, y) === 2 ? 1 : 0, sink: kind(x, y) === 2 ? 1 : 0, v: 0, turn: 0, flip: 1, deep: 0, still: 0, hop: 0, say: '', sayEnd: 0, lv: 1, gold: '', seen: Date.now(), on: 0, leap: null, jump: 0, gy: 0, low: 0, wasX: x, rise: 0, drag: 0, dv: 0, airy: 0, av: 0 });
+const person = (c, n, look, x, y) => ({ c, n, look, x, y, path: [], dir: 'f', walk: 0, step: 0, act: '', pose: '', k: 0, kv: 0, wind: 0, sq: 0, sv: 0, st: 0, up: 0, nod: 0, nv: 0, actEnd: 0, blink: 0, nextBlink: 1, eye: [0, 0], eyeTo: [0, 0], nextEye: 0, wet: kind(x, y) === 2 ? 1 : 0, sink: kind(x, y) === 2 ? 1 : 0, v: 0, turn: 0, flip: 1, deep: 0, still: 0, hop: 0, say: '', sayEnd: 0, lv: 1, gold: '', seen: Date.now(), on: 0, leap: null, jump: 0, gy: 0, low: 0, lay: 0, nap: 5, napAt: 0, wasX: x, rise: 0, drag: 0, dv: 0, airy: 0, av: 0 });
 // A seat on a rock is reached with a leap from the nearest spot beside it: the last point of the path then carries the seat's number, and -1 leads down again.
 function go(p, x, y, seat = 0) {
   const up = p.leap ? p.leap.to : p.on; let at = [p.x, p.y], first = [];
@@ -169,7 +169,8 @@ function leapTo(p, dt) {
   const l = p.leap, k = l.k = Math.min(1, l.k + dt / .55), e = k * k * (3 - 2 * k); p.x = lerp(l.x, x, e); p.y = lerp(l.y, y, e); p.gy = lerp(l.gy, s ? s.gy : y, e); p.jump = Math.sin(k * Math.PI) * 90; if (k < 1) return;
   p.path.shift(); p.leap = null; p.jump = 0; p.sv += 1.7; p.on = Math.max(0, n); if (s) { p.low = s.r.low + .5; p.dir = 'f'; if (!p.path.length) act(p, 'sit'); } else { p.gy = p.low = 0; if (kind(x, y) === 2) { p.wet = 1; drops(p); } } if (p === me) tell();
 }
-function act(p, a) { p.act = a; p.dir = 'f'; p.actEnd = a === 'sit' || a === 'lie' ? Infinity : performance.now() / 1000 + (['dance', 'six'].includes(a) ? 8 : a === 'spin' ? 9 : 2.6); }
+const NAPS = ['คว่ำ', 'ตะแคงกอดหมอน', 'ขดตัว', 'กอดหมอน', 'หงาย'], lies = a => /^lie[1-5]?$/.test(a); // the ways to lie: lie1 to lie5; lie alone is what older pages send
+function act(p, a) { if (lies(a)) { if (p.lay < .5) p.napAt = performance.now() / 1000; p.nap = +a[3] || 5; } p.act = a; p.dir = 'f'; p.actEnd = a === 'sit' || lies(a) ? Infinity : performance.now() / 1000 + (['dance', 'six'].includes(a) ? 8 : a === 'spin' ? 9 : 2.6); }
 // The jumping turn: crouch, once round in the air, land softly, arm up. Four times over.
 const SPIN = 1.9, bump = (a, from, to) => a > from && a < to ? Math.sin((a - from) / (to - from) * Math.PI) : 0;
 function leap(p) {
@@ -179,8 +180,9 @@ function leap(p) {
 function live(p, dt, t) {
   // Speed builds up and dies down instead of jumping; what is left of a step carries on past each corner.
   let rest = 0, from = [p.x, p.y]; for (const e of p.path) { rest += Math.hypot(e[0] - from[0], (e[1] - from[1]) * 1.25); from = e; }
-  const want = p.path.length ? Math.min(sizeOf(p) * (p.wet ? 235 : 390) * (p.quick || 1), 26 + rest * 3.4) : 0; p.v += (want - p.v) * (1 - Math.exp(-dt * (want < p.v ? 14 : 7)));
-  if (p.path.length && p.path[0][2]) leapTo(p, dt);
+  // Lying down goes by way of sitting and leaning over; getting up is the same backwards, and only then does anybody walk off.
+  p.lay = clamp(p.lay + dt * (lies(p.act) ? .55 : -1.15), 0, 1); const held = p.lay > .12, want = p.path.length && !held ? Math.min(sizeOf(p) * (p.wet ? 235 : 390) * (p.quick || 1), 26 + rest * 3.4) : 0; p.v += (want - p.v) * (1 - Math.exp(-dt * (want < p.v ? 14 : 7)));
+  if (held) p.dir = 'f'; else if (p.path.length && p.path[0][2]) leapTo(p, dt);
   else if (p.path.length) {
     let go = p.v * dt, x0 = p.x, y0 = p.y;
     while (go > 0 && p.path.length && !p.path[0][2]) { const [a, b] = p.path[0], d = Math.hypot(a - p.x, (b - p.y) * 1.25); if (d <= go || d < .5) { p.x = a; p.y = b; p.path.shift(); go -= d; } else { p.x += (a - p.x) * go / d; p.y += (b - p.y) * go / d; go = 0; } }
@@ -193,7 +195,7 @@ function live(p, dt, t) {
   const pace = p.path.length ? Math.min(1, p.v / (sizeOf(p) * 230)) : 0; p.walk += (pace - p.walk) * (1 - Math.exp(-dt * 10)); if (p.walk < .004) p.walk = 0;
   p.flip += (1 - p.flip) * (1 - Math.exp(-dt * 14)); p.sink += (p.wet - p.sink) * (1 - Math.exp(-dt * 6)); if (Math.abs(p.wet - p.sink) < .004) p.sink = p.wet;
   const hop0 = p.hop; p.hop = Math.max(0, p.hop - dt * 2.2); p.deep = lerp(p.deep, p.wet && p.still > 1 && !p.act ? 1 : 0, Math.min(1, dt * 1.8));
-  if (p.next && !p.path.length) { act(p, p.next); p.next = ''; }
+  if (p.next && !p.path.length && !held) { act(p, p.next); p.next = ''; }
   if (p.on && !p.act && !p.path.length) act(p, 'sit'); // back to sitting after a wave or a dance on the rock
   if (p.act && t > p.actEnd) { p.did = p.act; p.didAt = t; p.act = ''; } p.up = p.jump; if (p.pose === 'spin') { p.st = t - p.t0; if (p.st >= SPIN * 4 && p.act === 'spin') { p.did = 'spin'; p.didAt = t; p.act = ''; } p.up += leap(p).up; }
   // How cloth and hair lag behind: a soft spring pulled back by speed, and one lifted by falling.
@@ -209,15 +211,33 @@ function live(p, dt, t) {
   p.blink = nap ? Math.min(1, p.blink + dt * 5) : p.nextBlink < .16 ? 1 - Math.abs(p.nextBlink - .08) / .08 : Math.max(0, p.blink - dt * 7);
   p.nextEye -= dt; if (p.nextEye < 0) { p.nextEye = 1 + Math.random() * 2.5; p.eyeTo = p.walk ? [0, 0] : [(Math.random() - .5) * 2, (Math.random() - .5) * 1.4]; } p.eye = [lerp(p.eye[0], p.eyeTo[0], Math.min(1, dt * 9)), lerp(p.eye[1], p.eyeTo[1], Math.min(1, dt * 9))];
 }
+const ease = (v, a, b) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+// Somebody lying down, or on the way: first a seat on the ground, then over to the side, the big head sinking onto a hand or a pillow, the body stretched out beside it.
+// Head and body are drawn apart, each with its own turn; hair that hangs down spreads over the ground. Awake for a moment, then asleep: letters rise, or a bubble at the nose.
+function nap(x, p, q, t) {
+  const u = p.lay, n = p.nap, look = p.look, R = RIG[look.g], a = ease(u, .35, .95), sit = ease(u, 0, .35) * (n === 3 ? 1 - .12 * a : 1 - ease(u, .4, .75)), robe = look.w && look.w[7], seen = performance.now() / 1000 - p.napAt - 2, turn = seen % 38, up = !lies(p.act), soft = [0, 0, 30, 0, 46, 32][n] * (p.wet ? 0 : 1), breath = Math.sin(t * 1.6 + p.x) * a;
+  const drowsy = up || seen < 2.6 || turn > 35, blink = drowsy ? .42 + .3 * Math.sin(t * 1.7) ** 6 : 1, bubble = !drowsy && turn > 18, view = a > .62 && sit < .05 ? n === 1 ? 'l' : n === 5 ? 'r' : 'f' : 'f', hold = a > .6 && view === 'f' && n < 5 && n > 1 && !robe;
+  const base = { ...q, dir: view, act: 'sit', k: sit, walk: 0, tilt: 0, look: a > .3 ? [0, 0] : q.look, blink: Math.max(q.blink, blink * ease(a, .2, .9)), raise: hold ? n === 3 ? 4.75 : 4.45 : 0 }, sunk = sit * R.sit;
+  const spine = R.hip - R.neck, hip = [lerp(0, n === 3 ? 34 : 52, a), lerp(-(R.foot - R.hip) + sunk, n === 3 ? -60 : -56, a)], lean = -a * (n === 3 ? 1.3 : 1.46), len = 1 - .1 * a, neck = [hip[0] + Math.sin(lean) * spine * len, hip[1] - Math.cos(lean) * spine * len], nod = -a * [0, .6, .5, .56, .42, .4][n] + (1 - a) * q.tilt, sink = a * (46 - soft);
+  const trunk = f => { x.save(); x.translate(...hip); x.rotate(lean); x.scale(1 + breath * .016, len); x.translate(0, R.foot - R.hip - sunk); f(); x.restore(); }, head = f => { x.save(); x.translate(neck[0], neck[1] + sink - breath * 1.5); x.rotate(nod); x.translate(0, R.foot - R.neck - sunk); f(); x.restore(); };
+  x.save(); x.translate(44 * a, 0);
+  if (soft && a > .5) { const w = n === 4 ? 150 : 112, h = n === 4 ? 40 : 28, cx = neck[0] - (n === 4 ? 46 : 58), c = look.g === 'f' ? ['#fff3f8', '#e7a9c5'] : ['#f3f7ff', '#9db4d8']; x.save(); x.globalAlpha *= ease(a, .5, .8); x.translate(cx, 8 - h); x.beginPath(); x.moveTo(-w * .86, -h * .8); x.bezierCurveTo(-w * .4, -h * 1.45, w * .4, -h * 1.45, w * .86, -h * .8); x.bezierCurveTo(w * 1.08, -h * .95, w * 1.04, -h * .3, w * .97, 0); x.bezierCurveTo(w * 1.04, h * .4, w * 1.06, h * 1.05, w * .86, h * .9); x.bezierCurveTo(w * .4, h * 1.2, -w * .4, h * 1.2, -w * .86, h * .9); x.bezierCurveTo(-w * 1.06, h * 1.05, -w * 1.04, h * .4, -w * .97, 0); x.bezierCurveTo(-w * 1.04, -h * .3, -w * 1.08, -h * .95, -w * .86, -h * .8); x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = c[1]; x.fillStyle = c[0]; x.fill(); x.stroke(); x.restore(); }
+  // hair, wings and gowns: as they are above the ground, flattened below it
+  const spread = (floor, k, f) => { if (a < .05) return f(); x.save(); x.beginPath(); x.rect(-600, -900, 1200, 901 + floor); x.clip(); f(); x.restore(); x.save(); x.beginPath(); x.rect(-600, floor, 1200, 300); x.clip(); x.translate(0, floor); x.scale(1, lerp(1, k, a)); x.translate(0, -floor); f(); x.restore(); };
+  spread(4 - soft * .5, .22, () => head(() => figure(x, look, { ...base, dir: 'f', only: 'hair' }))); const torso = () => trunk(() => figure(x, look, { ...base, act: view === 'l' ? 'wave' : 'sit', k: view === 'l' ? 1 : sit, only: 'body' })); if (robe || look.w && look.w[6]) spread(10, .24, torso); else torso();
+  head(() => { figure(x, look, { ...base, dir: 'f', only: 'head' }); if (bubble && a === 1) { const r = 9 + 15 * (.5 + .5 * Math.sin(t * 1.6 + p.x)); x.translate(16, -(R.foot - R.neck) - 34); x.beginPath(); x.arc(r * .8, r * .5, r, 0, TAU); x.fillStyle = 'rgba(214,240,255,.72)'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#6f9fc9'; x.stroke(); x.beginPath(); x.arc(r * .5, r * .15, r * .22, 0, TAU); x.fillStyle = '#fff'; x.fill(); } });
+  if (hold) trunk(() => { x.translate(-6, 24);  figure(x, look, { ...base, only: 'arm' }); });
+  if (a === 1 && !drowsy && !bubble) for (let i = 0; i < 3; i++) { const z = (t * .3 + i / 3) % 1; x.save(); x.globalAlpha *= Math.min(1, z * 5, (1 - z) * 3); x.translate(neck[0] + 46 + z * 62 + Math.sin(z * 7) * 7, -205 - z * 135); x.rotate(.12); x.font = `700 ${26 + z * 34}px Mali, Anuphan, sans-serif`; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = '#4b4a7d'; x.fillStyle = '#e6ecff'; x.strokeText('Z', 0, 0); x.fillText('Z', 0, 0); x.restore(); }
+  if (a === 1 && drowsy && !up) { x.lineWidth = 6; x.lineCap = 'round'; x.strokeStyle = '#4b4a7d'; for (const k of [0, 1, 2]) { const b = -1.15 + k * .38; x.beginPath(); x.moveTo(neck[0] + 48 + Math.cos(b) * 34, -212 + Math.sin(b) * 34); x.lineTo(neck[0] + 48 + Math.cos(b) * 54, -212 + Math.sin(b) * 54); x.stroke(); } }
+  x.restore();
+}
 function drawPerson(x, p, t) {
   const j = p.pose === 'spin' ? leap(p) : null, s = sizeOf(p), q = { dir: p.dir, flip: p.flip, walk: p.walk, step: p.step, act: p.pose, k: p.k, t: t + p.x * .01, blink: p.blink, look: p.eye, warm: p.deep, tilt: Math.sin(t * .7 + p.x) * .03 - p.nod, drag: p.drag, airy: p.airy, small: s * (p.z ? 1 : view.s) < .36 }, up = (Math.sin(p.hop * Math.PI) ** 2 * 34 + p.up) * s, sq = p.sq + (j ? j.sq : 0), foot = RIG[p.look.g].foot;
-  // Lying down: tipped over to the side, head on a pillow, eyes closed, breathing slowly.
-  const lie = p.pose === 'lie' ? clamp(p.k, 0, 1) : 0, wide = 1 + lie * 2; if (lie) { q.act = ''; q.k = 0; q.tilt *= 1 - lie; q.blink = Math.max(q.blink, clamp(lie * 2 - .8, 0, 1)); }
-  const body = () => { if (!lie) return figure(x, p.look, q); x.save(); x.translate(lie * foot * .5, -lie * 74); if (lie > .5) { x.save(); x.globalAlpha *= lie * 2 - 1; x.translate(-foot * .72, 44); x.beginPath(); x.moveTo(-92, -8); x.bezierCurveTo(-104, -46, 96, -46, 88, -8); x.bezierCurveTo(98, 36, -100, 36, -92, -8); x.fillStyle = '#fff6fb'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#d9a9c4'; x.stroke(); x.restore(); } x.rotate(-lie * Math.PI / 2); const b = Math.sin(t * 1.5 + p.x) * .012 * lie; x.scale(1 + b, 1); figure(x, p.look, q); x.restore(); };
+  const lie = p.lay, over = ease(lie, .35, .95), wide = 1 + over * 1.9, body = () => { if (lie) nap(x, p, q, t); else figure(x, p.look, q); };
   if (j) { q.dir = j.dir; q.flip = j.flip; q.act = 'wave'; q.k = j.arm; }
-  x.save(); x.translate(p.x, p.y - up);
+  x.save(); x.translate(p.x + (p.slide || 0), p.y - up);
   // On a rock the legs hang down in front.
-  const w = p.sink; x.translate(0, p.on && p.pose === 'sit' ? 74 * clamp(p.k, 0, 1.05) * s : 0); x.scale(s * (1 + sq), s * (1 - sq)); const down = w * (1 - lie * .8) * (lerp(foot - RIG[p.look.g].wet[0], foot - RIG[p.look.g].wet[1], p.deep) + Math.sin(t * 1.7 + p.x) * 3), lift = up / s;
+  const w = p.sink; x.translate(0, p.on && p.pose === 'sit' ? 74 * clamp(p.k, 0, 1.05) * s : 0); x.scale(s * (1 + sq), s * (1 - sq)); const down = w * (1 - over * .8) * (lerp(foot - RIG[p.look.g].wet[0], foot - RIG[p.look.g].wet[1], p.deep) + Math.sin(t * 1.7 + p.x) * 3), lift = up / s;
   if (w < 1) { x.globalAlpha = 1 - w; x.fillStyle = 'rgba(10,8,24,.38)'; x.beginPath(); x.ellipse(0, 2 + lift - (p.on && p.pose === 'sit' ? 74 * clamp(p.k, 0, 1) : 0), 84 * wide, 20, 0, 0, TAU); x.fill(); x.globalAlpha = 1; }
   if (w > 0) {
     // The body stands lower than the surface: clip there, and let a little show through the water.
@@ -226,15 +246,12 @@ function drawPerson(x, p, t) {
     x.translate(0, lift); for (let i = 0; i < 3; i++) { const r = (t * .4 + i / 3) % 1; x.globalAlpha = (1 - r) * .55 * w; x.strokeStyle = '#dff8ff'; x.lineWidth = 4; x.beginPath(); x.ellipse(0, 2, 66 * wide + r * 76, 17 + r * 20, 0, 0, TAU); x.stroke(); }
     x.globalAlpha = .5 * w; x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.ellipse(0, 1, 60 * wide, 13, 0, .1, Math.PI - .1); x.stroke();
   } else body();
-  if (lie > .9) for (let i = 0; i < 3; i++) { // Z after Z rises from the head
-    const a = (t * .32 + i / 3) % 1; x.save(); x.globalAlpha = Math.min(1, a * 5, (1 - a) * 3); x.translate(-foot * .36 - 50 - a * 46 + Math.sin(a * 7) * 9, down - 170 - a * 130); x.rotate(-.2); x.font = `700 ${34 + a * 34}px Mali, Anuphan, sans-serif`; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = '#4b4a7d'; x.fillStyle = '#e6ecff'; x.strokeText('Z', 0, 0); x.fillText('Z', 0, 0); x.restore();
-  }
   if (p.pose === 'six' && p.k > .3) for (const m of [-1, 1]) { // a 6 and a 7 ride on the two hands
     const y = down - 268 - m * Math.sin(q.t * 7.5) * 52; x.save(); x.globalAlpha = Math.min(1, (p.k - .3) * 2); x.font = '700 74px Mali, Anuphan, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = 13; x.strokeStyle = '#4a2a08'; x.fillStyle = m < 0 ? '#ffe27a' : '#ff9fc6'; x.strokeText(m < 0 ? '6' : '7', m * 172, y); x.fillText(m < 0 ? '6' : '7', m * 172, y); x.restore();
   }
   x.restore();
 }
-const headY = p => { const R = RIG[p.look.g], f = R.foot, s = sizeOf(p); return p.y - s * p.up + (p.on && p.pose === 'sit' ? 74 * p.k * s : 0) - s * lerp(f - 8 - (p.pose === 'sit' ? R.sit * p.k : p.pose === 'lie' ? (f - 190) * clamp(p.k, 0, 1) : 0), lerp(...R.wet, p.deep) - 10, p.sink) - (Outfit.halo(p.look.w) ? 62 * s : 0); };
+const headY = p => { const R = RIG[p.look.g], f = R.foot, s = sizeOf(p); return p.y - s * p.up + (p.on && p.pose === 'sit' ? 74 * p.k * s : 0) - s * lerp(f - 8 - (p.pose === 'sit' ? R.sit * p.k : p.lay ? (f - 215) * ease(p.lay, .35, .95) + R.sit * ease(p.lay, 0, .35) * (1 - ease(p.lay, .35, .95)) : 0), lerp(...R.wet, p.deep) - 10, p.sink) - (Outfit.halo(p.look.w) ? 62 * s : 0); };
 
 /* ---------- the picture ---------- */
 const cv = $('#spaView'), ctx = cv.getContext('2d', { alpha: false }), LAMPS = [[247, 103, 62], [407, 182, 46], [554, 222, 38], [698, 248, 32], [796, 251, 28], [1157, 185, 74], [1330, 215, 48], [212, 390, 60], [275, 690, 130], [1025, 425, 46], [1367, 450, 46], [1430, 440, 30], [960, 335, 54]].map(l => l.map(v => v * K)), flies = [], puffs = [], petals = [], snow = [];
@@ -343,8 +360,8 @@ function hear(m) {
   if (Math.hypot(e[0] - m.e[0], e[1] - m.e[1]) > 14 || seat !== (p.path.length ? Math.max(0, e[2] || 0) : p.on)) {
     if (Math.hypot(p.x - m.x, p.y - m.y) > 260) { if (there) perchOn(p, seat); else { [p.x, p.y] = nearest(m.x, m.y); Object.assign(p, { on: 0, leap: null, jump: 0, gy: 0, low: 0, wet: kind(p.x, p.y) === 2 ? 1 : 0 }); } } if (!there || p.on !== seat) go(p, ...m.e, seat);
   }
-  const known = ['wave', 'dance', 'six', 'spin', 'sit', 'lie'].includes(m.a); p.next = known && p.path.length ? m.a : ''; // still walking here: the pose begins on arrival
-  if (known ? p.act !== m.a && !p.path.length && !(p.did === m.a && performance.now() / 1000 - p.didAt < 2) : false) act(p, m.a); else if (!m.a && p.act === 'sit' && !p.on) p.act = '';
+  const known = ['wave', 'dance', 'six', 'spin', 'sit'].includes(m.a) || lies(m.a); p.next = known && p.path.length ? m.a : ''; // still walking here: the pose begins on arrival
+  if (known ? p.act !== m.a && !p.path.length && !(p.did === m.a && performance.now() / 1000 - p.didAt < 2) : false) act(p, m.a); else if (!m.a && (p.act === 'sit' && !p.on || lies(p.act))) p.act = '';
 }
 function speak(p, s) { p.say = s; p.sayEnd = performance.now() + 4000 + s.length * 60; const e = el('p', ''); e.append(el('b', p.gold, p.n + ' '), s); const l = $('#spaLog'); l.append(e); while (l.children.length > 40) l.firstChild.remove(); l.scrollTop = l.scrollHeight; if (p !== me) app.beep(700); }
 function note(s) { const l = $('#spaLog'); l.append(el('p', 'n', s)); while (l.children.length > 40) l.firstChild.remove(); l.scrollTop = l.scrollHeight; }
@@ -366,7 +383,7 @@ function enter() { if (!look) return edit(true); app.show('spa'); start(); }
 function hud() { if (!me) return; const [lv, gold, xp, need, gem, tk] = app.rank(); me.lv = lv; me.gold = gold; me.n = app.name(); $('#spaMe').src = app.pic(); $('#spaLv').textContent = `Lv.${lv}`; $('#spaXp').textContent = `${xp} / ${need}`; $('#spaBar i').style.width = xp / need * 100 + '%'; $('#spaGem').textContent = gem.toLocaleString('en'); $('#spaTk').textContent = tk; }
 cv.addEventListener('click', e => {
   if (!on) return; if (document.body.classList.contains('clean')) return document.body.classList.remove('clean'); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / view.s + view.x, y = (e.clientY - r.top) / view.s + view.y;
-  const hit = [...all.values()].sort((a, b) => b.y - a.y).find(p => Math.abs(p.x - x) < (p.pose === 'lie' ? 270 : 90) * sizeOf(p) && y < p.y && y > headY(p)); $('#spaWho').hidden = true; if (hit) return card(hit);
+  const hit = [...all.values()].sort((a, b) => b.y - a.y).find(p => Math.abs(p.x - x) < (p.lay > .5 ? 270 : 90) * sizeOf(p) && y < p.y && y > headY(p)); $('#spaWho').hidden = true; if (hit) return card(hit);
   const rock = ROCKS.find(q => inside(q.p, x, y)); // a rock: climb it and sit down, if there is room
   if (rock) {
     const taken = new Set([...all.values()].map(p => p.path.length ? p.path[p.path.length - 1][2] : p.on)), free = SEATS.map((s, i) => [s, i + 1]).filter(([s, i]) => s.r === rock && !taken.has(i)).sort((a, b) => Math.abs(a[0].x - x) - Math.abs(b[0].x - x))[0];
@@ -380,7 +397,10 @@ let ring = null;
 function card(p) { const c = $('#spaWho'), b = el('button', '', muted.has(p.c) ? 'เลิกซ่อนข้อความ' : 'ซ่อนข้อความ'), h = el('button', 'go', 'ทักทาย'); b.type = h.type = 'button'; b.addEventListener('click', () => { muted.has(p.c) ? muted.delete(p.c) : muted.add(p.c); c.hidden = true; }); h.addEventListener('click', () => { c.hidden = true; if (!me.leap) { me.path = []; act(me, 'wave'); } sayIt(`สวัสดี ${p.n}`); tell(); }); c.replaceChildren(el('b', p.gold, `${p.n} · Lv ${p.lv}`), h, b); c.hidden = false; }
 function sayIt(s) { s = text(s, 100); if (!s) return; speak(me, s); Net.pub(T, { t: 'c', f: cid, x: s }); }
 $('#spaForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#spaMsg'); sayIt(i.value); i.value = ''; });
-document.querySelectorAll('#spaActs [data-act]').forEach(b => b.addEventListener('click', () => { if (!on || me.leap) return; const a = b.dataset.act; me.path = []; if (me.wet && a === 'sit') return app.toast('แช่น้ำอยู่แล้ว นั่งสบาย ๆ ได้เลย'); me.dir = 'f'; me.act === a ? me.act = '' : act(me, a); tell(); }));
+const naps = open => { $('#spaLs').hidden = !open; $('#spaLie').setAttribute('aria-expanded', open); };
+$('#spaLs').replaceChildren(...NAPS.map((n, i) => { const b = el('button', '', n); b.type = 'button'; b.dataset.act = 'lie' + (i + 1); b.setAttribute('aria-label', 'นอน' + n); return b; }));
+$('#spaLie').addEventListener('click', () => { if (on && lies(me.act)) { me.act = ''; naps(false); return tell(); } naps($('#spaLs').hidden); });
+document.querySelectorAll('#spaActs [data-act]').forEach(b => b.addEventListener('click', () => { if (!on || me.leap) return; naps(false); const a = b.dataset.act; me.path = []; if (me.wet && a === 'sit') return app.toast('แช่น้ำอยู่แล้ว นั่งสบาย ๆ ได้เลย'); me.dir = 'f'; me.act === a ? me.act = '' : act(me, a); tell(); }));
 $('#spaDress').addEventListener('click', () => edit(false)); $('#spaBack').addEventListener('click', () => app.home()); $('#spaHome').addEventListener('click', () => app.first()); $('#spaLuck').addEventListener('click', () => app.luck()); $('#spaGacha').addEventListener('click', () => app.hairBox());
 $('#spaHide').addEventListener('click', () => { document.body.classList.add('clean'); app.toast('แตะจอเพื่อแสดงปุ่มอีกครั้ง'); });
 const AIR = [['eve', 'ยามเย็น'], ['night', 'กลางคืน มีหิ่งห้อย'], ['snow', 'หิมะตก'], ['day', 'กลางวัน']]; air = app.store('localStorage', 'bc-air') || 'eve'; if (!AIR.some(a => a[0] === air)) air = 'eve';
@@ -436,5 +456,5 @@ async function face() {
 // For the gacha: her with hairstyle n, or whoever is played with wings n, and trying one on.
 function model(x, n, t) { const robe = Frames.HAIR.slot(n) === 7, wing = Frames.HAIR.wing(n), man = Frames.HAIR.man(n), l = look && (wing || look.g === (man ? 'm' : 'f')) ? look : { g: man ? 'm' : 'f', h: 0, k: 0, s: 0, p: 0, a: 0, w: 0 }; x.fillStyle = 'rgba(20,10,50,.35)'; x.beginPath(); x.ellipse(0, 0, 105, 18, 0, 0, TAU); x.fill(); figure(x, { ...l, a: 0, w: robe ? [...(l.w ? [l.w[0] || (man ? 0 : 3), ...l.w.slice(1, 6)] : [man ? 0 : 3, 6, 2, 3, 2, 0]), 0, n - Frames.HAIR.base(n)] : wing ? [...(l.w ? l.w.slice(0, 6) : ZERO.slice(0, 6)), n - Frames.HAIR.WING] : (l.w ? l.w.slice(0, 6) : [0, 3, 6, 2, 3, 2]).map((v, i) => i === Frames.HAIR.slot(n) ? n - Frames.HAIR.base(n) : v) }, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .04 }); }
 async function tryHair(n) { if (!dlg.open) await edit(false); if (!dlg.open) return; if (Frames.HAIR.wing(n)) { tab = 6; draft.w[6] = n - Frames.HAIR.WING; } else if (Frames.HAIR.slot(n) === 7) { toGender(Frames.HAIR.man(n) ? 'm' : 'f'); tab = 7; draft.w[7] = n - Frames.HAIR.base(n); } else { const man = Frames.HAIR.man(n); toGender(man ? 'm' : 'f'); tab = Frames.HAIR.slot(n); draft.w[tab] = n - Frames.HAIR.base(n); } Outfit.ready(draft.g, draft.w); choices(); $('#ct' + tab).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-return { enter, stop, plaque, hud, edit, face, model, ready, tryHair, chars, person, live, drawPerson, headY, act, cleanLook, dress: l => Outfit.ready(l.g, l.w), refit: () => { if (dlg.open) choices(); }, on: () => on, look: () => look, test: { jam, figure, ready, view: () => view, route, kind, nearest, size, SEATS, go, perchOn, me: () => me, all } };
+return { enter, stop, plaque, NAPS, lies, hud, edit, face, model, ready, tryHair, chars, person, live, drawPerson, headY, act, cleanLook, dress: l => Outfit.ready(l.g, l.w), refit: () => { if (dlg.open) choices(); }, on: () => on, look: () => look, test: { jam, figure, ready, view: () => view, route, kind, nearest, size, SEATS, go, perchOn, me: () => me, all } };
 };
