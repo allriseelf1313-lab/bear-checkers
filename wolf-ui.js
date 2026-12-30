@@ -5,24 +5,24 @@ const WolfGame = app => {
 const { $, el, img, src, cid, beep, toast, bearSay, pose, store } = app;
 const note = t => app.had(t) || app.note(t); // a reload must not repeat the news
 const R = Wolf.ROLES, own = Object.hasOwn, ID = /^[0-9a-f]{12}$/;
-const TALKS = [60, 90, 150, 240], BOTS = [['ถั่วแดง', 'p5'], ['ส้มจี๊ด', 'p6'], ['ปุยฝ้าย', 'p3'], ['น้ำผึ้ง', 'p2'], ['ข้าวตัง', 'p8'], ['หมูตุ๋น', 'p9'], ['ลูกพีช', 'p1'], ['โกโก้', 'p7'], ['ปีกแก้ว', 'p4'], ['ก้อนเมฆ', 'p0']];
-let room = null, H = null, V = null, P = null, B = null, cfg = { talk: 90, bots: 0, r: null }, joined = 1, chosen = [], rescue = '', pend = null, hide = false, closed = '';
+const TALKS = [40, 60, 90, 150], BOTS = [['ถั่วแดง', 'p5'], ['ส้มจี๊ด', 'p6'], ['ปุยฝ้าย', 'p3'], ['น้ำผึ้ง', 'p2'], ['ข้าวตัง', 'p8'], ['หมูตุ๋น', 'p9'], ['ลูกพีช', 'p1'], ['โกโก้', 'p7'], ['ปีกแก้ว', 'p4'], ['ก้อนเมฆ', 'p0']];
+let room = null, H = null, V = null, P = null, B = null, cfg = { talk: 40, bots: 0, r: null }, joined = 1, chosen = [], rescue = '', pend = null, hide = false, closed = '';
 let heardPub = 0, asked = 0, sent = {}, told = new Set(), got = new Set(), pics = new Map(), pair = null, secret = new Map(), copyT = 0, enterAt = 0;
 
 /* ---------- pictures ---------- */
-const HEAD = '<path d="M4 3l5 4h6l5-4 0 9-3 5-5 4-5-4-3-5z"/><path d="M8 11l2 1M16 11l-2 1M11 16h2" stroke="#fff" stroke-width="1.600"/>';
-const ICON = {
-  villager: '<path d="M3 13q9-4 18 0-9 4-18 0zM7 12q0-8 5-8t5 8z"/><path d="M8 19q4 2 8 0" fill="none"/>', seer: '<path d="M2 12q10-13 20 0-10 13-20 0z"/><circle cx="12" cy="12" r="3.500" fill="#fff"/>',
-  guard: '<path d="M12 2l8 3v7q0 7-8 10-8-3-8-10V5z"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/>', witch: '<path d="M9 3h6v5l5 10q1 3-2 3H6q-3 0-2-3L9 8z"/><path d="M7 15h10" stroke="#fff" stroke-width="2"/>',
-  hunter: '<circle cx="12" cy="12" r="7" fill="none" stroke-width="2.500"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke-width="2.500"/>', mayor: '<path d="M12 2l3 6.500 7 .8-5 5 1.300 7L12 18l-6.300 3.300 1.300-7-5-5 7-.8z"/>',
-  prince: '<path d="M3 19 2 7l6 5 4-8 4 8 6-5-1 12z"/>', cupid: '<path d="M12 21C-3 11 4 1 12 7c8-6 15 4 0 14z"/>', aura: '<path d="M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z"/>',
-  apprentice: '<path d="M2 12q10-13 20 0-10 13-20 0z" fill="none" stroke-width="2.200"/><circle cx="12" cy="12" r="3"/>', spell: '<path d="M3 4h18v12H11l-5 5v-5H3z"/><path d="M8 7l8 6M16 7l-8 6" stroke="#fff" stroke-width="2"/>',
-  lycan: '<path d="M4 3l5 4h3v14l-5-4-3-5z"/><path d="M12 7h3l5-4v9l-3 5-5 4" fill="none" stroke-width="1.800"/>', cursed: '<path d="M4 4h16q0 8-3 8l-2 8-3-8-3 8-2-8Q4 12 4 4z"/>', wolf: HEAD, cub: `<g transform="translate(4 5) scale(.68)">${HEAD}</g>`,
-  minion: '<ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="10" r="2.500"/><circle cx="10" cy="5.500" r="2.500"/><circle cx="15" cy="5.500" r="2.500"/><circle cx="19" cy="10" r="2.500"/>', sorcerer: '<circle cx="12" cy="10" r="8"/><path d="M6 21h12l-2-4H8z"/><path d="M8 9q1-3 4-3" stroke="#fff" stroke-width="2" fill="none"/>',
-  tanner: '<path d="M12 2q8 10 8 14a8 7 0 0 1-16 0q0-4 8-14z"/><path d="M9 18q3-3 6 0M9 13v1M15 13v1" stroke="#fff" stroke-width="1.800" fill="none"/>'
-};
+const PICS = Object.keys(R); // home/roles.webp: 6 across, 3 down, in the order of the roles
 const SIDE = { v: 'ฝ่ายชาวบ้าน', w: 'ฝ่ายหมาป่า', o: 'เล่นคนเดียว' };
-const badge = (r, cls = '') => { const s = el('span', `ro t-${R[r].t} ${cls}`); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">${ICON[r]}</svg>`; return s; };
+const art = (e, r) => { const i = PICS.indexOf(r); e.style.backgroundPosition = `${i % 6 * 20}% ${(i / 6 | 0) * 50}%`; return e; };
+const badge = (r, cls = '') => art(el('span', `ro t-${R[r].t} ${cls}`), r);
+// The role as a playing card: the picture, the name in large letters, whose side it is on, and with `full` what it does.
+const card = (r, full) => { const c = el('div', `rc t-${R[r].t}`), n = el('div', 'nm'); n.append(el('b', '', R[r].n), el('small', '', R[r].en)); c.append(art(el('i'), r), n, el('span', 'sd', SIDE[R[r].t])); if (full) c.append(el('p', '', R[r].d)); return c; };
+// Shows it large in the middle. Dealt: it lies face down, turns over and goes by itself, never in the way of a tap; tapped open: it stays until the next tap.
+let dealt = '', showT = 0;
+function show(r, deal) {
+  const old = $('#wCard'); if (old) old.remove(); clearTimeout(showT); const o = el('div', deal ? 'deal' : ''), f = el('div', 'flip'), back = el('div', 'rc back'); o.id = 'wCard'; back.append(el('i')); f.append(card(r, true), ...(deal ? [back] : [])); o.append(f);
+  $('#village').append(o); const go = () => { clearTimeout(showT); o.classList.add('bye'); setTimeout(() => o.remove(), 300); };
+  if (deal) { beep(262, 330, 392); showT = setTimeout(go, 5200); } else { o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', R[r].n); o.addEventListener('click', go); o.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); go(); } }); o.focus({ preventScroll: true }); }
+}
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2a10 10 0 1 0 7 14A9 9 0 0 1 15 2z" fill="#ffe27a"/></svg>', SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ffc22e"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2" stroke="#ffc22e" stroke-width="2.500" stroke-linecap="round"/></svg>';
 
 /* ---------- who is here ---------- */
@@ -203,13 +203,15 @@ function game(g) {
     const x = el('div'); x.append(el('h2', '', end ? winText(g) : TITLE[g.ph] + (g.ph === 'n0' ? '' : ` ${['night', 'witch'].includes(g.ph) ? 'คืน' : 'วัน'}ที่ ${g.n}`)), el('p', '', end ? 'เปิดบทบาทของทุกคนแล้ว' : `เหลือ ${g.pl.filter(q => q.l).length} จาก ${g.pl.length} คน`)); const c = el('strong', ''); c.id = 'wClock'; return [i, x, c];
   });
   const role = P && P.id === g.id ? P.role : p?.r;
+  if (role && p?.l && g.ph === 'n0' && dealt !== g.id && !hide) { dealt = g.id; show(role, true); }
   put('#wRole', [g.id, role, hide, P?.info.join('|'), P?.love, p?.l, !!p].join(), () => {
     if (!p) return el('p', 'fine', 'คุณกำลังดูเกมนี้อยู่ เล่นได้ในเกมถัดไป'); if (!role) return el('p', 'fine', 'กำลังรับบทบาท…');
     if (hide) { const b = btn('แตะเพื่อดูบทบาทของคุณ', 'peek', () => { hide = false; render(); }); return b; }
-    const x = el('div'), h = el('b', '', R[role].n); h.append(el('small', `t-${R[role].t}`, SIDE[R[role].t])); x.append(h, el('p', '', R[role].d));
+    const x = el('div'), h = el('b', '', R[role].n); x.append(h, el('small', `sd t-${R[role].t}`, SIDE[R[role].t]), el('p', '', R[role].d));
     if (P?.love) x.append(el('p', 'love', `คู่รักของคุณคือ ${who(P.love).n}`));
     const info = (P?.info || []).filter(s => /^คืนที่/.test(s)).slice(-4); if (info.length) { const u = el('ul'); info.forEach(s => u.append(el('li', '', s))); x.append(u); }
-    return [badge(role, 'lg'), x, btn('ซ่อน', '', () => { hide = true; render(); })];
+    const big = badge(role, 'lg'), b = el('button', 'cd'); b.type = 'button'; b.title = 'ดูการ์ดใหญ่'; b.setAttribute('aria-label', `ดูการ์ด ${R[role].n}`); b.append(big); b.addEventListener('click', () => show(role));
+    return [b, x, btn('ซ่อน', '', () => { hide = true; $('#wCard')?.remove(); render(); })];
   });
   folk(g, d);
   put('#wDo', [g.id, g.ph, g.n, d?.k, chosen.join(), rescue, !!pend, JSON.stringify(P?.did), g.skip, g.hunt, p?.l, g.hush, end].join(), () => deed(g, d, p, end));
@@ -272,7 +274,7 @@ function lobby() {
   });
 }
 const tell = k => toast(`${R[k].n}: ${R[k].d}`);
-function book() { $('#wBook').replaceChildren(...['v', 'w', 'o'].flatMap(t => [el('h3', '', SIDE[t]), ...Object.values(R).filter(r => r.t === t).map(r => { const e = el('div', 'bk'), x = el('div'); x.append(el('b', '', `${r.n} (${r.en})`), el('p', '', r.d)); e.append(badge(Object.keys(R).find(k => R[k] === r)), x); return e; })])); $('#dBook').showModal(); }
+function book() { $('#wBook').replaceChildren(...['v', 'w', 'o'].flatMap(t => [el('h3', `sd t-${t}`, SIDE[t]), ...Object.values(R).filter(r => r.t === t).map(r => { const e = el('div', 'bk'), x = el('div'); x.append(el('b', '', r.n), ' ', el('small', '', r.en), el('p', '', r.d)); e.append(badge(PICS.find(k => R[k] === r), 'xl'), x); return e; })])); $('#dBook').showModal(); }
 
 /* ---------- running ---------- */
 function beat() {
@@ -297,7 +299,7 @@ return {
   tag(c) { const p = G()?.pl.find(x => x.c === c); return p ? p.l ? 'ผู้เล่น' : 'ตายแล้ว' : on() ? 'ผู้ชม' : 'อยู่ในห้องรอ'; },
   prepare: ready,
   open(r, bots) {
-    room = r; H = V = P = B = pend = null; joined = r.born; chosen = []; rescue = ''; closed = ''; sent = {}; memo.clear(); cfg = { talk: r.info.local ? 60 : 90, bots: bots || 0, r: null };
+    room = r; H = V = P = B = pend = null; joined = r.born; chosen = []; rescue = ''; closed = ''; sent = {}; memo.clear(); cfg = { talk: 40, bots: bots || 0, r: null };
     const s = store('sessionStorage', 'bc-wolf'); if (s && s.id === r.info.id && s.G) take(s, s.term, s.q + 5); render();
   },
   close() { if (H && !local()) copy(); room = H = V = P = B = null; store('sessionStorage', 'bc-wolf', null); document.body.dataset.night = 0; memo.clear(); $('#msg').disabled = false; $('#msg').placeholder = 'พิมพ์ข้อความ'; }
