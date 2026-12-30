@@ -8,7 +8,7 @@
 <div id="in" hidden><div class="box" id="sum"></div><button id="dl">โหลดไฟล์ Excel</button><p>สลิปเข้ามาเมื่อเปิดหน้านี้ หรือเปิดเว็บเกมในเครื่องนี้ ยอดเงินอ่านจากรูปสลิป ไม่ได้เช็กกับธนาคาร เทียบกับแอปธนาคารอีกครั้ง ถ้าไม่ตรงกด "แก้ยอด" อันดับ Top spender และคูปองของผู้เล่นจะปรับตาม</p><p id="off" hidden><span></span> <button class="fx">คืนทุกคนกลับเข้าอันดับ</button></p><ul id="list"></ul><p id="none">ยังไม่มีสลิปเข้ามา</p></div></main>
 <dialog id="big"><img alt="สลิปขนาดใหญ่"><form method="dialog"><button>ปิด</button></form></dialog>
 <dialog id="fx"><form method="dialog"><h2>แก้ยอดเงิน</h2><label for="fxN">ยอดที่เข้าจริง (บาท) ใส่ 0 ถ้าไม่มีเงินเข้า</label><input id="fxN" type="number" min="0" max="5000" step="1" inputmode="numeric" required><p>คูปองของผู้เล่นจะปรับตามยอดนี้เมื่อเปิดเว็บ</p><button value="ok">บันทึก</button> <button class="fx" formnovalidate value="">ยกเลิก</button></form></dialog>
-<script src="mqtt.min.js"></script><script src="net.js?v=20261230-28"></script><script src="pay.js?v=20261230-28"></script><script src="owner.js?v=20261230-28"></script>
+<script src="mqtt.min.js"></script><script src="net.js?v=20261230-29"></script><script src="pay.js?v=20261230-29"></script><script src="owner.js?v=20261230-29"></script>
 <script>
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, num = n => n.toLocaleString('en');
 let fixing = null;

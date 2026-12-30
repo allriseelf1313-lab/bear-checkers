@@ -4,7 +4,8 @@
 // Characters are drawn and moved by spa.js; this file only holds the strip of ground. Places travel as 0..1000 across and 0..100 in depth.
 const Yard = app => {
   const { $, el, cid, spa, send } = app, mid = $('#mid'), box = $('#yardBox'), cv = $('#yard'), x = cv.getContext('2d'), row = $('#yardActs'), all = new Map(), MAX = 16;
-  const ACTS = [['wave', 'ทักทาย'], ['dance', 'เต้น'], ['six', '67'], ['spin', 'หมุน'], ['samba', 'บราซิล'], ['sit', 'นั่ง']], KNOWN = ACTS.map(a => a[0]), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ACTS = [['wave', 'ทักทาย'], ['dance', 'เต้น'], ['six', '67'], ['spin', 'หมุน'], ['sit', 'นั่ง'], ['lie', 'นอน']], KNOWN = ACTS.map(a => a[0]), rests = a => a === 'sit' || a === 'lie', // poses that are kept until something else is done
+    clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let host = null, me = null, at = '', w = 0, h = 0, size = .17, deep = 34, ratio = 1, on = false, art = false, last = 0, look = 0, sentT = 0, sentAt = 0, spot = [500, 50], walked = app.store('localStorage', 'bc-yard') === 1;
   const X = v => 30 + v / 1000 * Math.max(1, w - 60), Y = d => h - 5 - deep + d / 100 * deep, unX = p => clamp(Math.round((p - 30) / Math.max(1, w - 60) * 1000), 0, 1000), unY = p => clamp(Math.round((p - h + 5 + deep) / deep * 100), 0, 100);
 
@@ -29,10 +30,10 @@ const Yard = app => {
 
   /* what the others are told: my look and where I am going */
   const clean = m => { if (!m || typeof m !== 'object') return null; const c = spa.cleanLook(m.c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; return c && ok(m.x, 1000) && ok(m.y, 100) ? { c, x: m.x, y: m.y, a: KNOWN.includes(m.a) ? m.a : '' } : null; };
-  const self = () => spa.look() ? { c: spa.look(), x: spot[0], y: spot[1], a: me?.act === 'sit' || me?.next === 'sit' ? 'sit' : '' } : null;
+  const self = () => spa.look() ? { c: spa.look(), x: spot[0], y: spot[1], a: rests(me?.next) ? me.next : rests(me?.act) ? me.act : '' } : null;
   function tell(a = '') { clearTimeout(sentT); const wait = 350 - (Date.now() - sentAt); if (wait > 0) { sentT = setTimeout(() => tell(a), wait); return; } sentAt = Date.now(); send({ t: 'go', x: spot[0], y: spot[1], a }); }
   function hear(c, m) { const p = all.get(c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; if (p && w && ok(m.x, 1000) && ok(m.y, 100)) go(p, m.x, m.y, KNOWN.includes(m.a) ? m.a : ''); }
-  function go(p, a, b, act) { if (Math.abs(p.to[0] - a) > 2 || Math.abs(p.to[1] - b) > 2) walk(p, [a, b], act); else if (act) { if (p.path.length) p.next = act; else if (p.act !== act) spa.act(p, act); } else if (p.act === 'sit') p.act = ''; }
+  function go(p, a, b, act) { if (Math.abs(p.to[0] - a) > 2 || Math.abs(p.to[1] - b) > 2) walk(p, [a, b], act); else if (act) { if (p.path.length) p.next = act; else if (p.act !== act) spa.act(p, act); } else if (rests(p.act)) p.act = ''; }
 
   // Who is here now, taken from the room twice a second.
   function gather() {
@@ -42,8 +43,8 @@ const Yard = app => {
     if (me) { me.n = app.name(); me.gold = app.gold(); if (!walked && !me.say) { me.say = 'แตะพื้นเพื่อเดิน'; me.sayEnd = Infinity; } }
     const here = app.members().filter(m => m.w).slice(0, MAX - 1), ids = new Set(here.map(m => m.c)); for (const k of all.keys()) if (!ids.has(k)) all.delete(k);
     for (const m of here) {
-      let p = all.get(m.c); if (!p) { p = join(m.c, m.n, m.w.c, [m.w.x, m.w.y]); p.src = m.w; all.set(m.c, p); load(p.look); if (m.w.a === 'sit') spa.act(p, 'sit'); }
-      p.n = m.n; p.gold = m.gold; if (p.src !== m.w) { p.src = m.w; if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || p.act === 'sit' || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
+      let p = all.get(m.c); if (!p) { p = join(m.c, m.n, m.w.c, [m.w.x, m.w.y]); p.src = m.w; all.set(m.c, p); load(p.look); if (rests(m.w.a)) spa.act(p, m.w.a); }
+      p.n = m.n; p.gold = m.gold; if (p.src !== m.w) { p.src = m.w; if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || rests(p.act) || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
     }
   }
   const load = l => spa.dress(l);
@@ -78,7 +79,7 @@ const Yard = app => {
   for (const e of [mid, ...document.querySelectorAll('main .lane')]) e.addEventListener('click', tap);
   $('#yardAct').addEventListener('click', () => { if (!spa.look()) return spa.edit(false, () => { gather(); app.push(); }); row.hidden = !row.hidden; $('#yardAct').setAttribute('aria-expanded', !row.hidden); });
   $('#yardAct').addEventListener('keydown', e => { const d = { ArrowLeft: -120, ArrowRight: 120 }[e.key]; if (d && me) { e.preventDefault(); step(clamp(spot[0] + d, 0, 1000), spot[1]); } });
-  row.append(...ACTS.map(([a, n]) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; $('#yardAct').setAttribute('aria-expanded', false); if (!me) return; const up = a === 'sit' && me.act === 'sit'; if (me.path.length) me.next = a; else if (up) me.act = ''; else spa.act(me, a); tell(up ? '' : a); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
+  row.append(...ACTS.map(([a, n]) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; $('#yardAct').setAttribute('aria-expanded', false); if (!me) return; const up = rests(a) && me.act === a; if (me.path.length) me.next = a; else if (up) me.act = ''; else spa.act(me, a); tell(up ? '' : a); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
   new ResizeObserver(() => { if (on) settle(); }).observe($('main'));
   return { start, self, clean, hear, moved: () => { if (on) settle(); }, say(c, s) { const p = c === cid ? me : all.get(c); if (p && !/^\[\[/.test(s)) { p.say = s; p.sayEnd = performance.now() + 3500 + s.length * 50; } }, test: { me: () => me, all, spot: () => spot, X, Y } };
 };
