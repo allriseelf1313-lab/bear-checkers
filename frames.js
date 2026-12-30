@@ -93,12 +93,19 @@ const Frames = (() => {
   const BASE = list.filter(f => f.lv < 4).length, order = list.map((f, i) => i).sort((a, b) => list[b].lv - list[a].lv || a - b);
   // What some levels bring besides the usual ticket. frame = a new frame of at least that rank.
   const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
+  // Hairstyles for her that only come from the hair gacha, by their number in the wardrobe: 41 to 60 common, 21 to 40 very rare, 61 to 65 the rarest.
+  const HAIR = { TIER: ['ทั่วไป', 'หายากมาก', 'หายากที่สุด'], ODDS: [94, 5, 1], GEMS: [10, 100, 300], all: Array.from({ length: 45 }, (_, i) => i + 21), of: n => n > 60 ? 2 : n > 40 ? 0 : 1 };
+  function pullHair(s, n = 1, rnd = Math.random) {
+    if (s.tk < n) return null; s.tk -= n;
+    return Array.from({ length: n }, () => { const x = rnd() * 100, t = x < HAIR.ODDS[2] ? 2 : x < HAIR.ODDS[2] + HAIR.ODDS[1] ? 1 : 0, pool = HAIR.all.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
+  }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0 });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {} });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
-    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0 };
+    const hair = {}; for (const n of HAIR.all) if (whole(s.hair?.[n], 1, 1e6, 0)) hair[n] = s.hair[n];
+    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair };
   }
   function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.
@@ -111,8 +118,8 @@ const Frames = (() => {
     s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
   }
   function daily(s, day) { if (s.day === day) return false; s.day = day; s.tk++; return true; }
-  // Soaking in the hot spring: 5 exp every 30 seconds, at most 250 a day, however many tabs are open.
-  const SOAK = { give: 5, every: 30, max: 250 };
+  // Soaking in the hot spring: 5 exp every 30 seconds, at most 1000 a day, however many tabs are open.
+  const SOAK = { give: 5, every: 30, max: 1000 };
   const soakLeft = (s, day) => SOAK.max - (s.sd === day ? s.sn : 0);
   function soak(s, day, now) { if (soakLeft(s, day) <= 0 || Math.abs(now - s.st) < (SOAK.every - 2) * 1000) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give; s.st = now; return gain(s, SOAK.give); }
   function swap(s) { if (s.gem < PRICE) return false; s.gem -= PRICE; s.tk++; return true; }
@@ -128,6 +135,6 @@ const Frames = (() => {
     for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
     return { got, all: complete(s) };
   }
-  return { list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
+  return { HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;
