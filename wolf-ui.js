@@ -2,7 +2,7 @@
 // it runs Wolf (wolf.js), tells everyone the public part, and seals each player's secret with a key
 // only that player and the moderator share. A deputy keeps a sealed copy and takes over if it drops.
 const WolfGame = app => {
-const { $, el, img, src, cid, beep, toast, bearSay, pose, store } = app;
+const { $, el, img, src, cid, beep, toast, store } = app;
 const note = t => app.had(t) || app.note(t); // a reload must not repeat the news
 const R = Wolf.ROLES, own = Object.hasOwn, ID = /^[0-9a-f]{12}$/;
 const TALKS = [40, 60, 90, 150], BOTS = [['ถั่วแดง', 'p5'], ['ส้มจี๊ด', 'p6'], ['ปุยฝ้าย', 'p3'], ['น้ำผึ้ง', 'p2'], ['ข้าวตัง', 'p8'], ['หมูตุ๋น', 'p9'], ['ลูกพีช', 'p1'], ['โกโก้', 'p7'], ['ปีกแก้ว', 'p4'], ['ก้อนเมฆ', 'p0']];
@@ -147,11 +147,11 @@ const NEWS = {
 const line = x => own(NEWS, x.k) ? NEWS[x.k](who(x.c).n) : '';
 function announce(d) {
   for (const x of d.news) { const k = [d.id, d.n, x.k, x.c].join(); if (told.has(k)) continue; told.add(k); const s = line(x); if (s) note(s); }
-  const s = { night: 'ทุกคนหลับตา หมาป่าออกล่าแล้ว', talk: 'เช้าแล้ว ตื่นได้', vote: 'ได้เวลาโหวตแล้ว' }[d.ph]; if (s) { bearSay(s); d.ph === 'night' ? pose('nap', 9000) : pose('stand', 1500); }
+  const s = { night: 'ทุกคนหลับตา หมาป่าออกล่าแล้ว', talk: 'เช้าแล้ว ตื่นได้', vote: 'ได้เวลาโหวตแล้ว' }[d.ph]; if (s) toast(s);
   d.ph === 'night' ? beep(330, 260) : beep(520, 660);
 }
 const winText = d => d.win === 'v' ? 'ฝ่ายชาวบ้านชนะ' : d.win === 'w' ? 'ฝ่ายหมาป่าชนะ' : `${who(d.win.slice(7)).n} ชนะคนเดียวในฐานะยาจก`;
-function ended(d, was) { note(winText(d)); note('เฉลยบทบาท: ' + d.pl.filter(p => p.r).map(p => `${who(p.c).n} คือ${R[p.r].n}`).join(', ')); pose('party', 8000); beep(520, 660, 780, 1040); const p = d.pl.find(x => x.c === cid); if (p && was?.d.id === d.id && was.d.ph !== 'end') app.score(Wolf.won(d, p)); }
+function ended(d, was) { note(winText(d)); note('เฉลยบทบาท: ' + d.pl.filter(p => p.r).map(p => `${who(p.c).n} คือ${R[p.r].n}`).join(', ')); beep(520, 660, 780, 1040); const p = d.pl.find(x => x.c === cid); if (p && was?.d.id === d.id && was.d.ph !== 'end') app.score(Wolf.won(d, p)); }
 
 /* ---------- acting ---------- */
 function act(t, save = '') {

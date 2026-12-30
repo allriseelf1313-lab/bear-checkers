@@ -1,6 +1,6 @@
 // UNO on screen. Dealing and messages are in table.js, the rules in uno.js.
 const UnoGame = app => {
-const { $, el, img, src, cid, beep, toast, bearSay, pose } = app, own = Object.hasOwn, NAME = { r: 'แดง', y: 'เหลือง', g: 'เขียว', b: 'ฟ้า' }, SECS = [10, 15, 20, 30, 60];
+const { $, el, img, src, cid, beep, toast } = app, own = Object.hasOwn, NAME = { r: 'แดง', y: 'เหลือง', g: 'เขียว', b: 'ฟ้า' }, SECS = [10, 15, 20, 30, 60];
 // Each colour also has a shape, so colours are never the only clue.
 const SHAPE = { r: '<path d="M10 17C-1 9 4 2 10 6c6-4 11 3 0 11z"/>', y: '<path d="M10 2l2.500 5.500 5.500.6-4 4 1 6-5-3-5 3 1-6-4-4 5.500-.6z"/>', g: '<path d="M4 16C2 6 9 3 17 3c0 9-4 14-13 13z"/>', b: '<path d="M10 2q7 7 7 11a7 5 0 0 1-14 0q0-4 7-11z"/>' };
 const SIGN = { s: '<circle cx="30" cy="30" r="17"/><path d="M18 42 42 18"/>', r: '<path d="M20 40V20l-8 8M20 20l8 8M40 20v20l-8-8M40 40l8-8"/>' };
@@ -46,8 +46,8 @@ function heard(d, was) {
   if (was && was.v === d.v && was.ph === d.ph) return; const e = d.ev;
   if (!was || was.n !== d.n) picking = null;
   if (!was && d.ph === 'play') { T.note(`เริ่มเกมอูโน่ ${d.pl.length} คน`); return; }
-  if (e.k === 'uno') { bearSay(`${n(e.c)} อูโน่!`); beep(880, 1100); } else if (e.k === 'catch') { T.note(line(e)); beep(400, 300); } else if (e.k === 'left') T.note(line(e)); else if (e.k === 'play') beep(e.hit.length || d.pend ? 300 : 520); else if (e.k !== 'win') beep(400);
-  if (d.ph === 'end' && was?.ph === 'play') { T.note(`${winners(d).map(n).join(' กับ ')} ชนะ ได้ ${d.pts} แต้ม`); pose('party', 7000); beep(520, 660, 780, 1040); if (d.pl.some(p => p.c === cid)) app.score(winners(d).includes(cid)); }
+  if (e.k === 'uno') { toast(`${n(e.c)} อูโน่!`); beep(880, 1100); } else if (e.k === 'catch') { T.note(line(e)); beep(400, 300); } else if (e.k === 'left') T.note(line(e)); else if (e.k === 'play') beep(e.hit.length || d.pend ? 300 : 520); else if (e.k !== 'win') beep(400);
+  if (d.ph === 'end' && was?.ph === 'play') { T.note(`${winners(d).map(n).join(' กับ ')} ชนะ ได้ ${d.pts} แต้ม`); beep(520, 660, 780, 1040); if (d.pl.some(p => p.c === cid)) app.score(winners(d).includes(cid)); }
   else if (d.at === cid && was && was.at !== cid && d.ph === 'play') beep(700, 900);
 }
 const put = (sel, key, make) => { if (memo.get(sel) === key) return; memo.set(sel, key); $(sel).replaceChildren(...[].concat(make()).filter(Boolean)); };

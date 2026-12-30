@@ -17,7 +17,7 @@ const Line = app => {
   const total = s => { let n = num(s.exp); for (let l = 1; l < Math.min(999, num(s.lv)); l++) n += Frames.need(l); return n; };
   const perDay = (b, m, t, d, n) => { const x = m[d] || '', y = t[d] || ''; return x === y ? [x, add(b[d] === x ? b[n] : 0, m[n], t[n])] : x > y ? [x, num(m[n])] : [y, num(t[n])]; };
   function luck(b, m, t) {
-    b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1);
+    b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm', 'ha']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1); o.ha = Math.min(o.ha, Frames.HAIR.SURE - 1);
     let n = Math.max(0, total(t) + total(m) - total({ lv: 1, exp: 0, ...b })), lv = 1; while (lv < 999 && n >= Frames.need(lv)) n -= Frames.need(lv++); o.lv = lv; o.exp = n;
     o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); o.st = Math.max(num(m.st), num(t.st)); return o;
   }
