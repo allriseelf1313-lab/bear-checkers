@@ -4,12 +4,12 @@
 <meta name="description" content="หมากฮอสไทย Werewolf และอูโน่ พร้อมห้องแชท สร้างห้อง ชวนเพื่อน แล้วเล่นได้เลย ไม่ต้องสมัครสมาชิก">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charm:wght@700&family=Mali:wght@600;700&family=Srisakdi:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261230-16">
+<link rel="stylesheet" href="style.css?v=20261230-17">
 <script>
 // Browsers keep a copy for 10 minutes. If version.txt is newer than this page, fetch the page afresh, once. While the page stays open it keeps
 // looking, and asks everybody to refresh as soon as an update is out.
 (() => {
-  const mine = '20261230-16', newest = async () => { const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(); return /^[\w-]{3,30}$/.test(v) ? v : mine; };
+  const mine = '20261230-17', newest = async () => { const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(); return /^[\w-]{3,30}$/.test(v) ? v : mine; };
   const again = async v => { sessionStorage.setItem('bc-up', v); await fetch(location.pathname, { cache: 'reload' }); location.reload(); };
   newest().then(v => v !== mine && sessionStorage.getItem('bc-up') !== v && again(v)).catch(() => 0); // offline: use what we have
   let quiet = 0, last = Date.now();
@@ -74,7 +74,7 @@
 <dialog id="dHorn" aria-labelledby="h21"><form id="hnForm"><h2 id="h21">ประกาศทั่วเซิร์ฟ</h2><p id="hnLeft"></p><label for="hnText">ข้อความประกาศ</label><input id="hnText" maxlength="80" autocomplete="off" placeholder="ทุกคนที่ออนไลน์จะเห็น"><p id="hnNote" role="status"></p><button id="hnGo" class="go">ประกาศเลย</button><p class="fine">โทรโข่งฟรีวันละ 3 อัน รีเซ็ตทุกคืน 00.00 น. เวลาไทย</p></form><form method="dialog"><button class="x">ปิด</button></form></dialog>
 <dialog id="dTop" aria-labelledby="h20"><form id="tpForm"><h2 id="h20">เติมเงิน</h2><p class="rate">1 บาท = 10 คูปอง</p><p>คูปองคือตั๋วกาชา ใช้สุ่มกรอบรูป ทรงผม และปีก</p>
 <label for="tpAmt">จำนวนเงิน (บาท)</label><input id="tpAmt" type="number" inputmode="numeric" min="1" max="5000" step="1" value="10" required><p id="tpGet" aria-live="polite"></p>
-<div id="tpQr"><img alt="QR พร้อมเพย์สำหรับโอนเงิน"><p>สแกนด้วยแอปธนาคาร แล้วใส่จำนวนเงินให้ตรงกับด้านบน</p></div><p id="tpOff">ยังไม่เปิดรับเงิน</p>
+<div id="tpQr"><img alt="QR พร้อมเพย์สำหรับโอนเงิน"><a href="pay-qr.png" download="เติมเงิน-QR.png">บันทึกรูป QR</a><p>สแกนหรือเปิดรูป QR ในแอปธนาคาร ใส่ยอดให้ตรงกับด้านบน</p></div><p id="tpOff">ยังไม่เปิดรับเงิน</p>
 <label id="tpPick" class="btn"><span>แนบสลิปโอนเงิน</span><input id="tpFile" type="file" accept="image/*"></label><img id="tpPic" alt="สลิปที่แนบ" hidden>
 <p id="tpNote" role="status"></p><button id="tpGo" class="go">ส่งสลิป รับคูปอง</button><p class="fine">ส่งสลิปแล้วได้คูปองทันที เจ้าของเว็บจะได้เห็นสลิปและชื่อของคุณ คูปองเก็บในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์จะหายไป อายุต่ำกว่า 18 ปีให้ผู้ปกครองอนุญาตก่อน</p></form>
 <div id="tpMine" hidden><h3>รายการของฉัน</h3><ul id="tpList"></ul></div><form method="dialog"><button class="x">ปิด</button></form></dialog>
@@ -104,6 +104,6 @@
 <div id="gain" role="status" hidden><b></b><small></small><span class="xp"><i></i></span></div>
 <div id="invite" role="alert" hidden><img alt=""><div><b></b><small></small></div><button id="invYes" class="go">ไปเล่น</button><button id="invNo">ไว้ก่อน</button></div>
 <div id="toast" role="status" hidden></div>
-<script src="mqtt.min.js?v=20261230-16"></script><script src="rules.js?v=20261230-16"></script><script src="art.js?v=20261230-16"></script><script src="net.js?v=20261230-16"></script><script src="room.js?v=20261230-16"></script><script src="wolf.js?v=20261230-16"></script><script src="wolf-ui.js?v=20261230-16"></script><script src="table.js?v=20261230-16"></script><script src="uno.js?v=20261230-16"></script><script src="uno-ui.js?v=20261230-16"></script><script src="frames-art.js?v=20261230-16"></script><script src="frames.js?v=20261230-16"></script><script src="outfit.js?v=20261230-16"></script><script src="jam.js?v=20261230-16"></script><script src="spa.js?v=20261230-16"></script><script src="gif.js?v=20261230-16"></script><script src="yard.js?v=20261230-16"></script><script src="hair.js?v=20261230-16"></script><script src="home.js?v=20261230-16"></script>
-<script src="pay.js?v=20261230-16"></script><script src="topup.js?v=20261230-16"></script><script src="shout.js?v=20261230-16"></script><script src="game.js?v=20261230-16"></script>
+<script src="mqtt.min.js?v=20261230-17"></script><script src="rules.js?v=20261230-17"></script><script src="art.js?v=20261230-17"></script><script src="net.js?v=20261230-17"></script><script src="room.js?v=20261230-17"></script><script src="wolf.js?v=20261230-17"></script><script src="wolf-ui.js?v=20261230-17"></script><script src="table.js?v=20261230-17"></script><script src="uno.js?v=20261230-17"></script><script src="uno-ui.js?v=20261230-17"></script><script src="frames-art.js?v=20261230-17"></script><script src="frames.js?v=20261230-17"></script><script src="outfit.js?v=20261230-17"></script><script src="jam.js?v=20261230-17"></script><script src="spa.js?v=20261230-17"></script><script src="gif.js?v=20261230-17"></script><script src="yard.js?v=20261230-17"></script><script src="hair.js?v=20261230-17"></script><script src="home.js?v=20261230-17"></script>
+<script src="pay.js?v=20261230-17"></script><script src="topup.js?v=20261230-17"></script><script src="shout.js?v=20261230-17"></script><script src="game.js?v=20261230-17"></script>
 </body></html>
