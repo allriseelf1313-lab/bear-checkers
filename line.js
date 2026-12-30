@@ -4,7 +4,7 @@ const LINE = window.BEAR_LINE || { LIFF: '2013499011-iwaCVIWw', SAVE: 'https://p
 const Line = app => {
   const { $, store } = app, d = $('#dLine'), btn = $('#bLine'), ME = 'bc-ln', BASE = 'bc-lnb', ASIDE = 'bc-lna', ls = k => store('localStorage', k), put = (k, v) => store('localStorage', k, v);
   // What belongs to the person. What belongs to the device (volume, scenery, the owner's own tools) stays out.
-  const KEYS = ['bc-me', 'bc-stats', 'bc-luck', 'bc-char', 'bc-wear', 'bc-horn', 'bc-pay', 'bc-paid', 'bc-ref', 'bc-wal', 'bc-key'];
+  const KEYS = ['bc-me', 'bc-stats', 'bc-luck', 'bc-char', 'bc-wear', 'bc-horn', 'bc-pay', 'bc-paid', 'bc-ref', 'bc-wal', 'bc-key', 'bc-fr'];
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [], num = v => Number.isFinite(v) ? v : 0, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const full = () => { const o = {}; for (const k of KEYS) { const v = ls(k); if (v !== null && v !== undefined) o[k] = v; } return o; };
   // Pictures of slips are too heavy to travel; they stay on the device that sends them.
@@ -26,7 +26,7 @@ const Line = app => {
   const each = (b, m, t) => { b = obj(b); m = obj(m); t = obj(t); const o = {}; for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const x = arr(m[k]), y = arr(t[k]), z = arr(b[k]); o[k] = Array.from({ length: Math.max(x.length, y.length) }, (_, i) => add(z[i], x[i], y[i])); } return o; };
   const HOW = {
     'bc-luck': luck, 'bc-stats': each, 'bc-pay': pays, 'bc-ref': (b, m, t) => [...new Set([...arr(t), ...arr(m)])].slice(-1000), 'bc-paid': (b, m, t) => ({ b: add(obj(b).b, m.b, t.b), q: add(obj(b).q, m.q, t.q) }),
-    'bc-horn': (b, m, t) => { const [d, n] = perDay(obj(b), m, t, 'd', 'n'); return { d, n, b: add(obj(b).b, m.b, t.b) }; }, 'bc-wal': (b, m, t) => t, 'bc-key': (b, m, t) => t };
+    'bc-horn': (b, m, t) => { const [d, n] = perDay(obj(b), m, t, 'd', 'n'); return { d, n, b: add(obj(b).b, m.b, t.b) }; }, 'bc-fr': (b, m, t) => { const o = {}; for (const k of ['f', 'out', 'in', 'no']) { const B = obj(obj(b)[k]), M = obj(obj(m)[k]), T = obj(obj(t)[k]); o[k] = {}; for (const i of new Set([...Object.keys(T), ...Object.keys(M)])) if (!(i in B) || i in M && i in T) o[k][i] = T[i] || M[i]; } for (const i of Object.keys(o.f)) { delete o.in[i]; delete o.out[i]; } return o; }, 'bc-wal': (b, m, t) => t, 'bc-key': (b, m, t) => t };
   function mix(b, m, t) { b = parse(b); m = parse(m); t = parse(t); const o = {}; for (const k of KEYS) { const v = !(k in t) ? m[k] : !(k in m) ? t[k] : (HOW[k] || newer)(b[k], m[k], t[k]); if (v !== undefined) o[k] = v; } return JSON.stringify(o); }
 
   /* ----- the server ----- */

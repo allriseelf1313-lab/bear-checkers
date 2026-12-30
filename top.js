@@ -113,7 +113,7 @@ const Top = ({ cid, $, el, store, spa, calm }) => {
   }
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; run(); }, { rootMargin: '80px' }).observe(cv); new MutationObserver(run).observe(body, { attributes: true, attributeFilter: ['data-s'] }); document.addEventListener('visibilitychange', run); new ResizeObserver(run).observe(cv);
   document.addEventListener('board', e => { if (e.detail) take(e.detail, true); draw(); }); // signed on this very device
-  return { mine, rank, me: () => self().then(m => m.p), start() {
+  return { mine, rank, self, me: () => self().then(m => m.p), start() {
     on = true; draw(); take(store('localStorage', KEY), true); const old = store('localStorage', 'bc-tops'); Promise.all((Array.isArray(old) ? old : []).map(m => report(m, true))).then(draw); Net.on(T, hear, null, ask); for (let i = 0; i < 10; i++) Net.on(SLOT(i), hear); ask();
   } };
 };

@@ -352,7 +352,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-41');
+const home = Home(calm, '20261230-42');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -515,6 +515,7 @@ const spa = Spa({ seat: c => top10.rank(c), $, el, cid, store, toast, beep, name
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
   soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
 const top10 = Top({ cid, $, el, store, spa, calm });
+const friends = Friends({ $, el, store, toast, beep, cid, self: () => top10.self(), seal: async (t, e) => Net.seal(t, await sharedKey(e)), unseal: async (d, e) => Net.unseal(d, await sharedKey(e)), img: a => img(src(a)), where: p => WHERE[p.k](p.r), invite: p => chooseGame(p), changed: () => drawFolks() });
 const yard = Yard({ rank: c => top10.rank(c), $, el, cid, spa, store, name: myName, gold: () => luck.all ? 'gold' : '', active: () => !!mode && body.dataset.s === 'game', chatPage: () => phone.matches && page === 1, place: () => room ? room.info.id : mode, members: () => room ? [...room.members.values()].filter(m => !m.gone).map(m => ({ c: m.c, n: m.n, w: m.w, gold: gold(m.a) })) : [], push: () => room && room.push(), send: m => room && room.send(m) });
 const openHair = HairBox({ $, el, app: { luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, male: () => spa.look()?.g === 'm', pull: (n, man) => { readLuck(); const got = Frames.pullHair(luck, n, Math.random, man); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
   beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
@@ -525,16 +526,16 @@ $('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListen
 const WHERE = { spa: () => 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
 const myPlace = () => ({ n: myName(), a: tiny, fx: myFx(), k: body.dataset.s === 'spa' ? 'spa' : !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : '' });
 let folks = [];
-const online = () => { inviteKeys().then(() => People.start(cid, () => ({ ...myPlace(), e: myKey.pub }), m => typeof m.a === 'string' && (m.a = bare(m.a), /^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: withFx(m.a, m.fx), k: m.k, r: str(m.r, 30), e: typeof m.e === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.e) ? m.e : '' } : null, list => {
-  folks = list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th')); drawFolks();
-})); };
+const online = () => { inviteKeys().then(async () => { const card = await friends.card(myKey.pub).catch(() => ({})); return People.start(cid, () => ({ ...myPlace(), e: myKey.pub, ...card }), m => typeof m.a === 'string' && (m.a = bare(m.a), /^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: withFx(m.a, m.fx), k: m.k, r: str(m.r, 30), e: typeof m.e === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.e) ? m.e : '', i: typeof m.i === 'string' && /^[A-Za-z0-9+/]{87}=$/.test(m.i) ? m.i : '', s: typeof m.s === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.s) ? m.s : '' } : null, list => {
+  folks = list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th')); drawFolks(); friends.see(folks);
+}); }); };
 function person(p, inviting) {
   const e = el('div', 'on1' + (p.me ? ' me' : '')), d = el('div'); d.append(el('b', gold(p.a), p.n + (p.me ? ' (คุณ)' : '')), el('small', '', (lvOf(p.a) ? `Lv ${lvOf(p.a)} · ` : '') + WHERE[p.k](p.r))); const now = el('span', 'now', 'ออนไลน์'); e.append(img(src(p.a)), d, now);
-  if (!p.me && p.e) { const wait = asked.get(p.c) > Date.now(), b = el('button', 'inv', wait ? 'ชวนแล้ว' : 'ชวน'); b.type = 'button'; b.disabled = wait; b.setAttribute('aria-label', `ชวน ${p.n}`); b.addEventListener('click', () => inviting(p)); e.append(b); }
+  if (!p.me && p.e) { const wait = asked.get(p.c) > Date.now(), b = el('button', 'inv', wait ? 'ชวนแล้ว' : 'ชวน'); b.type = 'button'; b.disabled = wait; b.setAttribute('aria-label', `ชวน ${p.n}`); b.addEventListener('click', () => inviting(p)); const f = friends.state(p); if (f !== null) { const a = el('button', 'add' + (f ? ' ' + f : '')); a.type = 'button'; a.disabled = f === 'f' || f === 'o'; a.setAttribute('aria-label', f === 'f' ? `${p.n} เป็นเพื่อนกับคุณ` : f === 'o' ? `ขอเป็นเพื่อนกับ ${p.n} แล้ว` : f === 'i' ? `รับ ${p.n} เป็นเพื่อน` : `เพิ่ม ${p.n} เป็นเพื่อน`); a.title = a.getAttribute('aria-label'); a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${f === 'f' ? '<path d="M12 20.500C5 15.500 2.500 12 2.500 8.600A4.900 4.900 0 0 1 12 6.700a4.900 4.900 0 0 1 9.500 1.900c0 3.400-2.500 6.900-9.500 11.900z" fill="currentColor"/>' : `<circle cx="9.500" cy="8" r="4.200" fill="currentColor"/><path d="M1.500 20.500c0-4.500 3.300-7 8-7s8 2.500 8 7z" fill="currentColor"/><path d="${f === 'o' ? 'M16 7l2.500 2.500L23 5' : 'M19 4v8M15 8h8'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`; a.addEventListener('click', () => friends.ask(p)); e.append(a); } e.append(b); }
   return e;
 }
 function drawFolks() {
-  const me = { ...myPlace(), a: withFx(tiny, myFx()), me: true }, all = [me, ...folks], key = JSON.stringify(all.map(p => [p.c, p.n, p.a.slice(-16), p.k, p.r, p.e, asked.get(p.c) > Date.now()]));
+  const me = { ...myPlace(), a: withFx(tiny, myFx()), me: true }, all = [me, ...folks].sort((a, b) => !b.me - !a.me && (a.me ? -1 : b.me ? 1 : 0) || (!a.me && !b.me ? (friends.state(b) === 'f') - (friends.state(a) === 'f') : 0)), key = JSON.stringify(all.map(p => [p.c, p.n, p.a.slice(-16), p.k, p.r, p.e, p.me ? 0 : friends.state(p), asked.get(p.c) > Date.now()]));
   for (const h of document.querySelectorAll('.onN')) h.textContent = `ผู้เล่นออนไลน์ ${all.length} คน`; srv.people(all.length, folks.filter(p => p.c < cid).length);
   for (const box of document.querySelectorAll('.online')) if (box.dataset.key !== key) { box.dataset.key = key; box.replaceChildren(...all.map(p => person(p, chooseGame))); }
   if ($('#dLink').open) drawGuests();
@@ -558,6 +559,7 @@ document.querySelectorAll('#dInv [data-game]').forEach(b => b.addEventListener('
 }));
 function drawGuests() { const l = folks.filter(p => !room?.members.has(p.c)); $('#guests').replaceChildren(...(l.length ? l.map(p => person(p, sendInvite)) : [el('p', 'fine', 'ตอนนี้ไม่มีคนอื่นออนไลน์ ส่งลิงก์ให้เพื่อนได้เลย')])); }
 People.mail = async (m, from) => {
+  if (m.t === 'fr') return friends.hear(m, from);
   if (m.t === 'ans') { if (asked.has(m.f)) toast(m.ok ? `${from.n} กำลังเข้ามา` : `${from.n} ยังไม่ว่าง`); return; }
   if (!invites || refused.get(m.f) > Date.now() || !from.e || typeof m.d !== 'string' || m.d.length > 2000) return;
   let r; try { r = JSON.parse(await Net.unseal(m.d, await sharedKey(from.e))); } catch { return; }
