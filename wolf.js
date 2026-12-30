@@ -164,9 +164,9 @@ const Wolf = (() => {
   function quit(G, c) { const p = who(G, c); if (!p?.alive || G.ph === 'end') return; kill(G, c, 'left'); G.pend = G.pend.filter(x => x !== c); for (const q of G.pl) q.v++; if (G.ph !== 'hunter') over(G); }
   const votes = G => Object.fromEntries(alive(G).filter(p => G.acts[p.c]).map(p => [p.c, G.acts[p.c].t[0] || '']));
 
-  // What everyone may know, and what one player may know.
-  const pub = G => ({ id: G.id, n: G.n, ph: G.ph, deck: G.deck, news: G.news, hush: ['dawn', 'talk', 'vote', 'dusk', 'hunter'].includes(G.ph) ? G.hush : '', hunt: G.ph === 'hunter' ? G.hunt[0] : '', votes: G.ph === 'vote' ? votes(G) : G.ph === 'dusk' ? G.tally : {}, skip: G.ph === 'talk' ? Object.keys(G.acts).length : 0, win: G.win,
-    pl: G.pl.map(p => ({ c: p.c, n: p.n, a: p.a, b: p.bot ? 1 : 0, l: p.alive ? 1 : 0, r: !p.alive || p.shown || G.ph === 'end' ? p.role : '', v: p.v })) });
+  // What everyone may know (a death never says the role; all roles are shown when the game ends), and what one player may know.
+  const pub = G => ({ id: G.id, n: G.n, ph: G.ph, deck: G.deck, news: G.news.map(x => G.ph === 'end' ? x : { k: x.k, c: x.c }), hush: ['dawn', 'talk', 'vote', 'dusk', 'hunter'].includes(G.ph) ? G.hush : '', hunt: G.ph === 'hunter' ? G.hunt[0] : '', votes: G.ph === 'vote' ? votes(G) : G.ph === 'dusk' ? G.tally : {}, skip: G.ph === 'talk' ? Object.keys(G.acts).length : 0, win: G.win,
+    pl: G.pl.map(p => ({ c: p.c, n: p.n, a: p.a, b: p.bot ? 1 : 0, l: p.alive ? 1 : 0, r: p.shown || G.ph === 'end' ? p.role : '', v: p.v })) });
   function priv(G, c) {
     const p = who(G, c); if (!p) return null; const d = duty(G, c), pack = isWolf(p.role) || p.role === 'minion';
     return { id: G.id, v: p.v, ph: G.ph + G.n, role: p.role, mates: pack ? G.pl.filter(x => x !== p && isWolf(x.role)).map(x => x.c) : [], love: G.love.includes(c) ? G.love.find(x => x !== c) : '', info: p.info.slice(-12), duty: d, did: G.acts[c] || null, picks: isWolf(p.role) && G.ph === 'night' ? Object.fromEntries(wolves(G).filter(w => G.acts[w.c]).map(w => [w.c, G.acts[w.c].t])) : {} };

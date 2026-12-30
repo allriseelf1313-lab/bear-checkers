@@ -1,10 +1,10 @@
-// The hair and wing gacha, a box for her (45 hairstyles, 10 gowns) and a box for him (36 hairstyles); 46 pairs of wings are in both. All of it only comes out of here. Drawing the lots is in frames.js; this is the window.
+// The hair and wing gacha, a box for her (45 hairstyles, 10 gowns) and a box for him (36 hairstyles, 49 tops, 44 trousers); 46 pairs of wings are in both. All of it only comes out of here. Drawing the lots is in frames.js; this is the window.
 // A common one is simply there. A rare one waits in its light until it is tapped.
 function HairBox({ $, el, app }) {
-  const H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-26', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-27', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let man = 0, busy = false, shown = 61, running = false, wait = [], turn = 0, popAt = 0; const pause = ms => new Promise(ok => setTimeout(ok, calm ? Math.min(ms, 200) : ms));
-  const thumb = id => { const slot = H.gown(id) ? 7 : H.wing(id) ? 6 : 0, n = id - (H.man(id) ? H.MAN : slot === 7 ? H.GOWN : slot ? H.WING : 0), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
-  const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `ทรงผมชายแบบที่ ${n - H.MAN}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
+  const thumb = id => { const slot = H.slot(id), n = id - H.base(id), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
+  const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `${['ทรงผม', 'เสื้อ', 'กางเกง'][H.slot(n)]}ชายแบบที่ ${n - H.base(n)}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
 
   // the girl on the stage
   function frame(now) {
@@ -12,7 +12,7 @@ function HairBox({ $, el, app }) {
     const x = cv.getContext('2d'), t = now / 1000, k = Math.min(1, (now - popAt) / 420), s = cv.height / 690 * (1 - (1 - k) ** 3 * .5); if (!shown) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.translate(cv.width / 2, cv.height * .95); x.scale(s, s); app.model(x, shown, t);
   }
-  function show(n, pop) { shown = n; cv.hidden = false; if (pop) popAt = performance.now(); Outfit.fetchSet(H.man(n) ? 'm' : 'f', H.man(n) ? [n - H.MAN, 0, 0, 0, 0, 0] : H.gown(n) ? [0, 0, 0, 0, 0, 0, 0, n - H.GOWN] : H.wing(n) ? [0, 0, 0, 0, 0, 0, n - H.WING] : [n, 0, 0, 0, 0, 0]).catch(() => 0); }
+  function show(n, pop) { shown = n; cv.hidden = false; if (pop) popAt = performance.now(); Outfit.fetchSet(H.man(n) ? 'm' : 'f', Array.from({ length: 8 }, (_, i) => i === H.slot(n) ? n - H.base(n) : 0)).catch(() => 0); }
   function purse() {
     const l = app.luck(); $('#hbTk b').textContent = l.tk; $('#hbGem b').textContent = l.gem.toLocaleString('en'); const no = busy || wait.length > 0; $('#hbOne').disabled = no || l.tk < 1; $('#hbTen').disabled = no || l.tk < 10;
   }
@@ -54,9 +54,9 @@ function HairBox({ $, el, app }) {
   // Closing before tapping loses nothing: what was drawn is already kept.
   dlg.addEventListener('close', () => { turn++; busy = false; if (wait.length) { wait = []; app.toast('เก็บของที่สุ่มได้ไว้ให้แล้ว'); } app.closed(); });
   function draw2(tiers, box) { // what differs between his box and hers
-    $('#h11').textContent = man ? 'กาชาทรงผมและปีกผู้ชาย' : 'กาชาทรงผม ปีก และชุดผู้หญิง'; for (const [i, b] of [$('#hbHer'), $('#hbHim')].entries()) { b.setAttribute('aria-pressed', i === man); b.disabled = busy || wait.length > 0; }
-    $('#hbFor').textContent = man ? 'ทรงผมสำหรับตัวละครชาย ปีกใส่ได้ทั้งชายและหญิง' : 'ทรงผมและชุดราตรีสำหรับตัวละครหญิง ปีกใส่ได้ทั้งชายและหญิง'; $('#hbRule').hidden = !H.has(2, man); const odds = H.odds(man);
-    $('#hbOdds').replaceChildren(...tiers.map(t => { const e = el('li'), has = box.filter(n => H.of(n) === t), w = has.filter(H.wing).length, d = has.filter(H.gown).length, h = has.length - w - d; e.append(word(one(t)), el('span', '', [h && `ผม ${h}`, d && `ชุด ${d}`, w && `ปีก ${w}`].filter(Boolean).join(' · ') + ' แบบ' + (H.lit(t) ? ' มีแสง' : '')), el('b', '', odds[t] + '%')); return e; }));
+    $('#h11').textContent = man ? 'กาชาทรงผม เสื้อผ้า และปีกผู้ชาย' : 'กาชาทรงผม ปีก และชุดผู้หญิง'; for (const [i, b] of [$('#hbHer'), $('#hbHim')].entries()) { b.setAttribute('aria-pressed', i === man); b.disabled = busy || wait.length > 0; }
+    $('#hbFor').textContent = man ? 'ทรงผม เสื้อ และกางเกงสำหรับตัวละครชาย ปีกใส่ได้ทั้งชายและหญิง' : 'ทรงผมและชุดราตรีสำหรับตัวละครหญิง ปีกใส่ได้ทั้งชายและหญิง'; $('#hbRule').hidden = !H.has(2, man); const odds = H.odds(man);
+    $('#hbOdds').replaceChildren(...tiers.map(t => { const e = el('li'), has = box.filter(n => H.of(n) === t), of = s => has.filter(n => H.slot(n) === s).length; e.append(word(one(t)), el('span', '', [[0, 'ผม'], [1, 'เสื้อ'], [2, 'กางเกง'], [7, 'ชุด'], [6, 'ปีก']].filter(([s]) => of(s)).map(([s, t]) => `${t} ${of(s)}`).join(' · ') + ' แบบ' + (H.lit(t) ? ' มีแสง' : '')), el('b', '', odds[t] + '%')); return e; }));
   }
   const first = () => look(man ? 352 + Math.floor(Math.random() * 5) : 201 + Math.floor(Math.random() * 10)), turnTo = m => { if (busy || wait.length || m === man) return; man = m; first(); draw(); };
   $('#hbHer').addEventListener('click', () => turnTo(0)); $('#hbHim').addEventListener('click', () => turnTo(1));

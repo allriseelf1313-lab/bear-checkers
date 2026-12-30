@@ -102,7 +102,7 @@ function cleanPub(d) {
   if (!d || typeof d.id !== 'string' || !ID.test(d.id) || !Number.isInteger(d.n) || !['n0', 'night', 'witch', 'dawn', 'talk', 'vote', 'dusk', 'hunter', 'end'].includes(d.ph) || !Array.isArray(d.pl) || d.pl.length > Wolf.MAX) return null;
   const pl = d.pl.filter(p => p && ID.test(p.c)).map(p => ({ c: p.c, n: str(p.n, 20) || 'เพื่อน', b: p.b ? 1 : 0, a: /^p[0-9]$/.test(p.a) ? p.a : 'p1', l: p.l ? 1 : 0, r: own(R, p.r) ? p.r : '' }));
   const v = {}; if (d.votes && typeof d.votes === 'object') for (const k of Object.keys(d.votes).slice(0, 20)) if (ID.test(k)) v[k] = ID.test(d.votes[k]) ? d.votes[k] : '';
-  return { id: d.id, n: d.n, ph: d.ph, pl, deck: Array.isArray(d.deck) ? d.deck.filter(r => own(R, r)).slice(0, Wolf.MAX) : [], news: Array.isArray(d.news) ? d.news.filter(x => x && typeof x.k === 'string').slice(0, 30).map(x => ({ k: x.k, c: str(x.c, 12), role: own(R, x.role) ? x.role : '' })) : [], hush: str(d.hush, 12), hunt: str(d.hunt, 12), votes: v, skip: +d.skip || 0, win: str(d.win, 20) };
+  return { id: d.id, n: d.n, ph: d.ph, pl, deck: Array.isArray(d.deck) ? d.deck.filter(r => own(R, r)).slice(0, Wolf.MAX) : [], news: Array.isArray(d.news) ? d.news.filter(x => x && typeof x.k === 'string').slice(0, 30).map(x => ({ k: x.k, c: str(x.c, 12) })) : [], hush: str(d.hush, 12), hunt: str(d.hunt, 12), votes: v, skip: +d.skip || 0, win: str(d.win, 20) };
 }
 function hearPub(from, m) {
   const d = cleanPub(m.d); if (!d || !Number.isFinite(m.term) || !Number.isFinite(m.q) || m.h !== from) return;
@@ -141,17 +141,17 @@ async function hear(m, x) {
 }
 const NEWS = {
   first: () => 'เช้าวันแรก ยังไม่มีใครตาย คุยทำความรู้จักกันได้เลย', calm: () => 'เช้านี้ทุกคนปลอดภัย ไม่มีใครตาย', none: () => 'เสียงโหวตไม่ถึงครึ่ง วันนี้ไม่มีใครถูกเผา',
-  wolf: (n, r) => `${n} ถูกฆ่าเมื่อคืน บทบาทคือ${r}`, poison: (n, r) => `${n} ถูกฆ่าเมื่อคืน บทบาทคือ${r}`, burn: (n, r) => `${n} ถูกโหวตเผา บทบาทคือ${r}`, prince: n => `${n} คือเจ้าชาย จึงรอดจากการเผา`,
-  miss: n => `นายพรานยิง ${n} แต่ ${n} ไม่ตาย`, shot: (n, r) => `นายพรานยิง ${n} บทบาทคือ${r}`, love: (n, r) => `${n} ตายตามคู่รัก บทบาทคือ${r}`, left: (n, r) => `${n} ออกจากหมู่บ้าน บทบาทคือ${r}`, hush: n => `${n} ถูกจอมเวทห้ามพูดวันนี้`
+  wolf: n => `${n} ถูกฆ่าเมื่อคืน`, poison: n => `${n} ถูกฆ่าเมื่อคืน`, burn: n => `${n} ถูกโหวตเผา`, prince: n => `${n} คือเจ้าชาย จึงรอดจากการเผา`,
+  miss: n => `นายพรานยิง ${n} แต่ ${n} ไม่ตาย`, shot: n => `นายพรานยิง ${n}`, love: n => `${n} ตายตามคู่รัก`, left: n => `${n} ออกจากหมู่บ้าน`, hush: n => `${n} ถูกจอมเวทห้ามพูดวันนี้`
 };
-const line = x => own(NEWS, x.k) ? NEWS[x.k](who(x.c).n, x.role ? R[x.role].n : '') : '';
+const line = x => own(NEWS, x.k) ? NEWS[x.k](who(x.c).n) : '';
 function announce(d) {
   for (const x of d.news) { const k = [d.id, d.n, x.k, x.c].join(); if (told.has(k)) continue; told.add(k); const s = line(x); if (s) note(s); }
   const s = { night: 'ทุกคนหลับตา หมาป่าออกล่าแล้ว', talk: 'เช้าแล้ว ตื่นได้', vote: 'ได้เวลาโหวตแล้ว' }[d.ph]; if (s) { bearSay(s); d.ph === 'night' ? pose('nap', 9000) : pose('stand', 1500); }
   d.ph === 'night' ? beep(330, 260) : beep(520, 660);
 }
 const winText = d => d.win === 'v' ? 'ฝ่ายชาวบ้านชนะ' : d.win === 'w' ? 'ฝ่ายหมาป่าชนะ' : `${who(d.win.slice(7)).n} ชนะคนเดียวในฐานะยาจก`;
-function ended(d, was) { note(winText(d)); pose('party', 8000); beep(520, 660, 780, 1040); const p = d.pl.find(x => x.c === cid); if (p && was?.d.id === d.id && was.d.ph !== 'end') app.score(Wolf.won(d, p)); }
+function ended(d, was) { note(winText(d)); note('เฉลยบทบาท: ' + d.pl.filter(p => p.r).map(p => `${who(p.c).n} คือ${R[p.r].n}`).join(', ')); pose('party', 8000); beep(520, 660, 780, 1040); const p = d.pl.find(x => x.c === cid); if (p && was?.d.id === d.id && was.d.ph !== 'end') app.score(Wolf.won(d, p)); }
 
 /* ---------- acting ---------- */
 function act(t, save = '') {
@@ -244,7 +244,7 @@ function deed(g, d, p, end) {
     }
     const ok = btn(names ? `${DO[d.k]} ${names}` : DO[d.k], 'go', () => act(chosen)); ok.disabled = chosen.length < d.n; return [el('p', '', ASK[d.k]), ok, btn(d.k === 'shoot' ? 'ไม่ยิง' : 'ไม่ใช้พลัง', '', () => act([]))];
   }
-  return el('p', '', g.ph === 'hunter' ? `รอ ${who(g.hunt).n} ตัดสินใจ` : p && !p.l ? 'คุณตายแล้ว ดูต่อและคุยในห้องวิญญาณได้' : !p ? 'ดูเกมอยู่' : ['night', 'witch'].includes(g.ph) ? 'คุณหลับอยู่ รอเช้าสักครู่' : 'รอสักครู่');
+  return el('p', '', g.ph === 'hunter' ? `รอ ${who(g.hunt).n} ตัดสินใจ` : p && !p.l ? 'คุณตายแล้ว ดูต่อและคุยในห้องวิญญาณได้ บทบาทของทุกคนจะเฉลยตอนจบเกม' : !p ? 'ดูเกมอยู่' : ['night', 'witch'].includes(g.ph) ? 'คุณหลับอยู่ รอเช้าสักครู่' : 'รอสักครู่');
 }
 // Before a game: who plays, which roles, how long to talk.
 function lobby() {
