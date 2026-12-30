@@ -352,7 +352,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-35');
+const home = Home(calm, '20261230-36');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -428,7 +428,7 @@ prof.forEach((p, i) => {
   show();
 });
 // The board, the slips and the announcements listen from the first connection on, also after a reload inside a room.
-let begun = false; function begin() { if (begun) return; begun = true; top10.start(); topUp.start(); shout.start(); }
+let begun = false; function begin() { if (begun) return; begun = true; srv.listen(); top10.start(); topUp.start(); shout.start(); }
 $('#pform').addEventListener('submit', async e => {
   e.preventDefault();
   if (!prof[0].n) { $('#p0 .err').textContent = 'ตั้งชื่อก่อนนะ เพื่อนจะได้รู้ว่าเป็นใคร'; $('#nm0').focus(); return; }
@@ -535,7 +535,7 @@ function person(p, inviting) {
 }
 function drawFolks() {
   const me = { ...myPlace(), a: withFx(tiny, myFx()), me: true }, all = [me, ...folks], key = JSON.stringify(all.map(p => [p.c, p.n, p.a.slice(-16), p.k, p.r, p.e, asked.get(p.c) > Date.now()]));
-  for (const h of document.querySelectorAll('.onN')) h.textContent = `ผู้เล่นออนไลน์ ${all.length} คน`;
+  for (const h of document.querySelectorAll('.onN')) h.textContent = `ผู้เล่นออนไลน์ ${all.length} คน`; srv.people(all.length, folks.filter(p => p.c < cid).length);
   for (const box of document.querySelectorAll('.online')) if (box.dataset.key !== key) { box.dataset.key = key; box.replaceChildren(...all.map(p => person(p, chooseGame))); }
   if ($('#dLink').open) drawGuests();
 }

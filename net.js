@@ -5,8 +5,8 @@ const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.t
 const Net = (() => {
   const URLS = window.BEAR_BROKERS || ['wss://public:public@public.cloud.shiftr.io:443', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const PRE = 'mhakhos-bear/v2/', subs = new Map(), enc = new TextEncoder(), dec = new TextDecoder();
-  // A server with a password has its own address and key (srv.js). Only top-ups and the Top spender board are common to all servers.
-  let pre = '', rk = null; const at = t => pre && !/^(top|pay)(\/|$)/.test(t) ? pre + t : t, realm = (p, k) => { pre = p; rk = k; };
+  // A server with a password has its own address and key (srv.js). Only top-ups, the Top spender board and the number of people are common to all servers.
+  let pre = '', rk = null; const at = t => pre && !/^(top|pay|count)(\/|$)/.test(t) ? pre + t : t, realm = (p, k) => { pre = p; rk = k; };
   let clients = null, seen = new Set(), old = new Set(), out = Promise.resolve(), onState = () => {};
   const online = () => !!clients && clients.some(c => c.connected);
   const fresh = i => { if (seen.has(i) || old.has(i)) return false; seen.add(i); if (seen.size > 3000) { old = seen; seen = new Set(); } return true; };
