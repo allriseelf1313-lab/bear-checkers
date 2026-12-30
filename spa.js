@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-40'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-41'};
 const W = 2174, H = 1223, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -56,26 +56,26 @@ function figure(x, look, q) {
   const img = dye(look); if (!img) return; // until what is worn has loaded, the starter figure shows
   const wing = look.w ? look.w[6] || 0 : 0; if (look.w && (look.w[7] || look.w.slice(0, 6).some(n => n)) && Outfit.draw(x, look.g, look.w, q, { g: look.g, P: META[look.g].parts, eyes: META[look.g].eyes.f, side: META[look.g].eyes.s, raw: sheets[look.g].art, img, tone: SKIN[look.k], rig: RIG[look.g] }, look.a ? v => hat(x, look, v) : null)) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, six = q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * 7.5) : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
   x.save(); x.imageSmoothingQuality = 'medium'; x.scale((q.dir === 'l' ? -1 : 1) * (q.flip || 1), 1);
-  const hop = six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 16, bob = w * (.5 + .5 * Math.cos(q.step * 2)) * 5 + hop - sit * R.sit; x.translate(0, -R.foot);
+  const hop = six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 16, tread = w * (.5 + .5 * Math.cos(q.step * 2)) * 3, bob = tread + hop - sit * R.sit; x.translate(0, -R.foot);
   const roll = six ? beat * .35 : Math.sin(t * 3.5); if (dance) x.transform(1, 0, roll * .06 * dance, 1, -roll * .06 * dance * R.foot, 0);
   const legs = (n, px, a, lift, shade) => { const p = P[`${v}.${n}`]; x.save(); if (shade) x.filter = 'none'; x.translate(0, -bob * (sit ? 1 : .5)); turned(x, px, R.hip, a, () => piece(x, img, p, 0, -lift), 1 - sit * R.sit / (R.foot - R.hip) * .92); x.restore(); };
-  const nod = (q.tilt || 0) + w * Math.sin(q.step) * .014 + dance * roll * .12;
+  const nod = (q.tilt || 0) + dance * roll * .12;
   const fly = () => { if (!wing) return; x.save(); x.translate(0, R.foot); Outfit.wings(x, g, wing, q, bob, v, Math.max(w, dance)); x.restore(); }; const is = n => !q.only || q.only === n; if (v !== 'b' && is('body')) fly();
-  if (P[v + '.back'] && is('hair')) turned(x, 0, R.neck - bob, nod, () => { const c = (w * sn * .05 + Math.sin(t * 1.4) * .012 + dance * roll * .06) - (v === 's' ? w * .06 : 0); x.translate(0, -bob + breath * 1.2); x.transform(1, 0, c, 1, -c * 200, 0); piece(x, img, P[v + '.back']); }); // long hair hangs behind the body
+  if (P[v + '.back'] && is('hair')) turned(x, 0, R.neck - bob, nod, () => { const c = (w * sn * .05 + Math.sin(t * 1.4) * .012 + dance * roll * .06) - (v === 's' ? w * .06 : 0); x.translate(0, -bob + tread * .65 + breath * 1.2); x.transform(1, 0, c, 1, -c * 200, 0); piece(x, img, P[v + '.back']); }); // long hair hangs behind the body
   if (!is('body')) ; else if (v === 's') {
-    const far = -sn * .46 * w, near = sn * .46 * w;
+    const G = Outfit.gait(q.step, true), N = Outfit.gait(q.step, false), far = -G[0] * .46 * w, near = -N[0] * .46 * w;
     turned(x, R.side, R.up - bob, sn * .45 * w, () => { x.globalAlpha *= .999; piece(x, img, P['s.arm'], 6, -bob); });
-    legs('leg', 2, far, (.5 + .5 * Math.sin(q.step + 1.57)) * 6 * w); x.save(); legs('leg', 0, near, (.5 - .5 * Math.sin(q.step + 1.57)) * 6 * w); x.restore();
+    legs('leg', 2, far, G[1] * 13 * w); x.save(); legs('leg', 0, near, N[1] * 13 * w); x.restore();
     piece(x, img, P['s.torso'], 0, -bob);
     turned(x, R.side, R.up - bob, -sn * .45 * w + breath * .02, () => piece(x, img, P['s.arm'], 0, -bob));
   } else {
-    legs('legL', -R.leg, 0, (.5 + .5 * sn) * 13 * w); legs('legR', R.leg, 0, (.5 - .5 * sn) * 13 * w);
+    const G = Outfit.gait(q.step, true), N = Outfit.gait(q.step, false), d = v === 'b' ? -5 : 5; legs('legL', -R.leg, 0, (G[1] * 15 - G[0] * d) * w); legs('legR', R.leg, 0, (N[1] * 15 - N[0] * d) * w);
     piece(x, img, P[v + '.torso'], 0, -bob);
     for (const m of [1, -1]) { if (dance || (wave || q.raise) && m < 0) continue; x.save(); if (m < 0) x.scale(-1, 1); turned(x, -R.arm[0], R.arm[1] - bob, m * sn * .2 * w + .03 * breath - sit * .25, () => piece(x, img, P['f.arm'], 0, -bob)); x.restore(); }
   }
   if (v === 'b' && is('body')) fly();
   if (is('head')) turned(x, 0, R.neck - bob, nod, () => {
-    x.translate(0, -bob + breath * 1.2); piece(x, img, P[v + '.head']);
+    x.translate(0, -bob + tread * .65 + breath * 1.2); piece(x, img, P[v + '.head']);
     const eyes = META[g].eyes[v]; if (eyes) eyes.forEach((e, j) => {
       const open = 1 - q.blink, base = e[1] + e[3] * .72;
       if (open > .14) {
@@ -181,25 +181,25 @@ function live(p, dt, t) {
   // Speed builds up and dies down instead of jumping; what is left of a step carries on past each corner.
   let rest = 0, from = [p.x, p.y]; for (const e of p.path) { rest += Math.hypot(e[0] - from[0], (e[1] - from[1]) * 1.25); from = e; }
   // Lying down goes by way of sitting and leaning over; getting up is the same backwards, and only then does anybody walk off.
-  p.lay = clamp(p.lay + dt * (lies(p.act) ? .55 : -1.15), 0, 1); const held = p.lay > .12, want = p.path.length && !held ? Math.min(sizeOf(p) * (p.wet ? 235 : 390) * (p.quick || 1), 26 + rest * 3.4) : 0; p.v += (want - p.v) * (1 - Math.exp(-dt * (want < p.v ? 14 : 7)));
+  p.lay = clamp(p.lay + dt * (lies(p.act) ? .55 : -1.15), 0, 1); const held = p.lay > .12, want = p.path.length && !held ? Math.min(sizeOf(p) * (p.wet ? 220 : 325) * (p.quick || 1), 26 + rest * 3.4) : 0; p.v += (want - p.v) * (1 - Math.exp(-dt * (want < p.v ? 14 : 7)));
   if (held) p.dir = 'f'; else if (p.path.length && p.path[0][2]) leapTo(p, dt);
   else if (p.path.length) {
     let go = p.v * dt, x0 = p.x, y0 = p.y;
     while (go > 0 && p.path.length && !p.path[0][2]) { const [a, b] = p.path[0], d = Math.hypot(a - p.x, (b - p.y) * 1.25); if (d <= go || d < .5) { p.x = a; p.y = b; p.path.shift(); go -= d; } else { p.x += (a - p.x) * go / d; p.y += (b - p.y) * go / d; go = 0; } }
-    const dx = p.x - x0, dy = p.y - y0, side = 'rl'.includes(p.dir), dir = Math.abs(dx) > Math.abs(dy) * (side ? .7 : 1) ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'f' : 'b';
-    if (dir === p.dir || !dx && !dy) p.turn = 0; else if ((p.turn += dt) > .07 || p.walk < .3) { p.dir = dir; p.turn = 0; p.flip = .72; }
+    // The way she faces follows the way walked a moment late and with some reluctance, so that a bend in the path does not make her turn to and fro.
+    const dx = p.x - x0, dy = p.y - y0, m = Math.hypot(dx, dy); if (m > .001) { const k = p.walk < .3 ? 1 : 1 - Math.exp(-dt * 10); p.hx = lerp(p.hx || 0, dx / m, k); p.hy = lerp(p.hy || 0, dy / m, k); const ax = Math.abs(p.hx), ay = Math.abs(p.hy), dir = ax > ay * ('rl'.includes(p.dir) ? .62 : 1.15) ? p.hx > 0 ? 'r' : 'l' : p.hy > 0 ? 'f' : 'b'; if (dir !== p.dir) { p.dir = dir; p.flip = .86; } }
     const was = p.wet, now = p.z ? 1 : kind(p.x, p.y); if (now && (now === 2) !== !!was) { p.hop = 1; p.wet = now === 2 ? 1 : 0; drops(p); if (p === me && now === 2) app.beep(300, 420, 240); }
     // The legs keep pace with the ground covered, so the feet do not slide.
-    p.step += p.v * dt / sizeOf(p) * (p.wet ? .029 : .023); p.still = 0;
+    p.step += p.v * dt / sizeOf(p) * (p.wet ? .029 : .0266); p.still = 0;
   } else { p.still += dt; if (p.still > (p.wet ? .5 : 1.4) && p.dir !== 'f' && !p.act) { p.dir = 'f'; p.flip = .72; } }
-  const pace = p.path.length ? Math.min(1, p.v / (sizeOf(p) * 230)) : 0; p.walk += (pace - p.walk) * (1 - Math.exp(-dt * 10)); if (p.walk < .004) p.walk = 0;
+  const pace = p.path.length ? Math.min(1, p.v / (sizeOf(p) * 180)) : 0; p.walk += (pace - p.walk) * (1 - Math.exp(-dt * 10)); if (p.walk < .004) p.walk = 0;
   p.flip += (1 - p.flip) * (1 - Math.exp(-dt * 14)); p.sink += (p.wet - p.sink) * (1 - Math.exp(-dt * 6)); if (Math.abs(p.wet - p.sink) < .004) p.sink = p.wet;
   const hop0 = p.hop; p.hop = Math.max(0, p.hop - dt * 2.2); p.deep = lerp(p.deep, p.wet && p.still > 1 && !p.act ? 1 : 0, Math.min(1, dt * 1.8));
   if (p.next && !p.path.length && !held) { act(p, p.next); p.next = ''; }
   if (p.on && !p.act && !p.path.length) act(p, 'sit'); // back to sitting after a wave or a dance on the rock
   if (p.act && t > p.actEnd) { p.did = p.act; p.didAt = t; p.act = ''; } p.up = p.jump; if (p.pose === 'spin') { p.st = t - p.t0; if (p.st >= SPIN * 4 && p.act === 'spin') { p.did = 'spin'; p.didAt = t; p.act = ''; } p.up += leap(p).up; }
   // How cloth and hair lag behind: a soft spring pulled back by speed, and one lifted by falling.
-  const rise = Math.sin(p.hop * Math.PI) ** 2 * 34 + p.up, vx = clamp((p.x - p.wasX) / Math.max(dt, .004) / (sizeOf(p) * 390), -1.2, 1.2), vy = clamp((rise - p.rise) / Math.max(dt, .004) / 420, -1, 1); p.wasX = p.x; p.rise = rise;
+  const rise = Math.sin(p.hop * Math.PI) ** 2 * 34 + p.up, vx = clamp((p.x - p.wasX) / Math.max(dt, .004) / (sizeOf(p) * 325), -1.2, 1.2), vy = clamp((rise - p.rise) / Math.max(dt, .004) / 420, -1, 1); p.wasX = p.x; p.rise = rise;
   for (let left = Math.min(dt, .1); left > 1e-6; left -= .01) { const h = Math.min(.01, left); p.dv += ((-vx - p.drag) * 90 - p.dv * 8) * h; p.drag += p.dv * h; p.av += ((-vy + (p.pose === 'spin' && p.up > 2 ? .5 : 0) - p.airy) * 130 - p.av * 11) * h; p.airy += p.av * h; }
   // Poses move on springs: a small wind-up the other way, a little past the mark, then rest. The old pose lets go before the next begins.
   if (p.pose !== p.act && Math.abs(p.k) < .06) { p.pose = p.act; p.k = 0; p.kv = 0; p.st = 0; p.t0 = t; p.wind = p.act ? .13 : 0; }
