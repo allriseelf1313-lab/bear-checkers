@@ -1,22 +1,32 @@
 // The owner's side: takes in the slips, keeps them in this browser (IndexedDB) and makes the Excel file. Runs on owner.html, and quietly in the game on
 // the owner's own device.
 const Owner = (() => {
-  let db, keys, on = () => {}; const rows = new Map(), coming = new Set();
+  let db, keys, on = () => {}; const who = JSON.parse(localStorage.getItem('bc-who') || '{}'), rows = new Map(), coming = new Set();
   const ask = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }), st = (n, m = 'readonly') => db.transaction(n, m).objectStore(n);
   async function load() { if (!db) { const r = indexedDB.open('bear-owner', 1); r.onupgradeneeded = () => { r.result.createObjectStore('key'); r.result.createObjectStore('slip', { keyPath: 'id' }); }; db = await ask(r); } for (const r of await ask(st('slip').getAll())) rows.set(r.id, r); keys = await ask(st('key').get('k')); return !!keys; }
   async function setKey(d) { const k = await Pay.keys(d.trim()); await ask(st('key', 'readwrite').put(k, 'k')); localStorage.setItem('bc-own', 1); keys = k; }
   const got = async id => Net.pub(Pay.OUT, { t: 'st', id, s: await Pay.sign(keys, id, 'got', 0) }), text = (v, n) => typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}]/gu, '').slice(0, n) : '';
+  const own = v => { const s = JSON.stringify(v ?? null); return v && typeof v === 'object' && s.length < 300 ? v : null; };
+  // The Top spender board: ten names with what they paid, the first three with their looks. Signed here, shown to all.
+  let busy = Promise.resolve(); const push = () => busy = busy.then(async () => {
+    const m = new Map(); for (const r of list()) if (r.real) { const k = r.wal || r.name, g = m.get(k) || { b: 0 }; g.b += r.real; g.n = who[k]?.n || r.name; g.c = who[k]?.c || r.c || g.c; m.set(k, g); } if (!rows.size) return;
+    const l = JSON.stringify([...m.values()].sort((a, b) => b.b - a.b).slice(0, 10).map((g, i) => i < 3 && g.c ? { n: g.n, b: g.b, c: g.c } : { n: g.n, b: g.b })); let b = null; try { b = JSON.parse(localStorage.getItem('bc-top')); } catch { /* none yet */ }
+    if (!b || b.l !== l) { const v = Math.max(Date.now(), (b?.v || 0) + 1); b = { v, l, s: await Pay.sign(keys, 'top', l, v) }; localStorage.setItem('bc-top', JSON.stringify(b)); } Net.keep('top', { t: 'b', ...b }); document.dispatchEvent(new CustomEvent('board', { detail: b }));
+  }).catch(e => console.error(e));
+  // The owner may put an amount right (0: does not count). The coupons were given already and stay as they were.
+  async function fix(id, n) { const r = rows.get(id); if (!r) return; if (n === r.baht) delete r.fix; else r.fix = n; await ask(st('slip', 'readwrite').put(r)); push(); on(r); }
   async function hear(m) {
+    if (m.t === 'me') { try { const o = await Pay.unlock(keys, m), k = text(o.wal, 12); if (![...rows.values()].some(r => r.wal === k)) return; who[k] = { n: text(o.name, 30) || 'ไม่มีชื่อ', c: own(o.c) }; localStorage.setItem('bc-who', JSON.stringify(who)); push(); } catch { /* not for us */ } return; }
     if (m.t === 'ask' && Array.isArray(m.ids)) { for (const id of m.ids.slice(0, 20)) if (Pay.isId(id)) rows.has(id) || await ask(st('slip').get(id)) ? got(id) : Net.pub(Pay.OUT, { t: 'new', id }); return; }
     if (m.t !== 'req' || !Pay.isId(m.id) || rows.has(m.id) || coming.has(m.id) || rows.size > 20000) return; coming.add(m.id);
     try {
       const o = await Pay.unlock(keys, m); if (o.id !== m.id || !Pay.whole(o.baht, 1, Pay.MOST) || !Pay.whole(o.at, 1.7e12, Date.now() + 864e5) || !Pay.jpg(o.slip)) return; const ref = text(o.ref, 60);
-      const r = { id: o.id, name: text(o.name, 30) || 'ไม่มีชื่อ', wal: text(o.wal, 12), baht: o.baht, n: o.baht * Pay.RATE, at: o.at, ref, slip: o.slip }; await ask(st('slip', 'readwrite').put(r)); rows.set(r.id, r); got(r.id); on(r);
+      const r = { id: o.id, name: text(o.name, 30) || 'ไม่มีชื่อ', wal: text(o.wal, 12), baht: o.baht, n: o.baht * Pay.RATE, at: o.at, ref, c: own(o.c), slip: o.slip }; await ask(st('slip', 'readwrite').put(r)); rows.set(r.id, r); got(r.id); push(); on(r);
     } catch { /* not a slip for us */ } finally { coming.delete(m.id); }
   }
-  let live = false; function start() { if (live || !keys) return; live = true; const hi = () => Net.pub(Pay.OUT, { t: 'hi' }); Net.on(Pay.IN, hear, null, hi); hi(); }
-  // Oldest first; a transfer that was used before is marked, and does not count in the sums.
-  const list = () => { const seen = new Set(); return [...rows.values()].sort((a, b) => a.at - b.at).map(r => { const dup = !!r.ref && seen.has(r.ref); seen.add(r.ref); return { ...r, dup }; }); };
+  let live = false; function start() { if (live || !keys) return; live = true; const hi = () => Net.pub(Pay.OUT, { t: 'hi' }); Net.on(Pay.IN, hear, null, () => { hi(); push(); }); hi(); push(); }
+  // Oldest first; a transfer that was used before is marked. real: what counts in the sums.
+  const list = () => { const seen = new Set(); return [...rows.values()].sort((a, b) => a.at - b.at).map(r => { const dup = !!r.ref && seen.has(r.ref); seen.add(r.ref); return { ...r, dup, real: dup ? 0 : r.fix ?? r.baht }; }); };
 
   /* ----- Excel, written by hand: an .xlsx file is a zip of small XML files ----- */
   const E = new TextEncoder(), T = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n; }), crc = u => { let c = -1; for (const b of u) c = T[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0; };
@@ -31,15 +41,16 @@ const Owner = (() => {
   const cell = (c, i, r, s) => { const at = `${A(i)}${r}`; if (c === '' || c == null) return `<c r="${at}" s="${s}"/>`; if (c.d) return `<c r="${at}" s="3"><v>${(c.d + 7 * 36e5) / 864e5 + 25569}</v></c>`; if (c.f) return `<c r="${at}" s="${s}"><f>${c.f}</f><v>${c.v}</v></c>`; return typeof c === 'number' ? `<c r="${at}" s="${s === 0 ? 2 : s}"><v>${c}</v></c>` : `<c r="${at}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(c)}</t></is></c>`; };
   const sheet = (heads, wide, body, sum, high, pics) => X + `<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${wide.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>` +
     [heads, ...body, sum].map((r, k) => `<row r="${k + 1}"${high && k && k <= body.length ? ` ht="${high}" customHeight="1"` : ' ht="22" customHeight="1"'}>${r.map((c, i) => cell(c, i, k + 1, k === 0 ? 1 : k > body.length ? 4 : 0)).join('')}</row>`).join('') + `</sheetData>${body.length ? `<autoFilter ref="A1:${A(heads.length - 1)}${body.length + 1}"/>` : ''}<pageSetup orientation="landscape" fitToHeight="0"/>${pics ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
+  const note = r => r.dup ? `สลิปซ้ำ ไม่นับยอด (พิมพ์ ${r.baht} บาท)` : r.fix === 0 ? `ไม่นับยอด (พิมพ์ ${r.baht} บาท)` : r.fix ? `แก้ยอดจาก ${r.baht} บาท` : '';
   async function excel() {
     const L = list(), n = L.length, EMU = 9525, high = 165, pics = [], anchors = []; for (const [i, r] of L.entries()) {
       const u = Uint8Array.from(atob(r.slip.split(',')[1]), c => c.charCodeAt(0)); let w = 90, h = 200; try { const b = await createImageBitmap(new Blob([u], { type: 'image/jpeg' })); const k = Math.min(210 / b.height, 150 / b.width); w = Math.round(b.width * k); h = Math.round(b.height * k); } catch { /* keeps the usual shape */ } pics.push(u);
       anchors.push(`<xdr:oneCellAnchor><xdr:from><xdr:col>7</xdr:col><xdr:colOff>${4 * EMU}</xdr:colOff><xdr:row>${i + 1}</xdr:row><xdr:rowOff>${4 * EMU}</xdr:rowOff></xdr:from><xdr:ext cx="${w * EMU}" cy="${h * EMU}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 2}" name="slip${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`);
     }
-    const good = L.filter(r => !r.dup), add = (a, f) => a.reduce((x, r) => x + f(r), 0), end = Math.max(2, n + 1);
-    const group = key => { const m = new Map(); for (const r of good) { const k = key(r), g = m.get(k) || { n: r.name, c: 0, b: 0, q: 0 }; g.n = r.name; g.c++; g.b += r.baht; g.q += r.n; m.set(k, g); } return m; }, total = (cols, a) => cols.map((c, i) => c ? { f: `SUM(${c}2:${c}${Math.max(2, a.length + 1)})`, v: a.reduce((x, r) => x + (typeof r[i] === 'number' ? r[i] : 0), 0) } : i ? '' : 'รวม');
+    const good = L.filter(r => r.real), add = (a, f) => a.reduce((x, r) => x + f(r), 0);
+    const group = key => { const m = new Map(); for (const r of good) { const k = key(r), g = m.get(k) || { n: r.name, c: 0, b: 0, q: 0 }; g.n = r.name; g.c++; g.b += r.real; g.q += r.n; m.set(k, g); } return m; }, total = (cols, a) => cols.map((c, i) => c ? { f: `SUM(${c}2:${c}${Math.max(2, a.length + 1)})`, v: a.reduce((x, r) => x + (typeof r[i] === 'number' ? r[i] : 0), 0) } : i ? '' : 'รวม');
     const who = [...group(r => r.wal || r.name)].map(([k, g]) => [g.n, g.c, g.b, g.q, k]).sort((a, b) => b[2] - a[2]), days = [...group(r => new Date(r.at + 7 * 36e5).toISOString().slice(0, 10))].map(([k, g]) => [k, g.c, g.b, g.q]);
-    const main = sheet(['ลำดับ', 'วันที่และเวลา', 'รายชื่อ', 'ยอดเงิน (บาท)', 'คูปองที่ได้รับ', 'เลขอ้างอิงสลิป', 'หมายเหตุ', 'สลิป'], [8, 19, 24, 15, 15, 30, 26, 24], L.map((r, i) => [i + 1, { d: r.at }, r.name, r.baht, r.n, r.ref, r.dup ? 'สลิปซ้ำ ไม่นับยอด' : '', '']), ['รวม', '', '', { f: `SUMIFS(D2:D${end},G2:G${end},"")`, v: add(good, r => r.baht) }, { f: `SUMIFS(E2:E${end},G2:G${end},"")`, v: add(good, r => r.n) }, '', '', ''], high, n);
+    const main = sheet(['ลำดับ', 'วันที่และเวลา', 'รายชื่อ', 'ยอดเงิน (บาท)', 'คูปองที่ได้รับ', 'เลขอ้างอิงสลิป', 'หมายเหตุ', 'สลิป'], [8, 19, 24, 15, 15, 30, 26, 24], L.map((r, i) => [i + 1, { d: r.at }, r.name, r.real, r.n, r.ref, note(r), '']), ['รวม', '', '', { f: `SUM(D2:D${Math.max(2, n + 1)})`, v: add(L, r => r.real) }, { f: `SUM(E2:E${Math.max(2, n + 1)})`, v: add(L, r => r.n) }, '', '', ''], high, n);
     const files = [['รายการรับเงิน', main], ['แยกตามรายชื่อ', sheet(['รายชื่อ', 'จำนวนครั้ง', 'ยอดเงินรวม (บาท)', 'คูปองรวม', 'รหัสผู้เล่น'], [26, 14, 20, 16, 18], who, total(['', 'B', 'C', 'D', ''], who))], ['แยกตามวัน', sheet(['วันที่', 'จำนวนครั้ง', 'ยอดเงินรวม (บาท)', 'คูปองรวม'], [16, 14, 20, 16], days, total(['', 'B', 'C', 'D'], days))]];
     const font = (b, c) => `<font>${b ? '<b/>' : ''}<sz val="11"/><color rgb="${c}"/><name val="Tahoma"/></font>`, mid = '<alignment vertical="center" wrapText="1"/>', xf = (num, fo, fi) => `<xf numFmtId="${num}" fontId="${fo}" fillId="${fi}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1">${mid}</xf>`;
     return zip([
@@ -48,6 +59,6 @@ const Owner = (() => {
       ['xl/styles.xml', X + `<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\\ hh:mm"/></numFmts><fonts count="3">${font(0, 'FF222222')}${font(1, 'FFFFFFFF')}${font(1, 'FF0B3C9C')}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B4FD8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCECFF"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5">${xf(0, 0, 0)}${xf(0, 1, 2)}${xf(3, 0, 0)}${xf(164, 0, 0)}${xf(3, 2, 3)}</cellXfs></styleSheet>`],
       ...files.map((f, i) => [`xl/worksheets/sheet${i + 1}.xml`, f[1]]), ...(n ? [['xl/worksheets/_rels/sheet1.xml.rels', rels([['drawing', '../drawings/drawing1.xml']])], ['xl/drawings/drawing1.xml', X + `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.join('')}</xdr:wsDr>`], ['xl/drawings/_rels/drawing1.xml.rels', rels(pics.map((p, i) => ['image', `../media/s${i + 1}.jpeg`]))], ...pics.map((p, i) => [`xl/media/s${i + 1}.jpeg`, p])] : [])]);
   }
-  return { load, setKey, start, list, excel, change: f => on = f };
+  return { load, setKey, start, list, note, fix, excel, change: f => on = f };
 })();
 if (!document.querySelector('#own')) Owner.load().then(ok => ok && Owner.start()).catch(() => 0);

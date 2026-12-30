@@ -54,19 +54,21 @@ const Net = (() => {
     subs.get(topic).add(h);
     return () => { const s = subs.get(topic); if (!s) return; s.delete(h); if (!s.size) { subs.delete(topic); for (const c of clients) if (c.connected) c.unsubscribe(PRE + topic); } };
   }
-  async function blast(topic, i, body) {
+  async function blast(topic, i, body, retain = false) {
     const n = Math.max(1, Math.ceil(body.length / PART));
-    for (let k = 0; k < n; k++) { fresh(i + k); for (const c of clients) if (c.connected) c.publish(PRE + topic, `${i}|${k}|${n}|${body.slice(k * PART, (k + 1) * PART)}`); if (n > 3) await new Promise(r => setTimeout(r, 50)); }
+    for (let k = 0; k < n; k++) { fresh(i + k); for (const c of clients) if (c.connected) c.publish(PRE + topic, `${i}|${k}|${n}|${body.slice(k * PART, (k + 1) * PART)}`, { retain }); if (n > 3) await new Promise(r => setTimeout(r, 50)); }
   }
   function pub(topic, obj, key) {
     const i = uid(), text = JSON.stringify(obj);
     if (!key) { blast(topic, i, text); return Promise.resolve(); }
     return out = out.then(async () => { blast(topic, i, await seal(text, key)); }).catch(() => {});
   }
+  // The broker keeps the last one of these for those who come later. One part only.
+  function keep(topic, obj) { const s = JSON.stringify(obj); blast(topic, uid(), s, s.length <= PART); }
   // A worker's timer keeps running while the tab is in the background.
   const ticks = new Set();
   try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),2000)'], { type: 'text/javascript' }))); w.onmessage = () => ticks.forEach(f => f()); }
   catch { setInterval(() => ticks.forEach(f => f()), 2000); }
   const tick = f => { ticks.add(f); return () => ticks.delete(f); };
-  return { start, online, on, pub, seal, unseal, makeKey, tick };
+  return { start, online, on, pub, keep, seal, unseal, makeKey, tick };
 })();
