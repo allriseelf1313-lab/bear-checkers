@@ -352,7 +352,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-42');
+const home = Home(calm, '20261230-43');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -660,7 +660,7 @@ const handlers = {
     if (kind === 'back') note(`${m.n} กลับมาแล้ว`);
   },
   chat(m, x) {
-    if (x.t === 'go') return yard.hear(m.c, x); if (muted.has(m.c)) return;
+    if (x.t === 'go' || x.t === 'md') return yard.hear(m.c, x); if (muted.has(m.c)) return;
     if (x.t === 'ty') { typing.set(m.c, Date.now()); showTyping(); setTimeout(showTyping, 3100); }
     if (x.t === 'gif') return hearGif(m, x);
     if (x.t === 'img' && typeof x.d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,64000}$/.test(x.d)) { typing.delete(m.c); showTyping(); post(party() ? -1 : sideOf(m), m, '', false, x.d); beep(760); }

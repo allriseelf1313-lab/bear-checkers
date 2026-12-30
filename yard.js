@@ -6,7 +6,7 @@ const Yard = app => {
   const { $, el, cid, spa, send } = app, mid = $('#mid'), box = $('#yardBox'), cv = $('#yard'), x = cv.getContext('2d'), row = $('#yardActs'), all = new Map(), MAX = 16;
   const ACTS = [['wave', 'ทักทาย'], ['dance', 'เต้น'], ['six', '67'], ['spin', 'หมุน'], ['sit', 'นั่ง'], ['lie', 'นอน']], NAPS = spa.NAPS.map((n, i) => ['lie' + (i + 1), n]), KNOWN = [...ACTS, ...NAPS].map(a => a[0]), rests = a => a === 'sit' || spa.lies(a), // poses that are kept until something else is done
     clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  let cost = 0, host = null, me = null, at = '', w = 0, h = 0, size = .17, deep = 34, ratio = 1, on = false, art = false, last = 0, look = 0, sentT = 0, sentAt = 0, spot = [500, 50], walked = app.store('localStorage', 'bc-yard') === 1;
+  let sentU = 0, sentUAt = 0, cost = 0, host = null, me = null, at = '', w = 0, h = 0, size = .17, deep = 34, ratio = 1, on = false, art = false, last = 0, look = 0, sentT = 0, sentAt = 0, spot = [500, 50], walked = app.store('localStorage', 'bc-yard') === 1;
   const X = v => 30 + v / 1000 * Math.max(1, w - 60), Y = d => h - 5 - deep + d / 100 * deep, unX = p => clamp(Math.round((p - 30) / Math.max(1, w - 60) * 1000), 0, 1000), unY = p => clamp(Math.round((p - h + 5 + deep) / deep * 100), 0, 100);
 
   // The strip that is in sight: the one in the game, or the ground under the chat.
@@ -29,10 +29,10 @@ const Yard = app => {
   function walk(p, to, act) { p.to = [...to]; p.path = [[X(to[0]), Y(to[1])]]; p.act = ''; p.next = act || ''; }
 
   /* what the others are told: my look and where I am going */
-  const clean = m => { if (!m || typeof m !== 'object') return null; const c = spa.cleanLook(m.c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; return c && ok(m.x, 1000) && ok(m.y, 100) ? { c, x: m.x, y: m.y, a: KNOWN.includes(m.a) ? m.a : '' } : null; };
-  const self = () => spa.look() ? { c: spa.look(), x: spot[0], y: spot[1], a: rests(me?.next) ? me.next : rests(me?.act) ? me.act : '' } : null;
+  const clean = m => { if (!m || typeof m !== 'object') return null; const c = spa.cleanLook(m.c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; return c && ok(m.x, 1000) && ok(m.y, 100) ? { c, x: m.x, y: m.y, a: KNOWN.includes(m.a) ? m.a : '', u: ok(m.u, 10) ? m.u : 0 } : null; };
+  const self = () => spa.look() ? { c: spa.look(), x: spot[0], y: spot[1], a: rests(me?.next) ? me.next : rests(me?.act) ? me.act : '', u: me?.want || 0 } : null;
   function tell(a = '') { clearTimeout(sentT); const wait = 350 - (Date.now() - sentAt); if (wait > 0) { sentT = setTimeout(() => tell(a), wait); return; } sentAt = Date.now(); send({ t: 'go', x: spot[0], y: spot[1], a }); }
-  function hear(c, m) { const p = all.get(c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; if (p && w && ok(m.x, 1000) && ok(m.y, 100)) go(p, m.x, m.y, KNOWN.includes(m.a) ? m.a : ''); }
+  function hear(c, m) { const p = all.get(c); if (p && m.t === 'md') return spa.told(p, m.u); const ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; if (p && w && ok(m.x, 1000) && ok(m.y, 100)) go(p, m.x, m.y, KNOWN.includes(m.a) ? m.a : ''); }
   function go(p, a, b, act) { if (Math.abs(p.to[0] - a) > 2 || Math.abs(p.to[1] - b) > 2) walk(p, [a, b], act); else if (act) { if (p.path.length) p.next = act; else if (p.act !== act) spa.act(p, act); } else if (rests(p.act)) p.act = ''; }
 
   // Who is here now, taken from the room twice a second.
@@ -43,8 +43,8 @@ const Yard = app => {
     if (me) { me.n = app.name(); me.gold = app.gold(); if (!walked && !me.say) { me.say = 'แตะพื้นเพื่อเดิน'; me.sayEnd = Infinity; } }
     const here = app.members().filter(m => m.w).slice(0, MAX - 1), ids = new Set(here.map(m => m.c)); for (const k of all.keys()) if (!ids.has(k)) all.delete(k);
     for (const m of here) {
-      let p = all.get(m.c); if (!p) { p = join(m.c, m.n, m.w.c, [m.w.x, m.w.y]); p.src = m.w; all.set(m.c, p); load(p.look); if (rests(m.w.a)) spa.act(p, m.w.a); }
-      p.n = m.n; p.gold = m.gold; if (p.src !== m.w) { p.src = m.w; if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || rests(p.act) || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
+      let p = all.get(m.c); if (!p) { p = join(m.c, m.n, m.w.c, [m.w.x, m.w.y]); p.src = m.w; spa.told(p, m.w.u); all.set(m.c, p); load(p.look); if (rests(m.w.a)) spa.act(p, m.w.a); }
+      p.n = m.n; p.gold = m.gold; if (p.src !== m.w) { p.src = m.w; spa.told(p, m.w.u); if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || rests(p.act) || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
     }
   }
   const load = l => spa.dress(l);
@@ -65,7 +65,7 @@ const Yard = app => {
     const began = performance.now();
     const dt = Math.min(.06, (now - last) / 1000), t = now / 1000; last = now; if (now - look > 500) { look = now; settle(); gather(); } if (!w) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(ratio, 0, 0, ratio, 0, 0); const l = people().sort((a, b) => a.y - b.y);
-    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); p.slide = p.lay ? (clamp(p.x, 235 * p.z, w - 200 * p.z) - p.x) * p.lay : 0; spa.drawPerson(x, p, t); } if (over.length) { x.save(); x.beginPath(); for (const r of over) x.rect(...r); x.clip('nonzero'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, w, h); x.restore(); } for (const p of l) label(p); for (const p of l) bubble(p, now); cost += (performance.now() - began - cost) * .05;
+    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); p.slide = p.lay ? (clamp(p.x, 235 * p.z, w - 200 * p.z) - p.x) * p.lay : 0; spa.drawPerson(x, p, t); } if (over.length) { x.save(); x.beginPath(); for (const r of over) x.rect(...r); x.clip('nonzero'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, w, h); x.restore(); } if (me && me.want !== sentU && now - sentUAt > 450) { sentU = me.want; sentUAt = now; send({ t: 'md', u: sentU }); } for (const p of l) label(p); for (const p of l) bubble(p, now); cost += (performance.now() - began - cost) * .05;
   }
   function start() {
     if (on) return; on = true; last = look = 0; settle(); gather(); requestAnimationFrame(frame);
@@ -81,9 +81,10 @@ const Yard = app => {
   $('#yardAct').addEventListener('click', () => { if (!spa.look()) return spa.edit(false, () => { gather(); app.push(); }); show(row.hidden); });
   $('#yardAct').addEventListener('keydown', e => { const d = { ArrowLeft: -120, ArrowRight: 120 }[e.key]; if (d && me) { e.preventDefault(); step(clamp(spot[0] + d, 0, 1000), spot[1]); } });
   // The poses; lying down asks how first.
-  const show = open => { row.hidden = !open; row.classList.remove('nap'); $('#yardAct').setAttribute('aria-expanded', open); };
+  const show = open => { row.hidden = !open; row.classList.remove('nap', 'mood'); $('#yardAct').setAttribute('aria-expanded', open); };
   const pose = a => { show(false); if (!me) return; const up = rests(a) && me.act === a; if (me.path.length) me.next = a; else if (up) me.act = ''; else spa.act(me, a); tell(up ? '' : a); };
-  row.append(...[...ACTS, ...NAPS].map(([a, n]) => { const b = el('button', a !== 'lie' && spa.lies(a) ? 'how' : '', n); b.type = 'button'; if (b.className) b.setAttribute('aria-label', 'นอน' + n); b.addEventListener('click', () => { if (a !== 'lie') return pose(a); if (me && spa.lies(me.act)) return pose(me.act); row.classList.add('nap'); row.querySelector('.how').focus({ preventScroll: true }); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
+  const mood = el('button', '', 'สีหน้า'); mood.type = 'button'; mood.addEventListener('click', () => { row.classList.add('mood'); row.querySelector('.fc').focus({ preventScroll: true }); });
+  row.append(mood, ...spa.faceRow('fc', n => { show(false); if (me) spa.pull(me, me.want === n ? 0 : n); }), ...[...ACTS, ...NAPS].map(([a, n]) => { const b = el('button', a !== 'lie' && spa.lies(a) ? 'how' : '', n); b.type = 'button'; if (b.className) b.setAttribute('aria-label', 'นอน' + n); b.addEventListener('click', () => { if (a !== 'lie') return pose(a); if (me && spa.lies(me.act)) return pose(me.act); row.classList.add('nap'); row.querySelector('.how').focus({ preventScroll: true }); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
   new ResizeObserver(() => { if (on) settle(); }).observe($('main'));
   return { start, self, clean, hear, moved: () => { if (on) settle(); }, say(c, s) { const p = c === cid ? me : all.get(c); if (p && !/^\[\[/.test(s)) { p.say = s; p.sayEnd = performance.now() + 3500 + s.length * 50; } }, test: { me: () => me, all, spot: () => spot, X, Y } };
 };
