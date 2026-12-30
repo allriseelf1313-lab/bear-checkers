@@ -329,13 +329,14 @@ setInterval(() => {
 /* ---------- New Year: banner and snow, until 15 January 2027 ---------- */
 const festive = Date.now() < new Date(2027, 0, 16).getTime(), snow = $('#snow'), flakes = [];
 if (festive) {
-  for (const e of document.querySelectorAll('.ny')) { const s = el('span'); s.append(...['ส', 'วั', 'ส', 'ดี', 'ปี', 'ใ', 'ห', 'ม่'].map(t => el('b', '', t)), ' ', ...'2570'.split('').map(t => el('b', '', t))); e.append(s); e.hidden = false; }
+  $('.sign').hidden = false; for (const e of document.querySelectorAll('.ny')) { const s = el('span'); s.append(...['ส', 'วั', 'ส', 'ดี', 'ปี', 'ใ', 'ห', 'ม่'].map(t => el('b', '', t)), ' ', ...'2570'.split('').map(t => el('b', '', t))); e.append(s); e.hidden = false; }
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
+const home = Home(calm, '20261230-13');
 function snowfall(T, dt) {
-  if (!festive || !snowOn) return;
-  const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = w < 700 ? 45 : 90;
+  const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
+  const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
   if (snow.width !== w || snow.height !== h) { snow.width = w; snow.height = h; }
   while (flakes.length < n) flakes.push({ x: Math.random(), y: Math.random(), r: 1.6 + Math.random() * 3, p: Math.random() * 6.3 });
   x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.strokeStyle = '#8fc4e6'; x.lineWidth = 1; x.beginPath();
@@ -343,7 +344,7 @@ function snowfall(T, dt) {
     f.y += (14 + f.r * 13) * dt / h; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
     const a = f.x * w + 16 * Math.sin(T * .7 + f.p), b = f.y * h; x.moveTo(a + f.r, b); x.arc(a, b, f.r, 0, 6.3);
   }
-  x.globalAlpha = .6; x.stroke(); x.globalAlpha = .95; x.fill(); x.globalAlpha = 1;
+  x.globalAlpha = .6; x.stroke(); x.globalAlpha = .95; x.fill(); x.globalAlpha = 1; if (first) { home.drift(x, w, h, T, dt); home.play(T); }
 }
 
 /* ---------- the bear ---------- */
@@ -437,7 +438,7 @@ const tierIcon = t => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${TIERS
 const TICKET = '<svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 2h24v5a3 3 0 0 0 0 6v5H2v-5a3 3 0 0 0 0-6z" fill="#ffd76a" stroke="#a86a14" stroke-width="1.500"/><path d="M14 5.500l1.400 3 3.200.4-2.400 2.200.7 3.200-2.900-1.600-2.900 1.600.7-3.200-2.400-2.200 3.200-.4z" fill="#a86a14"/></svg>', GEM = '<svg viewBox="0 0 26 22" aria-hidden="true"><path d="M7 1h12l6 7-12 13L1 8z" fill="#7f9bff" stroke="#dfe6ff" stroke-width="1.200"/><path d="M7 1l6 7 6-7M1 8h24M13 8v13" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/></svg>';
 let at = 0; // the frame on the stage
 function drawLuck() {
-  $('#mine img').src = src(myPic()); $('#mine b').textContent = `${myName()} · Lv ${luck.lv}`; $('#mine small').textContent = `EXP ${luck.exp}/${Frames.need(luck.lv)}`; bar($('#mine .xp')); $('#bLuck').textContent = `กาชากรอบรูป · ตั๋ว ${luck.tk}`;
+  $('#mine img').src = src(myPic()); $('#mine b').textContent = `${myName()} · Lv ${luck.lv}`; $('#mine small').textContent = `EXP ${luck.exp}/${Frames.need(luck.lv)}`; bar($('#mine .xp')); $('#bLuck span').textContent = `กาชากรอบรูป · ตั๋ว ${luck.tk}`;
   if ($('#p0 .av')) $('#p0 .av').src = src(myPic());
   spa.hud(); if (!$('#dLuck').open) return;
   $('#lkMe').src = src(myPic()); $('#lkLv').textContent = `Lv. ${luck.lv}`; $('#lkXp').textContent = `${luck.exp} / ${Frames.need(luck.lv)}`; bar($('#lkBar'));
@@ -500,7 +501,7 @@ const online = () => { inviteKeys().then(() => People.start(cid, () => ({ ...myP
   folks = list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th')); drawFolks();
 })); };
 function person(p, inviting) {
-  const e = el('div', 'on1' + (p.me ? ' me' : '')), d = el('div'); d.append(el('b', gold(p.a), p.n + (p.me ? ' (คุณ)' : '')), el('small', '', (lvOf(p.a) ? `Lv ${lvOf(p.a)} · ` : '') + WHERE[p.k](p.r))); e.append(img(src(p.a)), d);
+  const e = el('div', 'on1' + (p.me ? ' me' : '')), d = el('div'); d.append(el('b', gold(p.a), p.n + (p.me ? ' (คุณ)' : '')), el('small', '', (lvOf(p.a) ? `Lv ${lvOf(p.a)} · ` : '') + WHERE[p.k](p.r))); const now = el('span', 'now', 'ออนไลน์'); e.append(img(src(p.a)), d, now);
   if (!p.me && p.e) { const wait = asked.get(p.c) > Date.now(), b = el('button', 'inv', wait ? 'ชวนแล้ว' : 'ชวน'); b.type = 'button'; b.disabled = wait; b.setAttribute('aria-label', `ชวน ${p.n}`); b.addEventListener('click', () => inviting(p)); e.append(b); }
   return e;
 }
