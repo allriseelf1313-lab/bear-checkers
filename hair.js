@@ -1,7 +1,7 @@
 // The gacha for clothes, a box for her and one for him (hairstyles, clothes, eyes), and the one for accessories (wings and effects), for both. What is in which is in frames.js; all of it only comes out of here. Drawing the lots is in frames.js; this is the window.
 // A common one is simply there. A rare one waits in its light until it is tapped.
 function HairBox({ $, el, app }) {
-  const EYES = ['ซากุระ', 'สายรุ้ง', 'หลับตาปี๋', 'หัวใจ', 'กากบาท', 'คริสตัล', 'ไข่มุก', 'ดาวทอง', 'วงแหวน', 'เรดาร์'], H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-46', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const EYES = ['ซากุระ', 'สายรุ้ง', 'หลับตาปี๋', 'หัวใจ', 'กากบาท', 'คริสตัล', 'ไข่มุก', 'ดาวทอง', 'วงแหวน', 'เรดาร์'], H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-47', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let man = 0, busy = false, shown = 61, running = false, wait = [], turn = 0, popAt = 0; const pause = ms => new Promise(ok => setTimeout(ok, calm ? Math.min(ms, 200) : ms));
   const thumb = id => { if (H.fx(id)) { const e = el('i', 'fxi'); e.append(Fx.icon(id - H.FX)); return e; } const slot = H.slot(id), n = id - H.base(id), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
   const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.fx(n) ? 'เอฟเฟกต์' + Fx.NAMES[n - H.FX - 1] : H.eye(n) ? 'ดวงตา' + EYES[n - H.EYE - 21] : n > H.SUIT ? `ชุดเต็มตัวชายแบบที่ ${n - H.SUIT}` : H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `${['ทรงผม', 'เสื้อ', 'กางเกง'][H.slot(n)]}ชายแบบที่ ${n - H.base(n)}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
@@ -26,7 +26,8 @@ function HairBox({ $, el, app }) {
   // n on the stage with its name, and a button to try it on when it is owned
   function look(n, note, pop) {
     stage.className = 'h' + H.of(n); $('#hbTen10').replaceChildren(); $('#hbOrb').hidden = true; show(n, pop); const out = [word(n), el('b', '', name(n))];
-    if (app.luck().hair[n]) { const b = el('button', 'wear', 'ลองใส่'); b.type = 'button'; b.addEventListener('click', () => { dlg.close(); app.wear(n); }); out.push(b); } else out.push(el('small', '', 'ยังไม่มีแบบนี้')); if (note) out.push(el('small', '', note)); say.replaceChildren(...out);
+    if (app.luck().hair[n]) { const b = el('button', 'wear', 'ลองใส่'); b.type = 'button'; b.addEventListener('click', () => { dlg.close(); app.wear(n); }); out.push(b); } else out.push(el('small', '', 'ยังไม่มีแบบนี้')); if (Outfit.dyes(n)) out.push(el('small', '', 'เปลี่ยนสีผมได้ในหน้าแต่งตัว'));
+    if (note) out.push(el('small', '', note)); say.replaceChildren(...out);
   }
   // Everybody hears of the rarest, once it has been opened here (or the window was closed on it).
   let prize = []; const WORDS = { 1: 'หายากมาก!', 2: 'หายากที่สุด!' }, tellAll = () => { const l = prize; prize = []; if (l.length) app.won(l); };
@@ -61,7 +62,7 @@ function HairBox({ $, el, app }) {
     $('#hbFor').textContent = ['ทรงผมและชุดสำหรับตัวละครหญิง ดวงตาใส่ได้ทั้งชายและหญิง', 'ทรงผม เสื้อ กางเกง และชุดเต็มตัวสำหรับตัวละครชาย ดวงตาใส่ได้ทั้งชายและหญิง', 'ปีกและเอฟเฟกต์ ใส่ได้ทั้งชายและหญิง'][man]; $('#hbRule span').textContent = H.best(man) > 1 ? 'ทอง (หายากที่สุด) 1 ชิ้น ถ้าได้ทองก่อนครบจะเริ่มนับใหม่' : 'ของหายากมาก 1 ชิ้น ถ้าได้ก่อนครบจะเริ่มนับใหม่'; const odds = H.odds(man);
     $('#hbOdds').replaceChildren(...tiers.map(t => { const e = el('li'), has = box.filter(n => H.of(n) === t), of = s => has.filter(n => H.slot(n) === s).length; e.append(word(one(t)), el('span', '', [[0, 'ผม'], [1, 'เสื้อ'], [2, 'กางเกง'], [7, 'ชุด'], [6, 'ปีก'], [4, 'ดวงตา'], [8, 'เอฟเฟกต์']].filter(([s]) => of(s)).map(([s, t]) => `${t} ${of(s)}`).join(' · ') + ' แบบ' + (H.lit(t) ? ' มีแสง' : '')), el('b', '', odds[t] + '%')); return e; }));
   }
-  const first = () => look(man > 1 ? 701 + Math.floor(Math.random() * 8) : man ? [352, 606][Math.floor(Math.random() * 2)] + Math.floor(Math.random() * 5) : 201 + Math.floor(Math.random() * 10)), turnTo = m => { if (busy || wait.length || m === man) return; man = m; first(); draw(); };
+  const first = () => look(man > 1 ? 701 + Math.floor(Math.random() * 8) : man ? [352, 606][Math.floor(Math.random() * 2)] + Math.floor(Math.random() * 5) : 66 + Math.floor(Math.random() * 5)), turnTo = m => { if (busy || wait.length || m === man) return; man = m; first(); draw(); };
   $('#hbHer').addEventListener('click', () => turnTo(0)); $('#hbHim').addEventListener('click', () => turnTo(1));
   const open = async kind => { app.luck(); wait = []; busy = false; dlg.showModal(); dlg.scrollTop = 0; man = kind === 'a' ? 2 : app.male() ? 1 : 0; first(); draw(); try { await app.ready(); } catch { return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!running) { running = true; requestAnimationFrame(frame); } };
   open.thumb = thumb; open.word = name; open.draw = () => { if (dlg.open) draw(); }; return open;
