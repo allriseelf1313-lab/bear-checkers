@@ -1,6 +1,6 @@
 // Supabase Edge Function "line": keeps each player's game data under their LINE account.
 // Switch "Verify JWT" off for it; it checks who is asking by itself. LINE_CHANNEL is the first part of the LIFF id (1234567890-abcdefgh).
-const CHANNEL = Deno.env.get('LINE_CHANNEL') || '2006023328', SITE = Deno.env.get('SITE') || 'https://allriseelf1313-lab.github.io', MOST = 400000;
+const CHANNEL = Deno.env.get('LINE_CHANNEL') || '2013499011', SITE = Deno.env.get('SITE') || 'https://allriseelf1313-lab.github.io', MOST = 400000;
 const DB = Deno.env.get('SUPABASE_URL') + '/rest/v1/', KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}').default || '';
 const CORS = { 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS', 'content-type': 'application/json', vary: 'origin' };
 const answer = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS });

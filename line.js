@@ -1,6 +1,6 @@
 // The game's data can be tied to a LINE account, so that it follows its owner to another phone. Nobody has to: without LINE everything stays as it is.
 // LIFF is the id of the LIFF app (LINE Developers), SAVE the address of the server function in server/. While one of them is empty there is no button.
-const LINE = window.BEAR_LINE || { LIFF: '', SAVE: 'https://pktfwwsorhzokvtnkakf.supabase.co/functions/v1/line' };
+const LINE = window.BEAR_LINE || { LIFF: '2013499011-iwaCVIWw', SAVE: 'https://pktfwwsorhzokvtnkakf.supabase.co/functions/v1/line' };
 const Line = app => {
   const { $, store } = app, d = $('#dLine'), btn = $('#bLine'), ME = 'bc-ln', BASE = 'bc-lnb', ASIDE = 'bc-lna', ls = k => store('localStorage', k), put = (k, v) => store('localStorage', k, v);
   // What belongs to the person. What belongs to the device (volume, scenery, the owner's own tools) stays out.
