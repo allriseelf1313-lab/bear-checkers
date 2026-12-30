@@ -5,3 +5,8 @@ alter table public.bear_players enable row level security;
 alter table public.bear_tokens enable row level security;
 revoke all on public.bear_players, public.bear_tokens from anon, authenticated;
 grant all on public.bear_players, public.bear_tokens to service_role;
+-- For the function "slip": every transfer counts once.
+create table if not exists public.bear_slips (ref text primary key, id text not null, baht integer not null, ok boolean not null default false, paid timestamptz, at timestamptz not null default now());
+alter table public.bear_slips enable row level security;
+revoke all on public.bear_slips from anon, authenticated;
+grant all on public.bear_slips to service_role;

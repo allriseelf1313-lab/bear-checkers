@@ -1,8 +1,8 @@
-// The top-up window: amount, the owner's QR, the slip. A real slip (its own QR says which transfer it is) gives the coupons at once. The slip then
+// The top-up window: amount, the owner's QR, the slip. The server asks the bank about the slip (its own QR says which transfer it is); then the coupons follow at once. The slip then
 // waits on this device until the owner's page has taken it into the Excel list.
 const QR = 'pay-qr.png'; // the picture of the owner's PromptPay QR; while it is empty nothing can be sent
 const TopUp = app => {
-  const { $, el, store } = app, d = $('#dTop'), amt = $('#tpAmt'), go = $('#tpGo'), KEY = 'bc-pay'; let slip = '', ref = '', seen = null, off = null, busy = false;
+  const { $, el, store } = app, d = $('#dTop'), amt = $('#tpAmt'), go = $('#tpGo'), KEY = 'bc-pay'; let slip = '', ref = '', code = '', seen = null, off = null, busy = false;
   const list = k => { try { const a = store('localStorage', k); return Array.isArray(a) ? a : []; } catch { return []; } }, all = () => list(KEY).filter(r => r && Pay.isId(r.id) && Pay.whole(r.baht, 0, Pay.MOST));
   const waiting = () => all().filter(r => r.slip), keep = a => { while (a.length > 40 && a.some(r => !r.slip)) { const r = a.splice(a.findIndex(r => !r.slip), 1)[0], o = store('localStorage', 'bc-paid') || { b: 0, q: 0 }; store('localStorage', 'bc-paid', { b: o.b + r.baht, q: o.q + 1 }); } store('localStorage', KEY, a); };
   const wallet = () => { let w = store('localStorage', 'bc-wal'); if (!/^[0-9a-f]{12}$/.test(w || '')) store('localStorage', 'bc-wal', w = uid()); return w; };
@@ -12,10 +12,10 @@ const TopUp = app => {
     $('#tpPic').hidden = !slip; if (slip) $('#tpPic').src = slip; $('#tpPick span').textContent = busy ? 'กำลังอ่านสลิป…' : slip ? 'เปลี่ยนรูปสลิป' : 'แนบสลิปโอนเงิน';
     const a = all().reverse().slice(0, 6); $('#tpMine').hidden = !a.length; $('#tpList').replaceChildren(...a.map(r => { const e = el('li', 'ok'), t = el('span'); t.append(el('b', '', `${r.baht} บาท`), el('small', '', new Date(r.at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))); e.append(t, el('span', 'cp', `ได้ ${(r.baht * Pay.RATE).toLocaleString('en')} คูปอง`)); return e; }));
   }
-  const reader = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'jsqr.js?v=20261230-37'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const reader = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'jsqr.js?v=20261230-38'; s.onload = ok; s.onerror = no; document.head.append(s); });
   // Looks for the slip's QR in the whole picture, then in overlapping parts of it at full size.
   function find(im) {
-    const c = el('canvas'), x = c.getContext('2d', { willReadFrequently: true }), W = im.width, H = im.height, look = (sx, sy, sw, sh, side) => { const k = Math.min(3, side / Math.max(sw, sh)); c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); return r ? Pay.slipRef(r.data) : ''; };
+    const c = el('canvas'), x = c.getContext('2d', { willReadFrequently: true }), W = im.width, H = im.height, look = (sx, sy, sw, sh, side) => { const k = Math.min(3, side / Math.max(sw, sh)); c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); const f = r ? Pay.slipRef(r.data) : ''; if (f) code = r.data; return f; };
     for (const side of [1000, 1600, 700]) { const r = look(0, 0, W, H, side); if (r) return r; } const w = W * .6, h = Math.min(H, w * 1.1); for (let y = H - h; ; y -= h / 2) { y = Math.max(0, y); for (const sx of [W - w, 0, W * .2]) { const r = look(sx, y, w, h, 800); if (r) return r; } if (!y) return ''; }
   }
   function shrink(im) { const c = el('canvas'), x = c.getContext('2d'); for (const [side, q] of [[1100, .6], [950, .5], [800, .45], [640, .4]]) { const k = Math.min(1, side / Math.max(im.width, im.height)); c.width = Math.max(1, im.width * k); c.height = Math.max(1, im.height * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', q); if (u.length < 64000) return u; } throw Error('big'); }
@@ -55,12 +55,17 @@ const TopUp = app => {
       if (seen && seen.best > Pay.MOST) { slip = ref = ''; say(`เติมได้ไม่เกินครั้งละ ${Pay.MOST.toLocaleString('en')} บาท`); } else if (seen && seen.best) { amt.value = seen.best; say(`อ่านยอดจากสลิปได้ ${seen.best.toLocaleString('en')} บาท กดปุ่มเหลืองเพื่อรับ ${(seen.best * Pay.RATE).toLocaleString('en')} คูปอง`, true); } else if (seen && seen.all.every(v => !v)) { slip = ref = ''; say('ยอดในสลิปน้อยกว่า 1 บาท'); } else say(seen ? 'ใส่จำนวนเงินให้ตรงกับในสลิป' : 'อ่านยอดบนสลิปไม่ชัด ใส่จำนวนเงินให้ตรงกับที่โอนจริง');
     } } catch { say('อ่านสลิปไม่สำเร็จ ลองอีกครั้ง'); } busy = false; draw();
   });
-  $('#tpForm').addEventListener('submit', e => {
-    e.preventDefault(); const n = baht(); if (!QR || !n || !slip || busy || !fits(n)) return; const refs = list('bc-ref'); if (refs.includes(ref)) return say('สลิปนี้ใช้รับคูปองไปแล้ว'); if (waiting().length > 29) return say('มีสลิปรอส่งถึงเจ้าของเว็บมากเกินไป ลองใหม่ภายหลัง');
-    const a = all(), id = uid() + uid(); a.push({ id, baht: n, n: n * Pay.RATE, ...(seen ? {} : { u: 1 }), at: Date.now(), ref, name: app.name(), slip }); keep(a); store('localStorage', 'bc-ref', [...refs, ref].slice(-1000)); if (!all().some(r => r.id === id) || !list('bc-ref').includes(ref)) return say('เครื่องนี้เก็บข้อมูลไม่ได้ ลองออกจากโหมดส่วนตัวก่อน');
-    slip = ref = ''; seen = null; amt.value = ''; app.give(n * Pay.RATE); app.beep(660, 880, 1100, 1320); app.sparkle(120); say(`ได้ ${(n * Pay.RATE).toLocaleString('en')} คูปองแล้ว ขอบคุณนะ`, true); listen(); me(); draw();
+  // What the bank says when it does not say yes.
+  const WHY = { used: 'สลิปนี้ใช้รับคูปองไปแล้ว', fake: 'ธนาคารไม่พบรายการโอนนี้ ตรวจว่าเป็นสลิปจริงและรูปเต็มใบ', other: 'สลิปนี้ไม่ได้โอนเข้าบัญชีของเว็บ', old: 'สลิปนี้เก่าเกินไป ใช้ได้ภายใน 3 วันหลังโอน', small: 'ยอดในสลิปน้อยกว่า 1 บาท', big: `เติมได้ไม่เกินครั้งละ ${Pay.MOST.toLocaleString('en')} บาท`, wait: 'ธนาคารกรุงเทพยังไม่ส่งข้อมูลมา รอสัก 5 นาทีแล้วกดส่งอีกครั้ง', slow: 'ส่งสลิปถี่เกินไป รอ 10 นาทีแล้วลองใหม่' };
+  $('#tpForm').addEventListener('submit', async e => {
+    e.preventDefault(); let n = baht(); if (!QR || !n || !slip || busy || !fits(n)) return; const refs = list('bc-ref'); if (refs.includes(ref)) return say('สลิปนี้ใช้รับคูปองไปแล้ว'); if (waiting().length > 29) return say('มีสลิปรอส่งถึงเจ้าของเว็บมากเกินไป ลองใหม่ภายหลัง');
+    // The number of this try is kept until it is through, so that a lost answer costs nobody anything: the same try may ask again.
+    const tries = store('localStorage', 'bc-try') || {}, id = Pay.isId(tries[ref]) ? tries[ref] : uid() + uid(); store('localStorage', 'bc-try', { ...Object.fromEntries(Object.entries(tries).slice(-20)), [ref]: id }); busy = true; draw(); go.textContent = 'กำลังตรวจกับธนาคาร…'; say('');
+    let r; try { r = await Pay.ask({ do: 'check', q: code, b: n, id }); } catch { r = null; } busy = false; if (!r || !r.ok || !Pay.whole(r.baht, 1, Pay.MOST)) { draw(); return say(WHY[r?.error] || 'ตรวจสลิปไม่ได้ในตอนนี้ สลิปยังใช้ได้อยู่ ลองกดส่งอีกครั้ง'); }
+    const typed = n; n = r.baht; const real = typeof r.ref === 'string' && r.ref.length < 61 ? r.ref : ref, a = all(); if (!a.some(q => q.id === id)) a.push({ id, baht: n, n: n * Pay.RATE, ...(seen || r.bank ? {} : { u: 1 }), at: Date.now(), ref: real, name: app.name(), slip }); keep(a); store('localStorage', 'bc-ref', [...new Set([...refs, ref, real])].slice(-1000)); if (!all().some(r => r.id === id) || !list('bc-ref').includes(ref)) return say('เครื่องนี้เก็บข้อมูลไม่ได้ ลองออกจากโหมดส่วนตัวก่อน');
+    slip = ref = ''; seen = null; amt.value = ''; app.give(n * Pay.RATE); app.beep(660, 880, 1100, 1320); app.sparkle(120); say(`ได้ ${(n * Pay.RATE).toLocaleString('en')} คูปองแล้ว${typed !== n ? ` ตามยอดโอนจริง ${n.toLocaleString('en')} บาท` : ''} ขอบคุณนะ`, true); listen(); me(); draw();
   });
   if (QR) $('#tpQr img').src = QR;
   document.addEventListener('click', e => { if (e.target.closest('.topup')) { say(''); draw(); d.showModal(); d.scrollTop = 0; } });
-  return { start() { listen(); me(); if (store('localStorage', 'bc-own')) { const s = el('script'); s.src = 'owner.js?v=20261230-37'; document.head.append(s); } } }; // the owner's own device also takes in slips while playing
+  return { start() { listen(); me(); if (store('localStorage', 'bc-own')) { const s = el('script'); s.src = 'owner.js?v=20261230-38'; document.head.append(s); } } }; // the owner's own device also takes in slips while playing
 };
