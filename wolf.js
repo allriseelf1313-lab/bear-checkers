@@ -21,7 +21,7 @@ const Wolf = (() => {
     cub: { n: 'ลูกมนุษย์หมาป่า', en: 'Wolf Cub', pt: -8, t: 'w', d: 'เป็นหมาป่าเต็มตัว ถ้าคุณถูกกำจัด คืนถัดไปฝูงจะฆ่าได้ 2 คน' },
     minion: { n: 'สมุนรับใช้', en: 'Minion', pt: -6, t: 'w', d: 'อยู่ฝ่ายหมาป่าและรู้ว่าใครเป็นหมาป่า แต่หมาป่าไม่รู้จักคุณ' },
     sorcerer: { n: 'นางปีศาจ', en: 'Sorcerer', pt: -3, t: 'w', d: 'อยู่ฝ่ายหมาป่า แต่ละคืนตรวจได้ 1 คน ว่าเป็นเทพพยากรณ์หรือไม่' },
-    tanner: { n: 'ยาจก', en: 'Tanner', pt: -2, t: 'o', d: 'คุณชนะคนเดียวทันทีถ้าถูกกำจัด' }
+    tanner: { n: 'ยาจก', en: 'Tanner', pt: -2, t: 'o', d: 'คุณชนะคนเดียวทันทีถ้าถูกโหวตเผา หมาป่าฆ่าคุณไม่ได้ และคุณไม่ตายด้วยวิธีอื่น' }
   };
   const MIN = 5, MAX = 16;
   const DECKS = {
@@ -107,8 +107,9 @@ const Wolf = (() => {
   // Removes players with everything that follows from it. why: wolf, burn, poison, shot, love, left
   function kill(G, c, why) {
     const p = who(G, c); if (!p || !p.alive) return;
+    if (p.role === 'tanner' && why !== 'burn' && why !== 'left') { if (why === 'shot') G.news.push({ k: 'miss', c }); return; } // only the vote removes the beggar
     p.alive = false; p.why = why; p.day = G.n; G.news.push({ k: why, c, role: p.role });
-    if (p.role === 'tanner' && why !== 'left' && !G.win) G.win = 'tanner:' + c;
+    if (p.role === 'tanner' && why === 'burn' && !G.win) G.win = 'tanner:' + c;
     if (p.role === 'cub') G.rage = true;
     if (p.role === 'hunter' && why !== 'left') G.hunt.push(c);
     if (p.role === 'seer' && !alive(G).some(x => x.role === 'seer')) { const a = alive(G).find(x => x.role === 'apprentice'); if (a) { a.role = 'seer'; tell(G, a, 'เทพพยากรณ์ตายแล้ว ตอนนี้คุณคือเทพพยากรณ์'); } }
@@ -142,7 +143,7 @@ const Wolf = (() => {
       const g = alive(G).find(p => p.role === 'guard'), safe = g && A[g.c]?.t[0]; G.last = safe || '';
       const s = alive(G).find(p => p.role === 'spell'); G.hush = s && A[s.c]?.t[0] || '';
       G.pend = [];
-      for (const c of prey) if (c !== safe) { const p = who(G, c); if (p.role === 'cursed') { p.role = 'wolf'; tell(G, p, 'หมาป่ากัดคุณ ตอนนี้คุณเป็นมนุษย์หมาป่าแล้ว'); for (const w of wolves(G)) if (w !== p) tell(G, w, `${p.n} กลายเป็นหมาป่าแล้ว`); } else G.pend.push(c); }
+      for (const c of prey) if (c !== safe) { const p = who(G, c); if (p.role === 'cursed') { p.role = 'wolf'; tell(G, p, 'หมาป่ากัดคุณ ตอนนี้คุณเป็นมนุษย์หมาป่าแล้ว'); for (const w of wolves(G)) if (w !== p) tell(G, w, `${p.n} กลายเป็นหมาป่าแล้ว`); } else if (p.role !== 'tanner') G.pend.push(c); }
       // The witch's turn always runs while the deck has one, so its length gives nothing away.
       return G.deck.includes('witch') && (G.heal || G.poison) ? enter(G, 'witch') : dawn(G);
     }

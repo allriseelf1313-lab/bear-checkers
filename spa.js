@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-14'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-43.8,177.5,26.2,22.8],[41.8,177.5,25.8,22.8]],"s":[[24.8,178.5,22.8,21.5]]},"parts":{"f.white0":[589,238,39,40,-60,158],"f.iris0":[673,238,29,38,-52,159],"f.lash0":[786,238,49,31,-69,156],"f.white1":[630,238,41,40,17,158],"f.iris1":[704,238,30,38,21,159],"f.lash1":[837,238,50,31,18,155],"s.white0":[736,238,28,36,14,161],"s.iris0":[766,238,18,34,22,162],"s.lash0":[889,238,41,31,4,155],"f.torso":[850,0,115,209,-57,210],"b.torso":[0,238,114,209,-57,210],"f.arm":[535,238,52,139,-87,253],"f.legL":[116,238,60,152,-64,382],"f.legR":[178,238,60,152,6,382],"b.legL":[312,238,50,148,-53,384],"b.legR":[364,238,57,148,4,384],"s.arm":[423,238,54,143,-47,253],"s.up":[479,238,54,143,-47,253],"s.torso":[752,0,96,212,-45,208],"s.leg":[240,238,70,150,-43,385],"f.head":[482,0,268,229,-133,5],"s.head":[227,0,253,230,-146,9],"b.head":[0,0,225,236,-117,9]},"size":[1024,447]},"f":{"eyes":{"f":[[-42.2,163.5,25.2,21.8],[42.6,163.5,25.2,21.8]],"s":[[28.2,163.5,20.8,21]]},"parts":{"f.white0":[0,590,40,38,-56,145],"f.iris0":[82,590,30,36,-50,146],"f.lash0":[174,590,47,34,-66,139],"f.white1":[42,590,38,38,18,145],"f.iris1":[114,590,30,36,21,146],"f.lash1":[241,590,49,33,19,139],"s.white0":[146,590,26,36,18,146],"s.iris0":[223,590,16,34,26,147],"s.lash0":[292,590,38,32,9,139],"f.torso":[510,380,108,184,-53,192],"b.torso":[620,380,108,184,-53,192],"f.arm":[931,380,62,129,-89,233],"f.legL":[255,380,48,190,-48,343],"f.legR":[305,380,49,190,0,343],"b.legL":[730,380,47,166,-48,366],"b.legR":[779,380,48,166,1,366],"s.arm":[829,380,49,135,-37,231],"s.up":[880,380,49,135,-37,231],"s.torso":[426,380,82,188,-29,190],"s.leg":[356,380,68,189,-36,345],"f.back":[463,0,287,212,-143,187],"f.head":[0,380,253,208,-126,6],"s.back":[752,0,205,210,-145,187],"s.head":[237,0,224,225,-127,10],"b.head":[0,0,235,378,-116,11]},"size":[1024,628]},v:'20261230-15'};
 const W = 2174, H = 1223, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -33,15 +33,18 @@ function dye(c) {
 }
 // A canvas read back with getImageData stays in slow memory, so what is drawn every frame is a fresh copy.
 const copy = (src, x0 = 0, y0 = 0, w = src.width, h = src.height) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, -x0, -y0); return c; };
-let loading = null, art = {};
-const ready = () => loading = loading || Promise.all([load('bath'), load('m'), load('m-mask'), load('f'), load('f-mask')]).then(([bath, m, mm, f, fm]) => {
+let loading = null, drawn = null, art = {};
+const ready = () => loading = loading || Promise.all([load('bath'), chars()]).then(([bath]) => {
   const bg = copy(bath); art = { bath: bg, near: [...ROCKS.map(q => ({ ...cutOut(bg, [q.p]), low: q.low })), { ...cutOut(bg, [LANTERN]), low: 826 * K }] };
+}).catch(e => { loading = null; throw e; });
+// The characters alone, for the game rooms.
+const chars = () => drawn = drawn || Promise.all([load('m'), load('m-mask'), load('f'), load('f-mask')]).then(([m, mm, f, fm]) => {
   for (const [g, a, k] of [['m', m, mm], ['f', f, fm]]) {
     const cv = document.createElement('canvas'); cv.width = k.width; cv.height = k.height; const x = cv.getContext('2d'); x.drawImage(k, 0, 0); const torso = new Uint8Array(k.width * k.height);
     for (const [n, p] of Object.entries(META[g].parts)) if (n.endsWith('torso')) for (let j = p[1]; j < p[1] + p[3]; j++) torso.fill(1, j * k.width + p[0], j * k.width + p[0] + p[2]);
     sheets[g] = { art: a, mask: x.getImageData(0, 0, cv.width, cv.height).data, torso };
   }
-}).catch(e => { loading = null; throw e; });
+}).catch(e => { drawn = null; throw e; });
 
 /* ---------- drawing one character ---------- */
 // Joints in the painting's own height: sit is how far somebody sinks when sitting down, wet the lines the water reaches (standing, crouching), hem where shorts begin.
@@ -147,7 +150,7 @@ function route(x0, y0, x1, y1) {
   }
   return soft;
 }
-const size = y => .22 + (clamp(y, 600, 1200) - 600) * .38 / 600, sizeOf = p => size(p.gy || p.y);
+const size = y => .22 + (clamp(y, 600, 1200) - 600) * .38 / 600, sizeOf = p => p.z || size(p.gy || p.y); // z: a size of its own, for people outside the garden
 
 /* ---------- people ---------- */
 const all = new Map(), muted = new Set(); let me = null, on = false, view = { s: 1, x: 0, y: 0 }, off = [], last = 0, sentAt = 0, sendT = 0, air = 'eve', splash = [];
@@ -176,14 +179,14 @@ function leap(p) {
 function live(p, dt, t) {
   // Speed builds up and dies down instead of jumping; what is left of a step carries on past each corner.
   let rest = 0, from = [p.x, p.y]; for (const e of p.path) { rest += Math.hypot(e[0] - from[0], (e[1] - from[1]) * 1.25); from = e; }
-  const want = p.path.length ? Math.min(sizeOf(p) * (p.wet ? 235 : 390), 26 + rest * 3.4) : 0; p.v += (want - p.v) * (1 - Math.exp(-dt * (want < p.v ? 14 : 7)));
+  const want = p.path.length ? Math.min(sizeOf(p) * (p.wet ? 235 : 390) * (p.quick || 1), 26 + rest * 3.4) : 0; p.v += (want - p.v) * (1 - Math.exp(-dt * (want < p.v ? 14 : 7)));
   if (p.path.length && p.path[0][2]) leapTo(p, dt);
   else if (p.path.length) {
     let go = p.v * dt, x0 = p.x, y0 = p.y;
     while (go > 0 && p.path.length && !p.path[0][2]) { const [a, b] = p.path[0], d = Math.hypot(a - p.x, (b - p.y) * 1.25); if (d <= go || d < .5) { p.x = a; p.y = b; p.path.shift(); go -= d; } else { p.x += (a - p.x) * go / d; p.y += (b - p.y) * go / d; go = 0; } }
     const dx = p.x - x0, dy = p.y - y0, side = 'rl'.includes(p.dir), dir = Math.abs(dx) > Math.abs(dy) * (side ? .7 : 1) ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'f' : 'b';
     if (dir === p.dir || !dx && !dy) p.turn = 0; else if ((p.turn += dt) > .07 || p.walk < .3) { p.dir = dir; p.turn = 0; p.flip = .72; }
-    const was = p.wet, now = kind(p.x, p.y); if (now && (now === 2) !== !!was) { p.hop = 1; p.wet = now === 2 ? 1 : 0; drops(p); if (p === me && now === 2) app.beep(300, 420, 240); }
+    const was = p.wet, now = p.z ? 1 : kind(p.x, p.y); if (now && (now === 2) !== !!was) { p.hop = 1; p.wet = now === 2 ? 1 : 0; drops(p); if (p === me && now === 2) app.beep(300, 420, 240); }
     // The legs keep pace with the ground covered, so the feet do not slide.
     p.step += p.v * dt / sizeOf(p) * (p.wet ? .029 : .023); p.still = 0;
   } else { p.still += dt; if (p.still > .5 && p.dir !== 'f' && p.wet) { p.dir = 'f'; p.flip = .72; } }
@@ -207,7 +210,7 @@ function live(p, dt, t) {
   p.nextEye -= dt; if (p.nextEye < 0) { p.nextEye = 1 + Math.random() * 2.5; p.eyeTo = p.walk ? [0, 0] : [(Math.random() - .5) * 2, (Math.random() - .5) * 1.4]; } p.eye = [lerp(p.eye[0], p.eyeTo[0], Math.min(1, dt * 9)), lerp(p.eye[1], p.eyeTo[1], Math.min(1, dt * 9))];
 }
 function drawPerson(x, p, t) {
-  const j = p.pose === 'spin' ? leap(p) : null, s = sizeOf(p), q = { dir: p.dir, flip: p.flip, walk: p.walk, step: p.step, act: p.pose, k: p.k, t: t + p.x * .01, blink: p.blink, look: p.eye, warm: p.deep, tilt: Math.sin(t * .7 + p.x) * .03 - p.nod, drag: p.drag, airy: p.airy, small: s * view.s < .36 }, up = (Math.sin(p.hop * Math.PI) ** 2 * 34 + p.up) * s, sq = p.sq + (j ? j.sq : 0), foot = RIG[p.look.g].foot;
+  const j = p.pose === 'spin' ? leap(p) : null, s = sizeOf(p), q = { dir: p.dir, flip: p.flip, walk: p.walk, step: p.step, act: p.pose, k: p.k, t: t + p.x * .01, blink: p.blink, look: p.eye, warm: p.deep, tilt: Math.sin(t * .7 + p.x) * .03 - p.nod, drag: p.drag, airy: p.airy, small: s * (p.z ? 1 : view.s) < .36 }, up = (Math.sin(p.hop * Math.PI) ** 2 * 34 + p.up) * s, sq = p.sq + (j ? j.sq : 0), foot = RIG[p.look.g].foot;
   // Samba: quick little steps on the spot, going from side to side.
   const go = p.pose === 'samba' ? clamp(p.k, 0, 1) : 0; if (go) { q.walk = Math.max(q.walk, go); q.step = q.t * 11; }
   if (j) { q.dir = j.dir; q.flip = j.flip; q.act = 'wave'; q.k = j.arm; }
@@ -415,5 +418,5 @@ async function face() {
 // For the gacha: her with hairstyle n, or whoever is played with wings n, and trying one on.
 function model(x, n, t) { const wing = Frames.HAIR.wing(n), l = look && (wing || look.g === 'f') ? look : { g: 'f', h: 0, k: 0, s: 0, p: 0, a: 0, w: 0 }; x.fillStyle = 'rgba(20,10,50,.35)'; x.beginPath(); x.ellipse(0, 0, 105, 18, 0, 0, TAU); x.fill(); figure(x, { ...l, a: 0, w: wing ? [...(l.w ? l.w.slice(0, 6) : ZERO.slice(0, 6)), n - Frames.HAIR.WING] : [n, ...(l.w ? l.w.slice(1, 6) : [3, 6, 2, 3, 2])] }, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .04 }); }
 async function tryHair(n) { if (!dlg.open) await edit(false); if (!dlg.open) return; if (Frames.HAIR.wing(n)) { tab = 6; draft.w[6] = n - Frames.HAIR.WING; } else { toGender('f'); tab = 0; draft.w[0] = n; } Outfit.ready(draft.g, draft.w); choices(); $('#ct' + tab).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-return { enter, stop, hud, edit, face, model, ready, tryHair, refit: () => { if (dlg.open) choices(); }, on: () => on, look: () => look, test: { jam, figure, ready, view: () => view, route, kind, nearest, size, SEATS, go, perchOn, me: () => me, all } };
+return { enter, stop, hud, edit, face, model, ready, tryHair, chars, person, live, drawPerson, headY, act, cleanLook, dress: l => Outfit.ready(l.g, l.w), refit: () => { if (dlg.open) choices(); }, on: () => on, look: () => look, test: { jam, figure, ready, view: () => view, route, kind, nearest, size, SEATS, go, perchOn, me: () => me, all } };
 };

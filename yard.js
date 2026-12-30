@@ -1,0 +1,78 @@
+// In a game room everybody's character walks about, very small, on a strip of ground in the game itself. Where the game has no room
+// for the strip (and on a phone's chat page) the ground under the chat is used. A tap on the ground walks there.
+// Characters are drawn and moved by spa.js; this file only holds the strip of ground. Places travel as 0..1000 across and 0..100 in depth.
+const Yard = app => {
+  const { $, el, cid, spa, send } = app, mid = $('#mid'), box = $('#yardBox'), cv = $('#yard'), x = cv.getContext('2d'), row = $('#yardActs'), all = new Map(), MAX = 16;
+  const ACTS = [['wave', 'ทักทาย'], ['dance', 'เต้น'], ['six', '67'], ['spin', 'หมุน'], ['samba', 'บราซิล'], ['sit', 'นั่ง']], KNOWN = ACTS.map(a => a[0]), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let host = null, me = null, at = '', w = 0, h = 0, size = .17, deep = 34, ratio = 1, on = false, art = false, last = 0, look = 0, sentT = 0, sentAt = 0, spot = [500, 50], walked = app.store('localStorage', 'bc-yard') === 1;
+  const X = v => 30 + v / 1000 * Math.max(1, w - 60), Y = d => h - 5 - deep + d / 100 * deep, unX = p => clamp(Math.round((p - 30) / Math.max(1, w - 60) * 1000), 0, 1000), unY = p => clamp(Math.round((p - h + 5 + deep) / deep * 100), 0, 100);
+
+  // The strip that is in sight: the one in the game, or the ground under the chat.
+  function settle() {
+    const lane = [...document.querySelectorAll('main .lane')].find(e => e.offsetHeight), to = lane && !app.chatPage() ? lane : mid; if (to !== host) { host?.classList.remove('yards'); host = to; host.classList.add('yards'); host.append(box); row.hidden = true; w = 0; }
+    const W = host.clientWidth, H = host.clientHeight; if (!W || H < (host === mid ? 100 : 30)) { w = 0; box.hidden = true; return; } box.hidden = false; const tall = innerHeight >= 720; if (W === w && H === hostH) return; measure(W, H, tall);
+  }
+  let hostH = 0;
+  function measure(W, H, tall) {
+    w = W; hostH = H; size = tall ? .083 : .068; deep = host === mid ? 16 : 9; h = Math.round(size * 531) + deep + 72; ratio = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * ratio); cv.height = Math.round(h * ratio); cv.style.height = h + 'px';
+    for (const p of people()) { p.x = X(p.to[0]); p.y = Y(p.to[1]); p.wasX = p.x; p.path = []; }
+  }
+  const people = () => me ? [...all.values(), me] : [...all.values()];
+  const join = (c, n, l, to) => { const p = spa.person(c, n, l, X(to[0]), Y(to[1])); p.wet = p.sink = 0; p.z = size; p.quick = 1.9; p.to = [...to]; return p; };
+  function walk(p, to, act) { p.to = [...to]; p.path = [[X(to[0]), Y(to[1])]]; p.act = ''; p.next = act || ''; }
+
+  /* what the others are told: my look and where I am going */
+  const clean = m => { if (!m || typeof m !== 'object') return null; const c = spa.cleanLook(m.c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; return c && ok(m.x, 1000) && ok(m.y, 100) ? { c, x: m.x, y: m.y, a: KNOWN.includes(m.a) ? m.a : '' } : null; };
+  const self = () => spa.look() ? { c: spa.look(), x: spot[0], y: spot[1], a: me?.act === 'sit' || me?.next === 'sit' ? 'sit' : '' } : null;
+  function tell(a = '') { clearTimeout(sentT); const wait = 350 - (Date.now() - sentAt); if (wait > 0) { sentT = setTimeout(() => tell(a), wait); return; } sentAt = Date.now(); send({ t: 'go', x: spot[0], y: spot[1], a }); }
+  function hear(c, m) { const p = all.get(c), ok = (v, n) => Number.isInteger(v) && v >= 0 && v <= n; if (p && w && ok(m.x, 1000) && ok(m.y, 100)) go(p, m.x, m.y, KNOWN.includes(m.a) ? m.a : ''); }
+  function go(p, a, b, act) { if (Math.abs(p.to[0] - a) > 2 || Math.abs(p.to[1] - b) > 2) walk(p, [a, b], act); else if (act) { if (p.path.length) p.next = act; else if (p.act !== act) spa.act(p, act); } else if (p.act === 'sit') p.act = ''; }
+
+  // Who is here now, taken from the room twice a second.
+  function gather() {
+    const id = app.place(), l = spa.look(); if (id !== at) { at = id; all.clear(); me = null; spot = [Math.round(120 + Math.random() * 640), Math.round(Math.random() * 100)]; row.hidden = true; }
+    $('#yardAct').textContent = l ? 'ท่าทาง' : 'สร้างตัวละคร'; $('#yardAct').setAttribute('aria-expanded', !row.hidden);
+    if (!l) me = null; else if (!me) { me = join(cid, app.name(), l, spot); load(l); } else if (me.look !== l) { me.look = l; load(l); app.push(); }
+    if (me) { me.n = app.name(); me.gold = app.gold(); if (!walked && !me.say) { me.say = 'แตะพื้นเพื่อเดิน'; me.sayEnd = Infinity; } }
+    const here = app.members().filter(m => m.w).slice(0, MAX - 1), ids = new Set(here.map(m => m.c)); for (const k of all.keys()) if (!ids.has(k)) all.delete(k);
+    for (const m of here) {
+      let p = all.get(m.c); if (!p) { p = join(m.c, m.n, m.w.c, [m.w.x, m.w.y]); p.src = m.w; all.set(m.c, p); load(p.look); if (m.w.a === 'sit') spa.act(p, 'sit'); }
+      p.n = m.n; p.gold = m.gold; if (p.src !== m.w) { p.src = m.w; if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || p.act === 'sit' || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
+    }
+  }
+  const load = l => spa.dress(l);
+
+  /* drawing */
+  function words(s) { const l = ['']; for (const { segment: q } of new Intl.Segmenter('th', { granularity: 'word' }).segment(s)) { if (l[l.length - 1] && x.measureText(l[l.length - 1] + q).width > 150) { if (l.length === 2) { l[1] += '…'; break; } l.push(''); } l[l.length - 1] += q; } return l; }
+  function label(p) {
+    const y = spa.headY(p); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 11px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const tw = Math.min(110, x.measureText(p.n).width) + 14, a = clamp(p.x, tw / 2 + 2, w - tw / 2 - 2);
+    x.fillStyle = p === me ? 'rgba(199,47,108,.92)' : 'rgba(40,32,84,.82)'; x.beginPath(); x.roundRect(a - tw / 2, y - 16, tw, 15, 7.5); x.fill(); x.fillStyle = p.gold ? '#ffe08a' : '#fff'; x.fillText(p.n, a, y - 8, 110);
+  }
+  function bubble(p, now) {
+    if (!p.say || now > p.sayEnd) { p.say = ''; return; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 12px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), bw = Math.min(180, Math.max(...l.map(q => x.measureText(q).width))) + 18, bh = l.length * 16 + 6, y = Math.max(2, spa.headY(p) - 23 - bh), c = clamp(p.x, bw / 2 + 4, w - bw / 2 - 4);
+    x.fillStyle = '#fff'; x.strokeStyle = '#ffb3cf'; x.lineWidth = 2; x.beginPath(); x.roundRect(c - bw / 2, y, bw, bh, 11); x.fill(); x.stroke(); x.beginPath(); x.moveTo(p.x - 5, y + bh); x.lineTo(p.x + 5, y + bh); x.lineTo(p.x, y + bh + 6); x.fill(); x.fillStyle = '#333b66'; l.forEach((q, i) => x.fillText(q, c, y + 11.5 + i * 16, 180));
+  }
+  function frame(now) {
+    if (!app.active()) { on = false; all.clear(); me = null; at = ''; x.clearRect(0, 0, cv.width, cv.height); return; }
+    requestAnimationFrame(frame); if (document.hidden || !art) { last = now; if (now - look > 500) { look = now; settle(); gather(); } return; } if (now - last < (all.size > 7 ? 45 : 30)) return; // a small picture beside the game: thirty times a second is plenty
+    const dt = Math.min(.06, (now - last) / 1000), t = now / 1000; last = now; if (now - look > 500) { look = now; settle(); gather(); } if (!w) return;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(ratio, 0, 0, ratio, 0, 0); const l = people().sort((a, b) => a.y - b.y);
+    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); spa.drawPerson(x, p, t); } for (const p of l) label(p); for (const p of l) bubble(p, now);
+  }
+  function start() {
+    if (on) return; on = true; last = look = 0; settle(); gather(); requestAnimationFrame(frame);
+    if (!art) spa.chars().then(() => art = true).catch(() => 0);
+  }
+
+  /* taps and buttons */
+  function step(a, b) { if (!me) return; spot = [a, b]; walk(me, spot); row.hidden = true; if (!walked) { walked = true; app.store('localStorage', 'bc-yard', 1); me.say = ''; } tell(); }
+  const tap = e => {
+    if (!me || !w || host !== e.currentTarget || e.target.closest('button,a,.m,.note')) return; const r = host.getBoundingClientRect(), py = e.clientY - r.bottom + h; if (host === mid && py < Y(0) - size * 531 - 8) return; step(unX(e.clientX - r.left), unY(py));
+  };
+  for (const e of [mid, ...document.querySelectorAll('main .lane')]) e.addEventListener('click', tap);
+  $('#yardAct').addEventListener('click', () => { if (!spa.look()) return spa.edit(false, () => { gather(); app.push(); }); row.hidden = !row.hidden; $('#yardAct').setAttribute('aria-expanded', !row.hidden); });
+  $('#yardAct').addEventListener('keydown', e => { const d = { ArrowLeft: -120, ArrowRight: 120 }[e.key]; if (d && me) { e.preventDefault(); step(clamp(spot[0] + d, 0, 1000), spot[1]); } });
+  row.append(...ACTS.map(([a, n]) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; $('#yardAct').setAttribute('aria-expanded', false); if (!me) return; const up = a === 'sit' && me.act === 'sit'; if (me.path.length) me.next = a; else if (up) me.act = ''; else spa.act(me, a); tell(up ? '' : a); }); return b; }), (() => { const b = el('button', 'fit', 'แต่งตัว'); b.type = 'button'; b.addEventListener('click', () => { row.hidden = true; spa.edit(false); }); return b; })());
+  new ResizeObserver(() => { if (on) settle(); }).observe($('main'));
+  return { start, self, clean, hear, moved: () => { if (on) settle(); }, say(c, s) { const p = c === cid ? me : all.get(c); if (p && !/^\[\[/.test(s)) { p.say = s; p.sayEnd = performance.now() + 3500 + s.length * 50; } }, test: { me: () => me, all, spot: () => spot, X, Y } };
+};

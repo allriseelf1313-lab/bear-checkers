@@ -276,11 +276,11 @@ const KEYS = [[/สวัสดี|หวัดดี|ดีจ้า|ฮัล�
 function bot(k) { const id = epoch, t = pick(LINES[k]); setTimeout(() => { if (mode === 'bot' && id === epoch) { post(1, player(1), t, false); bearSay(t); beep(760); if (k === 'sleep') pose('nap', 6000); } }, 500); }
 function send(t, pic) {
   t = t.trim().slice(0, 160); if (!t && !pic) return;
-  if (party()) { if (party().say(t, pic) === 'all') { post(-1, { n: myName(), a: myPic() }, t, true, pic); party().hearsay(cid, t); pic ? room.send({ t: 'img', d: pic }) : (msgs = [...msgs, [uid(), t]].slice(-8), room.push()); } return; }
-  if (mode === 'two') return post(speaker, player(speaker), t, speaker === 0, pic);
+  if (party()) { if (party().say(t, pic) === 'all') { post(-1, { n: myName(), a: myPic() }, t, true, pic); party().hearsay(cid, t); if (!pic) yard.say(cid, t); pic ? sendPic(room, pic) : (msgs = [...msgs, [uid(), t]].slice(-8), room.push()); } return; }
+  if (!pic && (mode !== 'two' || !speaker)) yard.say(cid, t); if (mode === 'two') return post(speaker, player(speaker), t, speaker === 0, pic);
   post(mySide(), { n: myName(), a: myPic() }, t, true, pic);
   if (!net()) { const k = KEYS.find(x => x[0].test(t)); return bot(pic ? 'pic' : k ? k[1] : 'any'); }
-  if (pic) room.send({ t: 'img', d: pic }); else { msgs = [...msgs, [uid(), t]].slice(-8); room.push(); }
+  if (pic) sendPic(room, pic); else { msgs = [...msgs, [uid(), t]].slice(-8); room.push(); }
 }
 const msg = $('#msg');
 $('#form').addEventListener('submit', e => { e.preventDefault(); send(msg.value); msg.value = ''; store('sessionStorage', 'bc-draft', null); });
@@ -295,11 +295,30 @@ for (const k in Art.stickers) {
   const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'ส่งสติกเกอร์หมี' + Art.moods[k]); b.append(img(Art.stickers[k]));
   b.addEventListener('click', () => { send(`[[${k}]]`); stk(false); }); $('#stk').append(b);
 }
-$('#fpic').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+// A picture, or a GIF that keeps moving: small ones go as they are, larger ones are made smaller first.
+let gifAt = 0;
+async function sendGif(f) {
+  if (Date.now() - gifAt < 6000) return toast('รอสักครู่ก่อนส่ง GIF อีกอันนะ'); if (f.size > 2e7) return toast('GIF ไฟล์นี้ใหญ่เกิน 20 MB'); gifAt = Date.now() + 3e4; toast('กำลังเตรียม GIF…');
+  try { const r = room, m = mode, u = await Gif.shrink(new Uint8Array(await f.arrayBuffer())), d = Gif.b64(u); if (mode !== m || room !== r) return; if (!Gif.safe(d)) throw Error('gif'); gifAt = Date.now(); $('#toast').hidden = true; send('', 'data:image/gif;base64,' + d); } catch { gifAt = 0; toast('ส่ง GIF นี้ไม่ได้ ลองไฟล์อื่นที่เล็กกว่า'); }
+}
+// Large messages leave in pieces, one after the other, so that the free servers keep up.
+async function sendPic(r, d) {
+  const g = 'data:image/gif;base64,'; if (!d.startsWith(g)) return r.send({ t: 'img', d }); const s = d.slice(g.length), i = uid(), n = Math.ceil(s.length / Gif.CUT);
+  for (let k = 0; k < n; k++) { if (room !== r) return; r.send({ t: 'gif', i, k, n, d: s.slice(k * Gif.CUT, (k + 1) * Gif.CUT) }); await new Promise(z => setTimeout(z, 1300)); }
+}
+const gifs = new Map();
+function hearGif(m, x) {
+  if (typeof x.i !== 'string' || !/^[0-9a-f]{12}$/.test(x.i) || !int(x.n, 1, Gif.PARTS) || !int(x.k, 0, x.n - 1) || typeof x.d !== 'string' || !x.d || x.d.length > Gif.CUT) return; const k = m.c + x.i; let g = gifs.get(k);
+  if (!g) { gifs.set(k, g = { a: [], n: x.n, left: x.n }); if (gifs.size > 12) gifs.delete(gifs.keys().next().value); } if (g.n !== x.n || g.a[x.k] !== undefined) return; g.a[x.k] = x.d; if (--g.left) return; gifs.delete(k);
+  const d = Gif.safe(g.a.join('')); if (!d) return; typing.delete(m.c); showTyping(); post(party() ? -1 : sideOf(m), m, '', false, d); beep(760);
+}
+msg.addEventListener('paste', e => { const f = [...e.clipboardData?.files || []].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); pickPic(f); } });
+$('#fpic').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickPic(f); });
+async function pickPic(f) {
+  if (f.type === 'image/gif' || /\.gif$/i.test(f.name)) return sendGif(f);
   try { const im = await open(f); for (const [n, q] of [[640, .7], [520, .6], [400, .5], [300, .4]]) { const d = fit(im, n, q); if (d.length < 60000) return send('', d); } } catch { /* unreadable */ }
-  toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG');
-});
+  toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG, PNG หรือ GIF');
+}
 // On phones the keyboard covers half the screen: show just the chat while typing.
 const vv = window.visualViewport;
 function room4kb() { const h = vv ? vv.height : innerHeight, typing = document.activeElement === msg && innerWidth <= 680; if (!typing) tall = Math.max(h, innerHeight); body.classList.toggle('kb', typing && h < tall * .78); document.documentElement.style.setProperty('--h', typing ? h + 'px' : '100dvh'); if (typing) { scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
@@ -315,7 +334,7 @@ function drawTabs() {
   $('#tGame').setAttribute('aria-current', !page); $('#tChat').setAttribute('aria-current', !!page);
 }
 function goPage(i, now) { pages.scrollTo({ left: i * pages.clientWidth, behavior: now || calm ? 'auto' : 'smooth' }); if (now) { page = i; drawTabs(); } }
-pages.addEventListener('scroll', () => { const p = phone.matches && pages.scrollLeft > pages.clientWidth / 2 ? 1 : 0; if (p !== page) { page = p; if (!p) msg.blur(); drawTabs(); } }, { passive: true });
+pages.addEventListener('scroll', () => { const p = phone.matches && pages.scrollLeft > pages.clientWidth / 2 ? 1 : 0; if (p !== page) { page = p; if (!p) msg.blur(); drawTabs(); yard.moved(); } }, { passive: true });
 phone.addEventListener('change', () => goPage(0, true));
 $('#tGame').addEventListener('click', () => goPage(0)); $('#tChat').addEventListener('click', () => goPage(1));
 // The game tab tells how the game stands, so nobody misses a turn while chatting.
@@ -333,7 +352,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-14');
+const home = Home(calm, '20261230-15');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -488,6 +507,7 @@ const spa = Spa({ $, el, cid, store, toast, beep, name: myName, dressed: () => {
   hair: () => { readLuck(); return luck.hair; }, hairBox: () => openHair(),
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
   soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
+const yard = Yard({ $, el, cid, spa, store, name: myName, gold: () => luck.all ? 'gold' : '', active: () => !!mode && body.dataset.s === 'game', chatPage: () => phone.matches && page === 1, place: () => room ? room.info.id : mode, members: () => room ? [...room.members.values()].filter(m => !m.gone).map(m => ({ c: m.c, n: m.n, w: m.w, gold: gold(m.a) })) : [], push: () => room && room.push(), send: m => room && room.send(m) });
 const openHair = HairBox({ $, el, app: { luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, pull: n => { readLuck(); const got = Frames.pullHair(luck, n); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
   beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
 $('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openLuck(); }); $('#bHair').addEventListener('click', () => openHair()); $('#charHair').addEventListener('click', () => openHair());
@@ -601,7 +621,7 @@ $('#dMake form').addEventListener('submit', async e => {
   const id = uid(); $('#mkGo').disabled = true;
   try { await join({ id, n: $('#rn').value.trim() || `ห้องของ${myName()}`, lock, g: game, lim: game !== 'c' ? 0 : +$('[name=lim]:checked').value }, await Net.makeKey(id, pw), pw, { made: true }); $('#dMake').close(); } finally { $('#mkGo').disabled = false; }
 });
-function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net' && !PARTY[m]; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); unread = 0; $('#tGame small').textContent = ''; goPage(0, true); }
+function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net' && !PARTY[m]; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); unread = 0; $('#tGame small').textContent = ''; goPage(0, true); yard.start(); }
 function local(m) { play(m); online(); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
 $('#bSolo').addEventListener('click', () => joinParty({ id: uid(), n: `${titleOf(game)} กับบอท`, local: 1, g: game }, null, '', {})); $('#bBook').addEventListener('click', () => W.book()); $('#bRoles').addEventListener('click', () => W.book());
 $('#bBot').addEventListener('click', () => $('#dBot').showModal()); $('#bTwo').addEventListener('click', () => $('#dTwo').showModal());
@@ -620,18 +640,19 @@ function cleanState(s) {
   return { g: s.g, v: s.v, b, t: s.t, q: s.q, lm: s.lm, over: s.over, rs: s.rs, p: [...s.p] };
 }
 const handlers = {
-  self: () => ({ n: myName(), a: small, fx: myFx(), seat, sat, dr: offer, m: msgs, s: S.p ? { ...S, b: S.b.join('') } : null }),
+  self: () => ({ n: myName(), a: small, fx: myFx(), seat, sat, dr: offer, m: msgs, w: yard.self(), s: S.p ? { ...S, b: S.b.join('') } : null }),
   listing: () => ({ s: [0, 1].map(i => owner(i) ? 1 : 0), p: room && !room.info.lock ? [0, 1].map(i => player(i)?.n || '') : ['', ''], play: live() }),
   clean: m => typeof m.a === 'string' && (m.a = bare(m.a), /^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,6000}$/.test(m.a)) && Number.isInteger(m.q)
-    ? { n: str(m.n, 20).trim() || 'เพื่อน', a: withFx(m.a, m.fx), seat: int(m.seat, -1, 1) ? m.seat : -1, sat: Number.isFinite(m.sat) ? m.sat : Infinity, dr: str(m.dr, 12), s: cleanState(m.s), m: Array.isArray(m.m) ? m.m.slice(-8) : [] } : null,
+    ? { n: str(m.n, 20).trim() || 'เพื่อน', a: withFx(m.a, m.fx), seat: int(m.seat, -1, 1) ? m.seat : -1, sat: Number.isFinite(m.sat) ? m.sat : Infinity, dr: str(m.dr, 12), s: cleanState(m.s), m: Array.isArray(m.m) ? m.m.slice(-8) : [], w: yard.clean(m.w) } : null,
   event(kind, m) {
     if (kind === 'join') { note(`${m.n} เข้าห้อง`); beep(660, 880); if (Math.random() < .5) bearSay(`สวัสดี ${m.n}`); }
     if (kind === 'gone') note(m.seat < 0 ? `${m.n} ออกจากห้อง` : `${m.n} หลุดหรือออกจากห้อง`);
     if (kind === 'back') note(`${m.n} กลับมาแล้ว`);
   },
   chat(m, x) {
-    if (muted.has(m.c)) return;
+    if (x.t === 'go') return yard.hear(m.c, x); if (muted.has(m.c)) return;
     if (x.t === 'ty') { typing.set(m.c, Date.now()); showTyping(); setTimeout(showTyping, 3100); }
+    if (x.t === 'gif') return hearGif(m, x);
     if (x.t === 'img' && typeof x.d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,64000}$/.test(x.d)) { typing.delete(m.c); showTyping(); post(party() ? -1 : sideOf(m), m, '', false, x.d); beep(760); }
   },
   change() { if (room) sync(); }
@@ -656,7 +677,7 @@ const kit = k => ({ had: t => chat.slice(-15).some(m => m.note === t), $, el, im
 PARTY.wolf = { g: 'w', bots: 6, app: WolfGame(kit('wolf')) }; PARTY.uno = { g: 'u', bots: 3, app: UnoGame(kit('uno')) };
 const W = PARTY.wolf.app;
 const partyHandlers = W => ({
-  self: () => ({ n: myName(), a: small, fx: myFx(), m: msgs, ...W.self() }), listing: () => W.listing(), event: handlers.event,
+  self: () => ({ n: myName(), a: small, fx: myFx(), m: msgs, w: yard.self(), ...W.self() }), listing: () => W.listing(), event: handlers.event,
   clean(m) { const p = handlers.clean(m); return p && { ...p, ...W.clean(m) }; },
   chat(m, x) { handlers.chat(m, x); W.hear(m, x); },
   change() { if (room && party()) { hear(); showTyping(); W.render(); } }
@@ -676,7 +697,7 @@ function hear() {
   for (const m of room.members.values()) for (const x of m.m) {
     if (!Array.isArray(x) || typeof x[0] !== 'string' || typeof x[1] !== 'string') continue;
     const k = m.c + x[0]; if (heard.has(k)) continue; heard.add(k);
-    if (muted.has(m.c) || !x[1].trim()) continue; typing.delete(m.c); post(party() ? -1 : sideOf(m), m, x[1].slice(0, 160), false); beep(760); if (party()) party().hearsay(m.c, x[1]);
+    if (muted.has(m.c) || !x[1].trim()) continue; typing.delete(m.c); post(party() ? -1 : sideOf(m), m, x[1].slice(0, 160), false); yard.say(m.c, x[1].slice(0, 160)); beep(760); if (party()) party().hearsay(m.c, x[1]);
   }
 }
 // Runs on every message and every two seconds: settle seats, take over newer games, start new ones.
