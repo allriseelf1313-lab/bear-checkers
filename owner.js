@@ -13,7 +13,7 @@ const Owner = (() => {
   const bans = () => { try { return JSON.parse(localStorage.getItem('bc-ban')) || []; } catch { return []; } }, ban = p => { localStorage.setItem('bc-ban', JSON.stringify(p ? [...new Set([...bans(), p])].slice(-40) : [])); return push(); };
   let busy = Promise.resolve(); const push = () => busy = busy.then(async () => {
 const m = new Map(), out = bans(); for (const r of list()) { const k = r.wal || r.name, g = m.get(k) || { b: 0, q: 0 }; g.b += r.real; g.q++; g.p = who[k]?.p || r.p || g.p; g.n = who[k]?.n || r.name; g.c = who[k]?.c || r.c || g.c; m.set(k, g); } if (!rows.size && !out.length) return;
-    const l = JSON.stringify({ r: [...m.values()].sort((a, b) => b.b - a.b).slice(0, 24).map((g, i) => ({ ...(g.p && { p: g.p }), n: g.n, b: g.b, q: g.q, ...(i < 3 && g.c && { c: g.c }) })), x: out }); let b = null; try { b = JSON.parse(localStorage.getItem('bc-top')); } catch { /* none yet */ }
+    const l = JSON.stringify({ r: [...m.values()].sort((a, b) => b.b - a.b).slice(0, 200).map((g, i) => ({ ...(g.p && { p: g.p }), n: g.n, b: g.b, q: g.q, ...(i < 3 && g.c && { c: g.c }) })), x: out }); let b = null; try { b = JSON.parse(localStorage.getItem('bc-top')); } catch { /* none yet */ }
     if (!b || b.l !== l) { const v = Math.max(Date.now(), (b?.v || 0) + 1); b = { v, l, s: await Pay.sign(keys, 'top', l, v) }; localStorage.setItem('bc-top', JSON.stringify(b)); } Net.keep('top', { t: 'b', ...b }); document.dispatchEvent(new CustomEvent('board', { detail: b }));
   }).catch(e => console.error(e));
   // The owner may put an amount right (0: does not count). The player's coupons are put right as well, as soon as both are online.

@@ -95,18 +95,21 @@ const Frames = (() => {
   const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
   // What only comes from the hair and wing gacha. Hairstyles for her go by their number in the wardrobe: 41 to 60 common, 21 to 40 very rare, 61 to 65 the
   // rarest. Wings are 100 + their number: 1 to 6 very rare, 7 to 26 in between, 27 to 46 common. Gowns for her are 200 + their number, all among the rarest. ORDER goes from the best tier down; LIT tiers wait in their light.
-  const HAIR = { TIER: ['หาง่าย', 'หายากมาก', 'หายากที่สุด', 'ปานกลาง'], ODDS: [74, 5, 1, 20], GEMS: [20, 20, 20, 20], ORDER: [2, 1, 3, 0], WING: 100, GOWN: 200, wing: n => n > 100 && n < 200, gown: n => n > 200, lit: t => t === 1 || t === 2, all: [...Array.from({ length: 45 }, (_, i) => i + 21), ...Array.from({ length: 46 }, (_, i) => i + 101), ...Array.from({ length: 10 }, (_, i) => i + 201)], of: n => n > 200 ? 2 : n > 126 ? 0 : n > 106 ? 3 : n > 100 ? 1 : n > 60 ? 2 : n > 40 ? 0 : 1 };
+  const HAIR = { SURE: 88, TIER: ['หาง่าย', 'หายากมาก', 'หายากที่สุด', 'ปานกลาง'], ODDS: [74, 5, 1, 20], GEMS: [20, 20, 20, 20], ORDER: [2, 1, 3, 0], WING: 100, GOWN: 200, wing: n => n > 100 && n < 200, gown: n => n > 200, lit: t => t === 1 || t === 2, all: [...Array.from({ length: 45 }, (_, i) => i + 21), ...Array.from({ length: 46 }, (_, i) => i + 101), ...Array.from({ length: 10 }, (_, i) => i + 201)], of: n => n > 200 ? 2 : n > 126 ? 0 : n > 106 ? 3 : n > 100 ? 1 : n > 60 ? 2 : n > 40 ? 0 : 1 };
+  // After 87 tries without one of the rarest (gold), the 88th is one for certain; the count starts again whenever one comes.
   function pullHair(s, n = 1, rnd = Math.random) {
     if (s.tk < n) return null; s.tk -= n;
-    return Array.from({ length: n }, () => { let x = rnd() * 100; const t = HAIR.ORDER.find(t => (x -= HAIR.ODDS[t]) < 0) ?? 0, pool = HAIR.all.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
+    return Array.from({ length: n }, () => { let x = rnd() * 100; let t = HAIR.ORDER.find(t => (x -= HAIR.ODDS[t]) < 0) ?? 0; if (++s.hg >= HAIR.SURE) t = 2; if (t === 2) s.hg = 0; const pool = HAIR.all.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
   }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {} });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0 });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
     const hair = {}; for (const n of HAIR.all) if (whole(s.hair?.[n], 1, 1e6, 0)) hair[n] = s.hair[n];
-    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair };
+    // Records from before the promise: everything drawn so far counts, unless a gold one was among it.
+    const past = Object.keys(hair).some(n => HAIR.of(+n) === 2) ? 0 : Math.min(HAIR.SURE - 1, Object.values(hair).reduce((a, b) => a + b, 0));
+    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past) };
   }
   function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.

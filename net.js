@@ -55,7 +55,8 @@ const Net = (() => {
     return () => { const s = subs.get(topic); if (!s) return; s.delete(h); if (!s.size) { subs.delete(topic); for (const c of clients) if (c.connected) c.unsubscribe(PRE + topic); } };
   }
   async function blast(topic, i, body, retain = false) {
-    const n = Math.max(1, Math.ceil(body.length / PART));
+    if (enc.encode(body).length > 3800) body = body.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); // Thai letters are three bytes each
+    const n = Math.max(1, Math.ceil(body.length / PART)); retain &&= n === 1;
     for (let k = 0; k < n; k++) { fresh(i + k); for (const c of clients) if (c.connected) c.publish(PRE + topic, `${i}|${k}|${n}|${body.slice(k * PART, (k + 1) * PART)}`, { retain }); if (n > 3) await new Promise(r => setTimeout(r, 50)); }
   }
   function pub(topic, obj, key) {

@@ -10,9 +10,9 @@ const Top = ({ $, el, store, spa, calm }) => {
   const self = () => key ||= (async () => { let j = store('localStorage', 'bc-key'); if (!j || !j.d) { j = await S.exportKey('jwk', (await S.generateKey(EC, true, ['sign', 'verify'])).privateKey); store('localStorage', 'bc-key', j); } const raw = Uint8Array.from([4, ...[j.x, j.y].flatMap(s => [...un64(s.replace(/-/g, '+').replace(/_/g, '/'))])]); return { k: b64(raw), p: await idOf(raw), s: await S.importKey('jwk', { ...j, key_ops: ['sign'] }, EC, false, ['sign']) }; })();
 
   /* the owner's signed figures: r = [{ p who, n name, b baht, q payments, c look }], x = taken off the board */
-  function read(m) { try { const o = JSON.parse(m.l), l = Array.isArray(o) ? o : o.r, x = Array.isArray(o.x) ? o.x.filter(p => typeof p === 'string') : []; const r = l.slice(0, 40).map(r => ({ p: typeof r.p === 'string' ? r.p : '', n: tidy(r.n) || 'ไม่มีชื่อ', b: r.b, q: r.q || 0, c: spa.cleanLook(r.c) })); return r.every(r => Pay.whole(r.b, 0, 1e8)) ? { r, x } : null; } catch { return null; } }
+  function read(m) { try { const o = JSON.parse(m.l), l = Array.isArray(o) ? o : o.r, x = Array.isArray(o.x) ? o.x.filter(p => typeof p === 'string') : []; const r = l.slice(0, 200).map(r => ({ p: typeof r.p === 'string' ? r.p : '', n: tidy(r.n) || 'ไม่มีชื่อ', b: r.b, q: r.q || 0, c: spa.cleanLook(r.c) })); return r.every(r => Pay.whole(r.b, 0, 1e8)) ? { r, x } : null; } catch { return null; } }
   async function take(m, mine) {
-    if (!m || !Pay.whole(m.v, 1, Date.now() + 864e5) || typeof m.l !== 'string' || m.l.length > 9000) return; heard = Math.max(heard, m.v); if (board && m.v <= board.v) return; const a = read(m); if (!a || !await Pay.verify('top', m.l, m.v, m.s) || board && m.v <= board.v) return;
+    if (!m || !Pay.whole(m.v, 1, Date.now() + 864e5) || typeof m.l !== 'string' || m.l.length > 40000) return; heard = Math.max(heard, m.v); if (board && m.v <= board.v) return; const a = read(m); if (!a || !await Pay.verify('top', m.l, m.v, m.s) || board && m.v <= board.v) return;
     board = { v: m.v, l: m.l, s: m.s, a }; if (!mine) store('localStorage', KEY, { v: m.v, l: m.l, s: m.s }); draw();
   }
   /* a player's own report: d = { n name, b baht, q payments, c look, t time } */
@@ -20,25 +20,27 @@ const Top = ({ $, el, store, spa, calm }) => {
     if (!m || typeof m.d !== 'string' || m.d.length > 700 || typeof m.k !== 'string' || m.k.length !== 88 || typeof m.s !== 'string' || m.s.length > 100) return; let o, raw; try { o = JSON.parse(m.d); raw = un64(m.k); } catch { return; }
     if (!o || !Pay.whole(o.q, 1, 5000) || !Pay.whole(o.b, 0, o.q * Pay.MOST) || !Pay.whole(o.t, 1.7e12, Date.now() + 864e5)) return; const p = await idOf(raw); news.add(p + o.t); const old = reps.get(p); if (old && old.t >= o.t) return;
     try { if (!await S.verify(SIG, await S.importKey('raw', raw, EC, false, ['verify']), un64(m.s), enc.encode(m.d))) return; } catch { return; } if (reps.get(p)?.t >= o.t) return;
-    reps.set(p, { p, n: tidy(o.n) || 'ไม่มีชื่อ', b: o.b, q: o.q, c: spa.cleanLook(o.c), t: o.t, m: { t: 'r', k: m.k, d: m.d, s: m.s } }); if (reps.size > 60) reps.delete([...reps.values()].sort((a, b) => a.b - b.b)[0].p); if (!cached) { store('localStorage', 'bc-tops', [...reps.values()].map(r => r.m)); draw(); }
+    reps.set(p, { p, n: tidy(o.n) || 'ไม่มีชื่อ', b: o.b, q: o.q, c: spa.cleanLook(o.c), t: o.t, m: { t: 'r', k: m.k, d: m.d, s: m.s } }); if (reps.size > 300) reps.delete([...reps.values()].sort((a, b) => a.b - b.b)[0].p); if (!cached) { store('localStorage', 'bc-tops', [...reps.values()].map(r => r.m)); draw(); }
   }
   // Called with what I have paid in all; sent when something about it is new.
   let sending = false; async function mine(b, q, name, look) {
-    if (sending || !q) return; sending = true; try { const me = await self(), o = { n: name, b, q, c: look }, old = reps.get(me.p), was = old && JSON.parse(old.m.d); if (was) delete was.t; if (JSON.stringify(was) === JSON.stringify(o)) return; const d = JSON.stringify({ ...o, t: Math.max(Date.now(), (old?.t || 0) + 1) }); await report({ k: me.k, d, s: b64(await S.sign(SIG, me.s, enc.encode(d))) }); spread(new Set()); } finally { sending = false; }
+    if (sending || !q) return; sending = true; try { const me = await self(), o = { n: name, b, q, c: look }, old = reps.get(me.p), was = old && JSON.parse(old.m.d); if (was) delete was.t; if (JSON.stringify(was) === JSON.stringify(o)) return; const d = JSON.stringify({ ...o, t: Math.max(Date.now(), (old?.t || 0) + 1) }); await report({ k: me.k, d, s: b64(await S.sign(SIG, me.s, enc.encode(d))) }); order().forEach((r, i) => { if (i < 10 || r.p === me.p) send(r, i); }); } finally { sending = false; }
   }
-  // The first ten go out, each on a line of its own that the broker keeps for those who come later. Skips what was just heard from somebody else.
-  function spread(skip) { [...reps.values()].sort((a, b) => b.b - a.b).slice(0, 10).forEach((r, i) => { if (!skip.has(r.p + r.t)) Net.keep(SLOT(i), r.m); }); }
-  const state = () => [...reps.values()].sort((a, b) => b.b - a.b).slice(0, 10).map(r => r.p.slice(0, 6) + r.t % 1e6).sort().join('');
+  // The first ten have a line of their own each, which the broker keeps for those who come later; the others are passed on by whoever is here.
+  const order = () => [...reps.values()].sort((a, b) => b.b - a.b), tag = r => r.p.slice(0, 6) + r.t % 1e6, send = (r, i) => i < 10 ? Net.keep(SLOT(i), r.m) : Net.pub(T, r.m);
+  // Whatever somebody lacks (has = the tags they sent), a few at a time.
+  async function spread(skip, has) { let k = 0; for (const [i, r] of order().entries()) if (!has.includes(tag(r)) && !skip.has(r.p + r.t)) { send(r, i); if (++k % 10 === 0) await new Promise(ok => setTimeout(ok, 150)); } }
+  const state = () => order().map(tag).join('');
   // On every (re)connection: my own report, which may have been written before there was a line, and the question what I have missed.
-  const ask = async () => { Net.pub(T, { t: 'q', v: board ? board.v : 0, h: state() }); if (!store('localStorage', 'bc-key')) return; const p = (await self()).p, i = [...reps.values()].sort((a, b) => b.b - a.b).findIndex(r => r.p === p); if (i >= 0) i < 10 ? Net.keep(SLOT(i), reps.get(p).m) : Net.pub(T, reps.get(p).m); };
+  const ask = async () => { Net.pub(T, { t: 'q', v: board ? board.v : 0, h: state() }); if (!store('localStorage', 'bc-key')) return; const p = (await self()).p, i = order().findIndex(r => r.p === p); if (i >= 0) send(reps.get(p), i); };
   function hear(m) {
     if (m.t === 'b') return void take(m); if (m.t === 'r') return void report(m); if (m.t !== 'q') return; // somebody came: whoever knows more answers, one is enough
     if (board && m.v < board.v) { heard = 0; setTimeout(() => { if (heard < board.v) { heard = board.v; Net.pub(T, { t: 'b', v: board.v, l: board.l, s: board.s }); } }, 200 + Math.random() * 2600); }
-    if (reps.size && m.h !== state()) { news = new Set(); setTimeout(() => spread(news), 200 + Math.random() * 2600); }
+    const has = typeof m.h === 'string' ? m.h : ''; if (order().some(r => !has.includes(tag(r)))) { news = new Set(); setTimeout(() => spread(news, has), 200 + Math.random() * 2600); }
   }
   function ranks() {
     const s = board ? board.a : { r: [], x: [] }, own = new Map(s.r.filter(r => r.p).map(r => [r.p, r])), out = [...reps.values()].map(r => { const o = own.get(r.p); return o && r.q <= o.q ? { ...r, b: o.b } : r; }), names = new Set(out.map(r => r.n));
-    out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0)).slice(0, 10);
+    out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0));
   }
   const PLAIN = spa.cleanLook({ g: 'm' }), baht = n => n.toLocaleString('en') + ' บาท';
   function draw() {
