@@ -1,7 +1,7 @@
 {
 const $ = s => document.querySelector(s), body = document.body, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 60) : ms));
-const store = (area, k, v) => { try { const s = window[area]; if (v === undefined) return JSON.parse(s.getItem(k)); v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch { return null; } };
+const store = (area, k, v) => { try { const s = window[area]; if (v === undefined) return JSON.parse(s.getItem(k)); if (window.BEAR_HOLD && area === 'localStorage') return; v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const img = (src, cls) => { const i = new Image(); i.alt = ''; if (cls) i.className = cls; i.src = src; return i; };
@@ -352,7 +352,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-31');
+const home = Home(calm, '20261230-32');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -437,6 +437,8 @@ $('#pform').addEventListener('submit', async e => {
 
 /* ---------- levels, tickets and frames ---------- */
 const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => spa.look(), board: () => top10, give: n => { readLuck(); luck.tk = Math.max(0, Math.min(1e6, luck.tk + n)); keepLuck(); drawLuck(); openHair.draw(); } });
+// free: nothing is going on that starting the page afresh would spoil.
+const line = Line({ $, store, toast, named: n => { if (!prof[0].n) { prof[0].n = n; const e = $('#nm0'); if (e && !e.value) e.value = n; saveMe(); } }, free: () => !mode && !store('sessionStorage', 'bc-play') && body.dataset.s !== 'spa' && !document.querySelector('dialog[open]:not(#dLine)') && !document.activeElement?.matches('input,textarea') });
 const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; } });
 let gainT, pulling = false;
 function sparkle(n = 70) { // paper confetti over everything
@@ -791,4 +793,5 @@ const old = store('sessionStorage', 'bc-play');
     else { play(old.mode); online(); ({ level, wins, hist } = old); $('#title').textContent = mode === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; old.chat.forEach(m => { chat.push(m); draw(m); }); reset(old.S); think(); }
   } catch (e) { console.error(e); toLobby(); }
 })();
+line.start();
 }
