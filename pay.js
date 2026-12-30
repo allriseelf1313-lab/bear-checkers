@@ -22,5 +22,6 @@ const Pay = (() => {
   function slipRef(q) { const a = tlv(q); if (!a || !a['00'] || a['29'] || a['30'] || a['53']) return ''; const b = tlv(a['00']); if (!b) return ''; const r = Object.values(b).reduce((x, y) => y.length > x.length ? y : x, ''); return /^[A-Za-z0-9_-]{10,60}$/.test(r) ? r : ''; }
   // The server (server/slip.ts) asks the bank about a slip and lets every transfer count once.
   const ask = async o => { const r = await fetch(CHECK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), signal: AbortSignal.timeout(30000) }); if (r.status === 429) return { error: 'slow' }; if (!r.ok) throw Error('slip ' + r.status); return await r.json(); };
-  return { ask, slipRef, RATE, MOST, IN, OUT, lock, unlock, verify, sign, keys, isId, whole, jpg: s => typeof s === 'string' && s.length < 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) };
+  const event = async o => { const r = await fetch(window.BEAR_EVENT?.ASK || 'https://pktfwwsorhzokvtnkakf.supabase.co/functions/v1/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error('event ' + r.status); return await r.json(); };
+  return { ask, event, slipRef, RATE, MOST, IN, OUT, lock, unlock, verify, sign, keys, isId, whole, jpg: s => typeof s === 'string' && s.length < 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) };
 })();

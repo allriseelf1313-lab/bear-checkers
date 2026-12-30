@@ -40,6 +40,8 @@ const Srv = app => {
   });
   return {
     ready, listen, people(n, before) { here = n; rank = before; draw(); }, tag: () => cur === 1 ? '2-' : '', is: i => (cur || 0) === i,
+    // A key for one use, made from the key of the closed server; nothing for those who are not in it.
+    secret: async use => { const h = set && cur === 1 && store('localStorage', KEY); return h ? hex(await crypto.subtle.digest('SHA-256', enc.encode(use + ':' + h))) : ''; },
     // want: the server a link leads to. Answers whether somebody is in.
     async enter(want) { if (want !== null && !(set && cur === want)) { if (want === 1 && !await fits(store('localStorage', KEY))) return open(true); await choose(want); return set && cur === want; } return cur !== null && await ready() || open(); }
   };

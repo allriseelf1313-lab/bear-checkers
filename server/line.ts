@@ -13,7 +13,7 @@ async function db(path: string, method = 'GET', body?: unknown) {
 const hits = new Map<string, { n: number, t: number }>();
 function many(k: string, most: number) { const t = Date.now(), h = hits.get(k); if (!h || t - h.t > 6e5) { hits.set(k, { n: 1, t }); if (hits.size > 5000) for (const [a, b] of hits) if (t - b.t > 6e5) hits.delete(a); return false; } return ++h.n > most; }
 // Only what the game writes, within what the game allows.
-const KEYS = ['bc-me', 'bc-stats', 'bc-luck', 'bc-char', 'bc-wear', 'bc-horn', 'bc-pay', 'bc-paid', 'bc-ref', 'bc-wal', 'bc-key'];
+const KEYS = ['bc-me', 'bc-stats', 'bc-luck', 'bc-char', 'bc-wear', 'bc-horn', 'bc-pay', 'bc-paid', 'bc-ref', 'bc-wal', 'bc-key', 'bc-fr'];
 function sound(s: string) { try { const o = JSON.parse(s); if (!o || typeof o !== 'object' || Array.isArray(o) || Object.keys(o).some(k => !KEYS.includes(k))) return false; const l = o['bc-luck']; if (l === undefined || l === null) return true; const ok = (v: unknown, hi: number) => v === undefined || Number.isInteger(v) && (v as number) >= 0 && (v as number) <= hi; return typeof l === 'object' && ok(l.lv, 999) && ok(l.exp, 1e6) && ok(l.tk, 1e6) && ok(l.gem, 1e7); } catch { return false; } }
 const row = async (id: string) => (await db('bear_players?select=v,d&id=eq.' + id))[0];
 // LINE itself says whether the ID token is real, meant for this site and still valid. Only a digest of the user id is kept.
