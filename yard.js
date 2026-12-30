@@ -1,4 +1,5 @@
-// In a game room everybody's character walks about, very small, on a strip of ground in the game itself. Where the game has no room
+// In a game room everybody's character walks about, as tall as in the hot spring, on a strip of ground in the game itself.
+// Where one stands in front of the board, the cards or a button, it is drawn see-through, and taps go to what is behind. Where the game has no room
 // for the strip (and on a phone's chat page) the ground under the chat is used. A tap on the ground walks there.
 // Characters are drawn and moved by spa.js; this file only holds the strip of ground. Places travel as 0..1000 across and 0..100 in depth.
 const Yard = app => {
@@ -10,15 +11,20 @@ const Yard = app => {
   // The strip that is in sight: the one in the game, or the ground under the chat.
   function settle() {
     const lane = [...document.querySelectorAll('main .lane')].find(e => e.offsetHeight), to = lane && !app.chatPage() ? lane : mid; if (to !== host) { host?.classList.remove('yards'); host = to; host.classList.add('yards'); host.append(box); row.hidden = true; w = 0; }
-    const W = host.clientWidth, H = host.clientHeight; if (!W || H < (host === mid ? 100 : 30)) { w = 0; box.hidden = true; return; } box.hidden = false; const tall = innerHeight >= 720; if (W === w && H === hostH) return; measure(W, H, tall);
+    const W = host.clientWidth, H = host.clientHeight; if (!W || H < (host === mid ? 100 : 30)) { w = 0; box.hidden = true; return; } box.hidden = false; cover(); if (W === w && H === hostH && innerHeight === winH) return; winH = innerHeight; measure(W, H); cover();
   }
-  let hostH = 0;
-  function measure(W, H, tall) {
-    w = W; hostH = H; size = tall ? .083 : .068; deep = host === mid ? 16 : 9; h = Math.round(size * 531) + deep + 72; ratio = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * ratio); cv.height = Math.round(h * ratio); cv.style.height = h + 'px';
+  let hostH = 0, winH = 0, over = [];
+  // What must stay readable behind the characters, in the canvas's own places.
+  function cover() {
+    const b = cv.getBoundingClientRect(); over = host === mid ? [] : [...document.querySelectorAll('#wTop>*,#wRole>*,#uTop>*,#wrap,#acts button,#left .pl,#uFolk>*,#uMid>*,#uMid .card,#wFolk>*,#wDo button')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.bottom > b.top && r.top < b.bottom).map(r => [r.left - b.left, r.top - b.top, r.width, r.height]);
+  }
+  function measure(W, H) {
+    w = W; hostH = H; size = innerHeight * .24 / 531; if (host === mid) size = Math.min(size, H * .42 / 531); deep = Math.round(host === mid ? Math.min(20, H * .05) : Math.min(26, H * .28)); h = Math.round(size * 531 * 1.12) + deep + 62;
+    mid.style.setProperty('--yard', host === mid ? Math.round(size * 531 + deep) + 'px' : '');  ratio = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * ratio); cv.height = Math.round(h * ratio); cv.style.height = h + 'px';
     for (const p of people()) { p.x = X(p.to[0]); p.y = Y(p.to[1]); p.wasX = p.x; p.path = []; }
   }
   const people = () => me ? [...all.values(), me] : [...all.values()];
-  const join = (c, n, l, to) => { const p = spa.person(c, n, l, X(to[0]), Y(to[1])); p.wet = p.sink = 0; p.z = size; p.quick = 1.9; p.to = [...to]; return p; };
+  const join = (c, n, l, to) => { const p = spa.person(c, n, l, X(to[0]), Y(to[1])); p.wet = p.sink = 0; p.z = size; p.quick = 1; p.to = [...to]; return p; };
   function walk(p, to, act) { p.to = [...to]; p.path = [[X(to[0]), Y(to[1])]]; p.act = ''; p.next = act || ''; }
 
   /* what the others are told: my look and where I am going */
@@ -30,7 +36,7 @@ const Yard = app => {
 
   // Who is here now, taken from the room twice a second.
   function gather() {
-    const id = app.place(), l = spa.look(); if (id !== at) { at = id; all.clear(); me = null; spot = [Math.round(120 + Math.random() * 640), Math.round(Math.random() * 100)]; row.hidden = true; }
+    const id = app.place(), l = spa.look(); if (id !== at) { at = id; all.clear(); me = null; spot = [Math.round(Math.random() < .6 ? 20 + Math.random() * 230 : 700 + Math.random() * 120), Math.round(Math.random() * 100)]; row.hidden = true; }
     $('#yardAct').textContent = l ? 'ท่าทาง' : 'สร้างตัวละคร'; $('#yardAct').setAttribute('aria-expanded', !row.hidden);
     if (!l) me = null; else if (!me) { me = join(cid, app.name(), l, spot); load(l); } else if (me.look !== l) { me.look = l; load(l); app.push(); }
     if (me) { me.n = app.name(); me.gold = app.gold(); if (!walked && !me.say) { me.say = 'แตะพื้นเพื่อเดิน'; me.sayEnd = Infinity; } }
@@ -43,21 +49,21 @@ const Yard = app => {
   const load = l => spa.dress(l);
 
   /* drawing */
-  function words(s) { const l = ['']; for (const { segment: q } of new Intl.Segmenter('th', { granularity: 'word' }).segment(s)) { if (l[l.length - 1] && x.measureText(l[l.length - 1] + q).width > 150) { if (l.length === 2) { l[1] += '…'; break; } l.push(''); } l[l.length - 1] += q; } return l; }
+  function words(s) { const l = ['']; for (const { segment: q } of new Intl.Segmenter('th', { granularity: 'word' }).segment(s)) { if (l[l.length - 1] && x.measureText(l[l.length - 1] + q).width > 175) { if (l.length === 2) { l[1] += '…'; break; } l.push(''); } l[l.length - 1] += q; } return l; }
   function label(p) {
-    const y = spa.headY(p); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 11px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const tw = Math.min(110, x.measureText(p.n).width) + 14, a = clamp(p.x, tw / 2 + 2, w - tw / 2 - 2);
-    x.fillStyle = p === me ? 'rgba(199,47,108,.92)' : 'rgba(40,32,84,.82)'; x.beginPath(); x.roundRect(a - tw / 2, y - 16, tw, 15, 7.5); x.fill(); x.fillStyle = p.gold ? '#ffe08a' : '#fff'; x.fillText(p.n, a, y - 8, 110);
+    const y = spa.headY(p); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 12px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const tw = Math.min(120, x.measureText(p.n).width) + 16, a = clamp(p.x, tw / 2 + 2, w - tw / 2 - 2);
+    x.fillStyle = p === me ? 'rgba(199,47,108,.92)' : 'rgba(40,32,84,.82)'; x.beginPath(); x.roundRect(a - tw / 2, y - 18, tw, 18, 9); x.fill(); x.fillStyle = p.gold ? '#ffe08a' : '#fff'; x.fillText(p.n, a, y - 8.5, 120);
   }
   function bubble(p, now) {
-    if (!p.say || now > p.sayEnd) { p.say = ''; return; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 12px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), bw = Math.min(180, Math.max(...l.map(q => x.measureText(q).width))) + 18, bh = l.length * 16 + 6, y = Math.max(2, spa.headY(p) - 23 - bh), c = clamp(p.x, bw / 2 + 4, w - bw / 2 - 4);
-    x.fillStyle = '#fff'; x.strokeStyle = '#ffb3cf'; x.lineWidth = 2; x.beginPath(); x.roundRect(c - bw / 2, y, bw, bh, 11); x.fill(); x.stroke(); x.beginPath(); x.moveTo(p.x - 5, y + bh); x.lineTo(p.x + 5, y + bh); x.lineTo(p.x, y + bh + 6); x.fill(); x.fillStyle = '#333b66'; l.forEach((q, i) => x.fillText(q, c, y + 11.5 + i * 16, 180));
+    if (!p.say || now > p.sayEnd) { p.say = ''; return; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 14px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), bw = Math.min(200, Math.max(...l.map(q => x.measureText(q).width))) + 18, bh = l.length * 18 + 8, y = Math.max(2, spa.headY(p) - 27 - bh), c = clamp(p.x, bw / 2 + 4, w - bw / 2 - 4);
+    x.fillStyle = '#fff'; x.strokeStyle = '#ffb3cf'; x.lineWidth = 2; x.beginPath(); x.roundRect(c - bw / 2, y, bw, bh, 11); x.fill(); x.stroke(); x.beginPath(); x.moveTo(p.x - 5, y + bh); x.lineTo(p.x + 5, y + bh); x.lineTo(p.x, y + bh + 6); x.fill(); x.fillStyle = '#333b66'; l.forEach((q, i) => x.fillText(q, c, y + 13.5 + i * 18, 200));
   }
   function frame(now) {
     if (!app.active()) { on = false; all.clear(); me = null; at = ''; x.clearRect(0, 0, cv.width, cv.height); return; }
     requestAnimationFrame(frame); if (document.hidden || !art) { last = now; if (now - look > 500) { look = now; settle(); gather(); } return; } if (now - last < (all.size > 7 ? 45 : 30)) return; // a small picture beside the game: thirty times a second is plenty
     const dt = Math.min(.06, (now - last) / 1000), t = now / 1000; last = now; if (now - look > 500) { look = now; settle(); gather(); } if (!w) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(ratio, 0, 0, ratio, 0, 0); const l = people().sort((a, b) => a.y - b.y);
-    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); spa.drawPerson(x, p, t); } for (const p of l) label(p); for (const p of l) bubble(p, now);
+    for (const p of l) { p.z = size * (.9 + .16 * clamp((p.y - Y(0)) / deep, 0, 1)); spa.live(p, dt, t); spa.drawPerson(x, p, t); } if (over.length) { x.save(); x.beginPath(); for (const r of over) x.rect(...r); x.clip('nonzero'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, w, h); x.restore(); } for (const p of l) label(p); for (const p of l) bubble(p, now);
   }
   function start() {
     if (on) return; on = true; last = look = 0; settle(); gather(); requestAnimationFrame(frame);
@@ -67,7 +73,7 @@ const Yard = app => {
   /* taps and buttons */
   function step(a, b) { if (!me) return; spot = [a, b]; walk(me, spot); row.hidden = true; if (!walked) { walked = true; app.store('localStorage', 'bc-yard', 1); me.say = ''; } tell(); }
   const tap = e => {
-    if (!me || !w || host !== e.currentTarget || e.target.closest('button,a,.m,.note')) return; const r = host.getBoundingClientRect(), py = e.clientY - r.bottom + h; if (host === mid && py < Y(0) - size * 531 - 8) return; step(unX(e.clientX - r.left), unY(py));
+    if (!me || !w || host !== e.currentTarget || e.target.closest('button,a,.m,.note')) return; const r = host.getBoundingClientRect(), py = e.clientY - r.bottom + h; if (host === mid && py < Y(0) - 70) return; step(unX(e.clientX - r.left), unY(py));
   };
   for (const e of [mid, ...document.querySelectorAll('main .lane')]) e.addEventListener('click', tap);
   $('#yardAct').addEventListener('click', () => { if (!spa.look()) return spa.edit(false, () => { gather(); app.push(); }); row.hidden = !row.hidden; $('#yardAct').setAttribute('aria-expanded', !row.hidden); });
