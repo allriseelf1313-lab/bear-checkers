@@ -36,8 +36,8 @@ const JamLine = (() => {
 })();
 
 const Jam = app => {
-  const { $, el } = app, line = JamLine.create(), box = $('#jam'), dlg = $('#dJam'), titles = new Map(), votes = new Set();
-  const v0 = app.store('localStorage', 'bc-vol'); let vol = Number.isInteger(v0) && v0 >= 0 && v0 <= 100 ? v0 : 60, fold = app.store('localStorage', 'bc-fold') === 1, gone = false;
+  const { $, el } = app, line = JamLine.create(), box = $('#jam'), titles = new Map(), votes = new Set();
+  const v0 = app.store('localStorage', 'bc-vol'); let vol = Number.isInteger(v0) && v0 >= 0 && v0 <= 100 ? v0 : 60, fold = app.store('localStorage', 'bc-fold') === 1, gone = false, win = false; // win: the player opened the window by hand
   let on = false, listen = app.store('localStorage', 'bc-jam') !== 0, api = null, player = null, ready = false, playing = '', shown = '', snapAt = 0, snapT = 0, seekAt = 0, waitT = 0, errT = 0;
   const mine = i => i.f === app.cid, send = o => { app.send(o); if (o.t === 'm') snapAt = Date.now(); }, share = () => { clearTimeout(snapT); send({ t: 'm', ...line.pack() }); };
   const need = () => Math.floor(app.people() / 2) + 1, thumb = v => `https://i.ytimg.com/vi/${v}/mqdefault.jpg`, name = i => titles.get(i.v) || 'เพลงจาก YouTube';
@@ -62,7 +62,7 @@ const Jam = app => {
     } else if (ready) { playing = c.k; player.loadVideoById({ videoId: c.v, startSeconds: Math.floor(line.pos()) }); nudge(); }
   }
   // Browsers may refuse to start sound on their own; then one tap on the video does it.
-  function nudge() { clearTimeout(waitT); waitT = setTimeout(() => { if (listen && playing && ready && ![1, 3].includes(player.getPlayerState())) { gone = false; folding(false); say('แตะ ▶ ในวิดีโอเพื่อเริ่มฟัง'); } }, 4000); }
+  function nudge() { clearTimeout(waitT); waitT = setTimeout(() => { if (listen && playing && ready && ![1, 3].includes(player.getPlayerState())) { gone = false; fold = false; draw(); say('แตะ ▶ ในวิดีโอเพื่อเริ่มฟัง'); } }, 4000); }
   function state(e) {
     const c = line.cur(); if (!c || playing !== c.k) return; const d = player.getVideoData?.() || {}; if (d.video_id && d.video_id !== c.v) return; // a late word about the song before
     if (e.data === 0) return over(c.k);
@@ -103,35 +103,39 @@ const Jam = app => {
   }
   function hearing(v) { listen = v; app.store('localStorage', 'bc-jam', v ? 1 : 0); play(); draw(); }
 
-  // Folded away, the video keeps its size and stays on the page, so the song goes on.
-  function folding(v) { fold = v; app.store('localStorage', 'bc-fold', v ? 1 : 0); draw(); }
-
-  // Closed, the box is out of sight and the song still goes on; the note button shows that it is playing and its window brings the box back.
-  function closing(v) { gone = v; draw(); if (v) app.toast('ปิดกล่องเพลงแล้ว เพลงยังเล่นต่อ กดปุ่มโน้ตเพลงเพื่อเปิดกล่องอีกครั้ง'); }
+  // One window holds it all: the song, the line to add one and the songs that wait. Folded away or closed, the video
+  // keeps its size and stays on the page, so the song goes on. The note button opens and closes the window.
+  const small = () => matchMedia('(max-width:680px),(max-height:500px)').matches;
+  function folding(v) { fold = v; app.store('localStorage', 'bc-fold', v ? 1 : 0); if (!v) win = true; draw(); }
+  function closing() { gone = !!line.cur(); win = false; draw(); if (gone && listen) app.toast('ปิดหน้าต่างเพลงแล้ว เพลงยังเล่นต่อ กดปุ่มโน้ตเพลงเพื่อเปิดอีกครั้ง'); $('#spaJam').focus({ preventScroll: true }); }
+  function opening() { win = true; gone = fold = false; $('#jamErr').hidden = true; draw(); if (!small()) $('#jamUrl').focus({ preventScroll: true }); }
 
   /* what shows */
   function draw() {
-    const all = line.list(), c = all[0]; if (on) for (const i of all) if (!titles.has(i.v) && !asked.has(i.v)) lookUp(i.v); box.hidden = !on || !c; if (!on) gone = false; const away = gone && !box.hidden; box.classList.toggle('gone', away); box.inert = away; $('#jamShow').hidden = !away; $('#spaJam').classList.toggle('hum', away && listen); $('#spa').classList.toggle('jam', !box.hidden && listen && !fold && !away); $('#jamN').textContent = all.length; $('#jamN').hidden = !all.length;
-    if (c) {
-      box.classList.toggle('off', !listen); box.classList.toggle('fold', fold); const f = $('#jamFold'); f.hidden = !listen; f.setAttribute('aria-expanded', !fold); f.setAttribute('aria-label', f.title = fold ? 'กางกล่องเพลง' : 'พับกล่องเพลง เพลงยังเล่นต่อ'); $('#jamT').textContent = name(c); $('#jamBy').textContent = `ใส่โดย ${mine(c) ? 'คุณ' : c.n || 'เพื่อน'}${all.length > 1 ? ` · รออีก ${all.length - 1} เพลง` : ''}`;
-      const b = $('#jamSkip'), n = need(), own = mine(c) || n < 2; b.textContent = own ? 'ข้าม' : `โหวตข้าม ${votes.size}/${n}`; b.disabled = votes.has(app.cid) && !own; $('#jamOff').textContent = listen ? 'ปิดเพลง' : 'เปิดเพลง';
-    }
-    if (!dlg.open) return;
-    $('#jamList').replaceChildren(...all.map((i, x) => {
-      const e = el('li', x ? '' : 'now'), p = el('img'), d = el('div'); p.src = thumb(i.v); p.alt = ''; p.loading = 'lazy'; d.append(el('b', '', titles.get(i.v) || `เพลงที่ ${x + 1}`), el('small', '', `${x ? '' : 'กำลังเล่น · '}ใส่โดย ${mine(i) ? 'คุณ' : i.n || 'เพื่อน'}`)); e.append(p, d);
-      if (mine(i)) { const b = el('button', '', x ? 'เอาออก' : 'ข้าม'); b.type = 'button'; b.addEventListener('click', () => over(i.k)); e.append(b); } return e;
-    })); $('#jamNone').hidden = !!all.length;
+    const all = line.list(), c = all[0], wait = all.slice(1); if (on) for (const i of all) if (!titles.has(i.v) && !asked.has(i.v)) lookUp(i.v);
+    if (!on || !c) gone = false; const shut = fold && !!c, was = box.hidden; box.hidden = !on || !(c || win); box.classList.toggle('gone', gone); box.inert = gone;
+    const seen = !box.hidden && !gone; $('#spaJam').setAttribute('aria-expanded', seen && !shut); $('#spaJam').classList.toggle('hum', gone && listen); $('#spa').classList.toggle('jam', seen && !shut); $('#jamN').textContent = all.length; $('#jamN').hidden = !all.length;
+    box.classList.toggle('off', !listen); box.classList.toggle('fold', shut); box.classList.toggle('idle', !c); const f = $('#jamFold'); f.hidden = !c; f.setAttribute('aria-expanded', !shut); f.setAttribute('aria-label', f.title = shut ? 'กางหน้าต่างเพลง' : 'พับหน้าต่างเพลง เพลงยังเล่นต่อ');
+    $('#jamT').textContent = c ? name(c) : 'เพลงในบ่อน้ำพุร้อน'; $('#jamBy').textContent = c ? `ใส่โดย ${mine(c) ? 'คุณ' : c.n || 'เพื่อน'}` : 'ทุกคนในบ่อจะได้ยินพร้อมกัน';
+    if (c) { const b = $('#jamSkip'), n = need(), own = mine(c) || n < 2; b.textContent = own ? 'ข้าม' : `โหวตข้าม ${votes.size}/${n}`; b.disabled = votes.has(app.cid) && !own; $('#jamOff').textContent = listen ? 'ปิดเพลง' : 'เปิดเพลง'; }
+    if (box.hidden) return; $('#jamForm label').textContent = c ? 'ใส่เพลงต่อไป' : 'ใส่เพลงแรก'; $('#jamWait').textContent = wait.length ? ` ${wait.length} เพลง` : ''; $('#jamNone').textContent = c ? 'ยังไม่มีเพลงรอ' : 'ยังไม่มีเพลง'; $('#jamNone').hidden = !!wait.length;
+    const key = JSON.stringify(wait.map(i => [i.k, i.n, titles.get(i.v)])), list = $('#jamList'); if (list.dataset.key === key && !was) return; list.dataset.key = key;
+    list.replaceChildren(...wait.map((i, x) => {
+      const e = el('li'), p = el('img'), d = el('div'); p.src = thumb(i.v); p.alt = ''; p.loading = 'lazy'; d.append(el('b', '', titles.get(i.v) || 'เพลงจาก YouTube'), el('small', '', `ใส่โดย ${mine(i) ? 'คุณ' : i.n || 'เพื่อน'}`)); e.append(el('i', '', x + 1), p, d);
+      if (mine(i)) { const b = el('button', '', 'เอาออก'); b.type = 'button'; b.setAttribute('aria-label', `เอา ${titles.get(i.v) || 'เพลงนี้'} ออกจากคิว`); b.addEventListener('click', () => { over(i.k); $('#jamUrl').focus({ preventScroll: true }); }); e.append(b); } return e;
+    }));
   }
-  $('#spaJam').addEventListener('click', () => { $('#jamErr').hidden = true; dlg.showModal(); draw(); $('#jamUrl').focus(); });
+  $('#spaJam').addEventListener('click', () => box.hidden || gone || box.classList.contains('fold') ? opening() : closing());
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') closing(); });
   $('#jamForm').addEventListener('submit', async e => { e.preventDefault(); if (!$('#jamForm button').disabled && await add($('#jamUrl').value)) $('#jamUrl').value = ''; });
-  $('#jamHide').addEventListener('click', () => { closing(true); $('#spaJam').focus({ preventScroll: true }); }); $('#jamShow').addEventListener('click', () => { dlg.close(); closing(false); });
+  $('#jamHide').addEventListener('click', closing);
   $('#jamFold').addEventListener('click', () => folding(!fold)); const bar = $('#jamVol'), level = () => { $('#jamVolN').textContent = vol; }; bar.value = vol; level();
   bar.addEventListener('input', () => { vol = +bar.value; level(); loud(); }); bar.addEventListener('change', () => app.store('localStorage', 'bc-vol', vol));
   $('#jamSkip').addEventListener('click', skip); $('#jamOff').addEventListener('click', () => hearing(!listen));
   return {
     hear, draw: count,
-    start() { on = true; draw(); },
-    stop() { on = false; clearTimeout(snapT); clearTimeout(waitT); clearTimeout(errT); if (player) { try { player.destroy(); } catch {} } player = null; ready = false; playing = shown = ''; votes.clear(); line.clear(); say(''); if (dlg.open) dlg.close(); draw(); },
+    start() { on = true; fold = small() || app.store('localStorage', 'bc-fold') === 1; draw(); },
+    stop() { on = false; clearTimeout(snapT); clearTimeout(waitT); clearTimeout(errT); if (player) { try { player.destroy(); } catch {} } player = null; ready = false; playing = shown = ''; votes.clear(); line.clear(); say(''); win = false; draw(); },
     // Now and then somebody repeats the line, for anyone who missed a message.
     tick() { if (on && line.cur() && Date.now() - snapAt > 8000 + Math.random() * 6000) share(); },
     test: { line, player: () => player }
