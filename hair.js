@@ -1,7 +1,7 @@
 // The hair and wing gacha, a box for her (45 hairstyles, 10 gowns) and a box for him (36 hairstyles, 49 tops, 44 trousers, 15 whole suits); 46 pairs of wings and 8 effects are in both. All of it only comes out of here. Drawing the lots is in frames.js; this is the window.
 // A common one is simply there. A rare one waits in its light until it is tapped.
 function HairBox({ $, el, app }) {
-  const EYES = ['ซากุระ', 'สายรุ้ง', 'หลับตาปี๋', 'หัวใจ', 'กากบาท', 'คริสตัล', 'ไข่มุก', 'ดาวทอง', 'วงแหวน', 'เรดาร์'], H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-43', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const EYES = ['ซากุระ', 'สายรุ้ง', 'หลับตาปี๋', 'หัวใจ', 'กากบาท', 'คริสตัล', 'ไข่มุก', 'ดาวทอง', 'วงแหวน', 'เรดาร์'], H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-44', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let man = 0, busy = false, shown = 61, running = false, wait = [], turn = 0, popAt = 0; const pause = ms => new Promise(ok => setTimeout(ok, calm ? Math.min(ms, 200) : ms));
   const thumb = id => { if (H.fx(id)) { const e = el('i', 'fxi'); e.append(Fx.icon(id - H.FX)); return e; } const slot = H.slot(id), n = id - H.base(id), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
   const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.fx(n) ? 'เอฟเฟกต์' + Fx.NAMES[n - H.FX - 1] : H.eye(n) ? 'ดวงตา' + EYES[n - H.EYE - 21] : n > H.SUIT ? `ชุดเต็มตัวชายแบบที่ ${n - H.SUIT}` : H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `${['ทรงผม', 'เสื้อ', 'กางเกง'][H.slot(n)]}ชายแบบที่ ${n - H.base(n)}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
@@ -28,31 +28,34 @@ function HairBox({ $, el, app }) {
     stage.className = 'h' + H.of(n); $('#hbTen10').replaceChildren(); $('#hbOrb').hidden = true; show(n, pop); const out = [word(n), el('b', '', name(n))];
     if (app.luck().hair[n]) { const b = el('button', 'wear', 'ลองใส่'); b.type = 'button'; b.addEventListener('click', () => { dlg.close(); app.wear(n); }); out.push(b); } else out.push(el('small', '', 'ยังไม่มีแบบนี้')); if (note) out.push(el('small', '', note)); say.replaceChildren(...out);
   }
+  // Everybody hears of the rarest, once it has been opened here (or the window was closed on it).
+  let prize = []; const WORDS = { 1: 'หายากมาก!', 2: 'หายากที่สุด!' }, tellAll = () => { const l = prize; prize = []; if (l.length) app.won(l); };
   const gain = g => g.isNew ? 'ของใหม่!' : `ได้ซ้ำ รับเพชร ${g.gem}`;
   function light(t) { if (t > 1) app.beep(523, 659, 784, 1047, 1319, 1568); else app.beep(523, 659, 784, 1047); }
   async function pull(n) {
-    if (busy || wait.length) return; const got = app.pull(n, man); if (!got) return purse(); busy = true; const mine = ++turn; purse(); wait = got.filter(g => H.lit(H.of(g.n))).map(g => g.n); purse();
+    if (busy || wait.length) return; const got = app.pull(n, man); if (!got) return purse(); busy = true; const mine = ++turn; purse(); wait = got.filter(g => H.lit(H.of(g.n))).map(g => g.n); prize = [...new Set(got.map(g => g.n).filter(i => H.of(i) === 2))]; purse();
     cv.hidden = true; $('#hbTen10').replaceChildren(); const orb = $('#hbOrb'); orb.hidden = false; orb.disabled = true; orb.className = ''; orb.setAttribute('aria-label', 'กำลังเปิด'); stage.className = 'shake'; say.replaceChildren(el('b', '', 'กำลังหมุน…')); stage.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); app.beep(330, 392, 440); await pause(1100); if (mine !== turn) return;
     if (n === 1) {
       const g = got[0], t = H.of(g.n); if (!H.lit(t)) { busy = false; look(g.n, gain(g)); app.beep(660, 784); return draw(); }
       stage.className = `lit h${t}`; orb.disabled = false; orb.setAttribute('aria-label', 'แตะเพื่อรับ'); say.replaceChildren(el('b', 'tap', 'มีแสงออกมา! แตะเพื่อรับ')); light(t); busy = false; orb.focus({ preventScroll: true });
-      orb.onclick = () => { orb.onclick = null; wait = []; look(g.n, gain(g), true); stage.classList.add('won'); app.sparkle(t > 1 ? 300 : 150); app.beep(784, 1047, 1319, 1568); draw(); }; return;
+      orb.onclick = () => { orb.onclick = null; orb.disabled = true; busy = true; stage.classList.add('swell'); app.grand({ t, host: dlg, at: stage, words: WORDS[t], show: () => { stage.classList.remove('swell'); if (mine !== turn) return; busy = false; wait = []; look(g.n, gain(g), true); stage.classList.add('won'); draw(); tellAll(); } }); }; return;
     }
     orb.hidden = true; stage.className = 'ten'; const best = Math.max(...got.map(g => H.lit(H.of(g.n)) ? H.of(g.n) : 0)); if (best) light(best); else app.beep(660, 784);
-    const left = new Set(got.filter(g => H.lit(H.of(g.n)))), tell = () => { const gem = got.reduce((s, g) => s + g.gem, 0); if (left.size) { const all = el('button', 'wear', 'รับทั้งหมด'); all.type = 'button'; all.addEventListener('click', () => { for (const g of [...left]) g.open(); }); say.replaceChildren(el('b', 'tap', `มีแสงออกมา ${left.size} ลูก! แตะเพื่อรับ`), ...(left.size > 1 ? [all] : [])); } else { wait = []; say.replaceChildren(el('b', '', `ได้ของใหม่ ${got.filter(g => g.isNew).length} แบบ`), el('small', '', `${gem ? `ได้ซ้ำ รับเพชร ${gem} · ` : ''}แตะแต่ละชิ้นเพื่อดูใกล้ ๆ`)); draw(); } };
+    const left = new Set(got.filter(g => H.lit(H.of(g.n)))), tell = () => { const gem = got.reduce((s, g) => s + g.gem, 0); if (left.size) { const all = el('button', 'wear', 'รับทั้งหมด'); all.type = 'button'; all.addEventListener('click', () => burst([...left], $('#hbTen10'))); say.replaceChildren(el('b', 'tap', `มีแสงออกมา ${left.size} ลูก! แตะเพื่อรับ`), ...(left.size > 1 ? [all] : [])); } else { wait = []; say.replaceChildren(el('b', '', `ได้ของใหม่ ${got.filter(g => g.isNew).length} แบบ`), el('small', '', `${gem ? `ได้ซ้ำ รับเพชร ${gem} · ` : ''}แตะแต่ละชิ้นเพื่อดูใกล้ ๆ`)); draw(); } };
+    const burst = (l, at) => { if (busy) return; busy = true; const t = Math.max(...l.map(g => H.of(g.n))); app.grand({ t, host: dlg, at: l.length > 1 ? stage : at, quick: l.length < 2 && t < 2, words: t > 1 ? WORDS[2] : '', show: () => { if (mine !== turn) return; busy = false; for (const g of l) g.open(); tell(); if (!left.size) tellAll(); } }); };
     $('#hbTen10').replaceChildren(...got.map((g, i) => {
       const t = H.of(g.n), b = el('button', `hc h${t}${H.lit(t) ? ' orb' : ''}`); b.type = 'button'; b.style.animationDelay = calm ? '0s' : i * .07 + 's';
       const open = () => { b.classList.remove('orb'); b.replaceChildren(thumb(g.n)); if (g.isNew) b.append(el('small', '', 'ใหม่')); b.setAttribute('aria-label', `${name(g.n)} ${H.TIER[t]}`); };
-      g.open = () => { left.delete(g); open(); b.classList.add('got'); app.sparkle(t > 1 ? 220 : 90); app.beep(784, 1047, 1319); tell(); };
+      g.at = b; g.open = () => { left.delete(g); open(); b.classList.add('got'); };
       if (H.lit(t)) { b.setAttribute('aria-label', 'แสงจากของหายาก แตะเพื่อรับ'); b.append(el('span', 'ball')); } else open();
-      b.addEventListener('click', () => { if (left.has(g)) g.open(); else if (!left.size) look(g.n, gain(g)); }); return b;
+      b.addEventListener('click', () => { if (left.has(g)) burst([g], b); else if (!left.size) look(g.n, gain(g)); }); return b;
     }));
     busy = false; tell(); draw();
   }
   $('#hbOne').addEventListener('click', () => pull(1)); $('#hbTen').addEventListener('click', () => pull(10));
   $('#hbTk').addEventListener('click', () => { if (!busy) { const n = app.swap(); app.toast(n ? `แลกเพชร ${(n * Frames.PRICE).toLocaleString('en')} เป็นตั๋ว ${n.toLocaleString('en')} ใบแล้ว` : `ใช้เพชร ${Frames.PRICE} แลกตั๋วได้ 1 ใบ ตอนนี้เพชรยังไม่พอ`); purse(); } });
   // Closing before tapping loses nothing: what was drawn is already kept.
-  dlg.addEventListener('close', () => { turn++; busy = false; if (wait.length) { wait = []; app.toast('เก็บของที่สุ่มได้ไว้ให้แล้ว'); } app.closed(); });
+  dlg.addEventListener('close', () => { turn++; busy = false; if (wait.length) { wait = []; app.toast('เก็บของที่สุ่มได้ไว้ให้แล้ว'); } tellAll(); app.closed(); });
   function draw2(tiers, box) { // what differs between his box and hers
     $('#h11').textContent = man ? 'กาชาผู้ชาย' : 'กาชาผู้หญิง'; for (const [i, b] of [$('#hbHer'), $('#hbHim')].entries()) { b.setAttribute('aria-pressed', i === man); b.disabled = busy || wait.length > 0; }
     $('#hbFor').textContent = man ? 'ทรงผม เสื้อ กางเกง และชุดเต็มตัว 15 ชุดสำหรับตัวละครชาย ปีก ดวงตา และเอฟเฟกต์ใส่ได้ทั้งชายและหญิง' : 'ทรงผมและชุดราตรีสำหรับตัวละครหญิง ปีก ดวงตา และเอฟเฟกต์ใส่ได้ทั้งชายและหญิง'; $('#hbRule').hidden = !H.has(2, man); const odds = H.odds(man);
@@ -61,5 +64,5 @@ function HairBox({ $, el, app }) {
   const first = () => look(man ? [352, 606][Math.floor(Math.random() * 2)] + Math.floor(Math.random() * 5) : 201 + Math.floor(Math.random() * 10)), turnTo = m => { if (busy || wait.length || m === man) return; man = m; first(); draw(); };
   $('#hbHer').addEventListener('click', () => turnTo(0)); $('#hbHim').addEventListener('click', () => turnTo(1));
   const open = async () => { app.luck(); wait = []; busy = false; dlg.showModal(); dlg.scrollTop = 0; man = app.male() ? 1 : 0; first(); draw(); try { await app.ready(); } catch { return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!running) { running = true; requestAnimationFrame(frame); } };
-  open.draw = () => { if (dlg.open) draw(); }; return open;
+  open.thumb = thumb; open.word = name; open.draw = () => { if (dlg.open) draw(); }; return open;
 }

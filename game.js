@@ -61,6 +61,8 @@ function beep(...fs) {
   } catch { /* no audio here */ }
 }
 
+const audio = () => { if (!sound) return null; try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; } catch { return null; } };
+
 /* ---------- board ---------- */
 const board = $('#board'), cells = [], els = new Map();
 for (let i = 0; i < 64; i++) {
@@ -352,7 +354,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-43');
+const home = Home(calm, '20261230-44');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -440,7 +442,7 @@ const srv = Srv({ $, store });
 const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => spa.look(), board: () => top10, give: n => { readLuck(); luck.tk = Math.max(0, Math.min(1e6, luck.tk + n)); keepLuck(); drawLuck(); openHair.draw(); } });
 // free: nothing is going on that starting the page afresh would spoil.
 const line = Line({ $, store, toast, named: n => { if (!prof[0].n) { prof[0].n = n; const e = $('#nm0'); if (e && !e.value) e.value = n; saveMe(); } }, free: () => !mode && !store('sessionStorage', 'bc-play') && body.dataset.s !== 'spa' && !document.querySelector('dialog[open]:not(#dLine)') && !document.activeElement?.matches('input,textarea') });
-const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; } });
+const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.of(i) === 2 ? { x: openHair.word(i), pic: openHair.thumb(i) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : null });
 let gainT, pulling = false;
 function sparkle(n = 70) { // paper confetti over everything
   if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); (document.querySelector('#dHair[open],#dLuck[open]') || body).append(c);
@@ -500,7 +502,8 @@ async function pullFrames(n) {
     s.className = `ten t${best}`; s.replaceChildren(...res.got.map((x, k) => { const f = Frames.list[x.i], b = el('button', `lk t${f.lv}`); b.type = 'button'; b.style.animationDelay = calm ? '0s' : k * .09 + 's'; b.setAttribute('aria-label', `${f.n} ${Frames.TIER[f.lv]}`); b.append(img(Frames.wrap('', x.i))); if (x.isNew) b.append(el('small', '', 'ใหม่')); b.addEventListener('click', () => { if (!pulling) { at = x.i; stage(); drawLuck(); } }); return b; }));
     $('#lkSay').replaceChildren(el('b', '', `ได้กรอบใหม่ ${res.got.filter(x => x.isNew).length} แบบ`), el('small', '', `${extra ? extra + ' · ' : ''}แตะกรอบเพื่อดูใกล้ ๆ`)); await wait(900);
   }
-  best > 1 ? beep(660, 880, 1100, 1320, 1760) : beep(660, 880); if (best > 1 || res.all) sparkle(best > 3 ? 320 : best > 2 || res.all ? 160 : 80); if (res.all) toast(`สะสมครบ ${Frames.BASE} แบบแล้ว! ได้ชื่อสีทองวิบวับและเพชร 500`); pulling = false; drawLuck(); if (res.all) wearFrame(luck.wear);
+  if (best > 2) grand.reveal({ t: best > 3 ? 2 : 1, host: $('#dLuck').open ? $('#dLuck') : body, at: s, quick: true, words: best > 3 ? 'หายากที่สุด!' : 'หายากพิเศษ!', show() {} }); else best > 1 ? beep(660, 880, 1100, 1320, 1760) : beep(660, 880); if (best > 3) shout.won('f', [...new Set(res.got.map(x => x.i).filter(i => Frames.list[i].lv > 3))]);
+  if (best === 2 || res.all) sparkle(res.all ? 160 : 80); if (res.all) toast(`สะสมครบ ${Frames.BASE} แบบแล้ว! ได้ชื่อสีทองวิบวับและเพชร 500`); pulling = false; drawLuck(); if (res.all) wearFrame(luck.wear);
 }
 $('#lkGo').addEventListener('click', () => pullFrames(1)); $('#lkTen').addEventListener('click', () => pullFrames(10)); $('#lkPrev').addEventListener('click', () => turnStage(-1)); $('#lkNext').addEventListener('click', () => turnStage(1));
 $('#lkTk').addEventListener('click', () => { if (pulling) return; readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); beep(660, 880); } luckSay(ok ? `แลกเพชร ${(ok * Frames.PRICE).toLocaleString('en')} เป็นตั๋ว ${ok.toLocaleString('en')} ใบแล้ว` : `ใช้เพชร ${Frames.PRICE} แลกตั๋วได้ 1 ใบ ตอนนี้เพชรยังไม่พอ`); drawLuck(); });
@@ -517,7 +520,8 @@ const spa = Spa({ seat: c => top10.rank(c), $, el, cid, store, toast, beep, name
 const top10 = Top({ cid, $, el, store, spa, calm });
 const friends = Friends({ $, el, store, toast, beep, cid, self: () => top10.self(), seal: async (t, e) => Net.seal(t, await sharedKey(e)), unseal: async (d, e) => Net.unseal(d, await sharedKey(e)), img: a => img(src(a)), where: p => WHERE[p.k](p.r), invite: p => chooseGame(p), changed: () => drawFolks() });
 const yard = Yard({ rank: c => top10.rank(c), $, el, cid, spa, store, name: myName, gold: () => luck.all ? 'gold' : '', active: () => !!mode && body.dataset.s === 'game', chatPage: () => phone.matches && page === 1, place: () => room ? room.info.id : mode, members: () => room ? [...room.members.values()].filter(m => !m.gone).map(m => ({ c: m.c, n: m.n, w: m.w, gold: gold(m.a) })) : [], push: () => room && room.push(), send: m => room && room.send(m) });
-const openHair = HairBox({ $, el, app: { luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, male: () => spa.look()?.g === 'm', pull: (n, man) => { readLuck(); const got = Frames.pullHair(luck, n, Math.random, man); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
+const grand = Grand({ calm, audio });
+const openHair = HairBox({ $, el, app: { grand: o => grand.reveal(o), won: l => shout.won('h', l), luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, male: () => spa.look()?.g === 'm', pull: (n, man) => { readLuck(); const got = Frames.pullHair(luck, n, Math.random, man); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
   beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
 $('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openLuck(); }); $('#bHair').addEventListener('click', () => openHair()); $('#charHair').addEventListener('click', () => openHair());
 $('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bLuck').addEventListener('click', openLuck); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openLuck(); });
