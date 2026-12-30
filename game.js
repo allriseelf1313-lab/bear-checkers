@@ -352,7 +352,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-18b');
+const home = Home(calm, '20261230-19');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -434,7 +434,7 @@ $('#pform').addEventListener('submit', async e => {
 });
 
 /* ---------- levels, tickets and frames ---------- */
-const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => spa.look(), give: n => { readLuck(); luck.tk = Math.min(1e6, luck.tk + n); keepLuck(); drawLuck(); openHair.draw(); } });
+const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => spa.look(), give: n => { readLuck(); luck.tk = Math.max(0, Math.min(1e6, luck.tk + n)); keepLuck(); drawLuck(); openHair.draw(); } });
 const shout = Shout({ $, store, beep, cid, name: () => myName() });
 let gainT, pulling = false;
 function sparkle(n = 70) { // paper confetti over everything
