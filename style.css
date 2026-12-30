@@ -13,7 +13,7 @@ button:disabled{opacity:.45;cursor:default}
 .big{min-height:54px;font-size:18px;padding:8px 22px}
 img{display:block;max-width:100%}
 [hidden]{display:none!important}
-#bg{position:fixed;inset:0;z-index:-1;background:#8fd0fb url(home/bg2.webp?v=20261230-15) 100% 100%/cover}[data-s=profile] #bg{background-image:url(home/bg.webp?v=20261230-15);background-position:50% 100%}@media(max-aspect-ratio:1/1){[data-s=profile] #bg{background-position:100% 100%}}
+#bg{position:fixed;inset:0;z-index:-1;background:#8fd0fb url(home/bg2.webp?v=20261230-16) 100% 100%/cover}[data-s=profile] #bg{background-image:url(home/bg.webp?v=20261230-16);background-position:50% 100%}@media(max-aspect-ratio:1/1){[data-s=profile] #bg{background-position:100% 100%}}
 body>section{display:none}
 [data-s=profile]>#profile{display:flex}[data-s=lobby]>#lobby{display:flex}[data-s=game]>#game{display:grid}[data-s=games]>#games{display:flex}
 .page{min-height:100%;max-width:560px;margin:auto;padding:16px;flex-direction:column;justify-content:center;gap:0}
@@ -376,10 +376,10 @@ img[src^="data:image/svg+xml,%3Csvg%20class%3D%22fr%22"]{border-radius:0!importa
 /* first page: the picture's sign, panel and children. 1cqw = 1% of the panel's width */
 #profile{max-width:none;padding:10px 0 0;overflow:hidden}
 .hm{container-type:inline-size;position:relative;width:min(560px,100vw - 34px);margin:auto}
-.sign{position:relative;z-index:3;width:109.2cqw;margin:0 0 -5.6cqw -4.1cqw;aspect-ratio:856/289;background:url(home/sign.webp?v=20261230-15) 0 0/100% 100%;pointer-events:none}.sign:not([hidden])+.hero{display:none}
+.sign{position:relative;z-index:3;width:109.2cqw;margin:0 0 -5.6cqw -4.1cqw;aspect-ratio:856/289;background:url(home/sign.webp?v=20261230-16) 0 0/100% 100%;pointer-events:none}.sign:not([hidden])+.hero{display:none}
 .hero{margin-bottom:-28px;z-index:3}
 #pform{position:relative;z-index:2;text-align:center;padding:max(34px,7.5cqw) max(26px,8.5cqw) 0;isolation:isolate}
-#pform::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:784/174;background:url(home/top.webp?v=20261230-15) 0 0/100% 100%}
+#pform::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:784/174;background:url(home/top.webp?v=20261230-16) 0 0/100% 100%}
 #pform::after{content:"";position:absolute;z-index:-2;inset:19cqw 2.300cqw 32px;border:solid transparent;border-width:0 2.500cqw 10px;border-radius:0 0 6cqw 6cqw;background:linear-gradient(#feeff5,#fdeaf5) padding-box,linear-gradient(90deg,#b5607a,#ffd9e8 .7%,#f3b77e 1.500%,#fff 2.300%,#f7a9cb 3%,#f7a9cb 97%,#fff 97.700%,#f3b77e 98.500%,#ffd9e8 99.300%,#b5607a) border-box;box-shadow:0 10px 24px #2a5a2455}
 #pform h1{display:flex;align-items:center;justify-content:center;gap:2.500cqw;font-size:clamp(24px,8cqw,58px);line-height:1.35;white-space:nowrap;color:#4a1638}
 #pform h1 span{text-shadow:0 0 3px #fff,0 0 5px #fff,0 0 5px #fff,0 0 9px #ffa9cd,0 0 12px #ffa9cd,0 0 16px #ffb9d6}#pform h1 svg{width:8.500cqw;height:auto;flex:none;transform:rotate(-12deg)}#pform h1 svg:last-child{transform:rotate(12deg)}
@@ -455,3 +455,25 @@ img[src^="data:image/svg+xml,%3Csvg%20class%3D%22fr%22"]{border-radius:0!importa
 @media(max-height:719px){.lane{height:46px}}
 @media(max-height:599px){.lane{display:none}#left{--bw:min(100%,max(270px,calc(var(--h) - 262px)))}}
 @media(max-width:680px) and (max-height:599px){#left{--bw:min(100%,max(220px,calc(var(--h) - 306px)))}}
+/* top up: the blue twinkling button on every page, and its window */
+.topup{position:relative;flex:none;overflow:hidden;color:#fff;font-weight:600;border:2px solid #a9dcff;background:linear-gradient(110deg,#0b4fd8 20%,#2f8bff 38%,#bfe8ff 50%,#2f8bff 62%,#0b4fd8 80%) 0 0/260% 100%;box-shadow:0 0 12px #3f9bffb0,0 2px 6px #0a2f8055;text-shadow:0 1px 3px #06308f,0 0 2px #06308f;animation:tpGo 3.2s linear infinite}.topup:hover{filter:brightness(1.1)}
+@keyframes tpGo{from{background-position:130% 0}to{background-position:-130% 0}}
+.topup i{position:absolute;width:12px;height:12px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tpTw 1.8s ease-in-out infinite}.topup i:nth-child(1){left:7px;top:3px}.topup i:nth-child(2){right:7px;top:5px;animation-delay:.6s}.topup i:nth-child(3){right:26%;bottom:2px;width:9px;height:9px;animation-delay:1.2s}
+@keyframes tpTw{0%,100%{transform:scale(0)}50%{transform:scale(1) rotate(45deg)}}
+#games header .topup{margin-left:auto}#spa .ttl .topup{min-height:36px;padding:2px 16px;font-size:14px;pointer-events:auto}
+#dTop{width:min(440px,calc(100vw - 24px));text-align:center}#dTop form:first-child{display:grid;gap:10px;justify-items:center}#dTop p,#dTop h2{margin:0}#dTop .rate{font-size:24px;font-weight:600;color:#0b4fd8}#dTop .fine{font-size:13px;color:#5b5470}
+#tpAmt{width:180px;text-align:center;font-size:24px}#tpGet{font-weight:600;color:#0b4fd8}#tpQr img{width:min(260px,70vw);height:auto;border-radius:12px;background:#fff}#tpOff{background:#fff3c9;color:#5a3c00;border-radius:12px;padding:10px 16px}#tpPick{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 20px;border-radius:99px;background:#dcecff;color:#0a3b9c;font-weight:600;cursor:pointer;position:relative}#tpPick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}#tpPick:focus-within{outline:3px solid #0b4fd8;outline-offset:2px}#tpPic{max-height:190px;max-width:100%;border-radius:12px}#tpGo{min-width:180px}
+#tpMine h3{margin:14px 0 6px;font-size:16px}#tpList{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}#tpList li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eef4ff;border-radius:12px;padding:8px 12px;text-align:left}#tpList small{display:block;color:#5b5470}#tpList .st{text-align:right;font-size:14px}#tpList .ok .st{color:#0d6b3c;font-weight:600}#tpList .no .st{color:#a3123f}
+@media(max-width:680px){#game header .topup{padding:4px 11px;font-size:14px}#lobby header .topup{padding:4px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.topup,.topup i{animation:none}.topup i{transform:scale(.8)}}
+#tpNote,#hnNote{color:#a3123f;font-weight:600}#tpNote:empty,#hnNote:empty{display:none}#tpNote.good{color:#0d6b3c}
+/* the megaphone: its button, its window and the announcement on top of everything */
+.horn{display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff0b8;color:#6a3300;font-weight:600;border:2px solid #ffc53d}.horn:hover{background:#ffe48a}.horn svg{width:20px;height:20px;flex:none}.horn b{min-width:20px;border-radius:99px;background:#a8410a;color:#fff;font-size:13px;line-height:20px;padding:0 5px;text-align:center}
+#games header .horn{margin-left:auto}#games header .horn+.topup{margin-left:0}#spa .ttl{flex-wrap:wrap}#spa .ttl .horn{min-height:36px;padding:2px 10px;font-size:14px;pointer-events:auto}
+#dHorn{width:min(420px,calc(100vw - 24px));text-align:center}#dHorn form:first-child{display:grid;gap:10px}#dHorn p,#dHorn h2{margin:0}#dHorn .fine{font-size:13px;color:#5b5470}#hnGo{justify-self:center;min-width:180px}
+#shout:not([hidden]){position:fixed;inset:66px 0 auto;margin:0 auto;width:max-content;max-width:min(720px,calc(100vw - 20px));display:flex;align-items:center;gap:10px;padding:9px 20px 9px 14px;border:3px solid #fff3c2;border-radius:22px;background:linear-gradient(100deg,#a8240a,#c93a12 50%,#a8240a);color:#fff;box-shadow:0 0 22px #ffb43ccc,0 6px 18px #0005;pointer-events:none;overflow:hidden;z-index:20;animation:shIn .45s cubic-bezier(.2,1.5,.5,1)}
+#shout svg{width:30px;height:30px;flex:none;color:#ffe27a;animation:shHorn .5s ease-in-out 6}#shout p{margin:0;min-width:0;overflow-wrap:anywhere;font-size:17px;line-height:1.4}#shout b{color:#ffe27a;margin-right:8px}[data-s=spa] #shout{top:112px}
+@keyframes shIn{from{transform:translateY(-40px) scale(.9);opacity:0}}@keyframes shHorn{50%{transform:rotate(-14deg) scale(1.15)}}
+#profile .topup{vertical-align:middle}#profile .topup,#profile button:has(+.topup){align-self:center;vertical-align:middle}
+@media(max-width:680px){#games header h1 svg{display:none}#games header h1{font-size:22px;white-space:nowrap}#games header{gap:6px}#games header .topup{padding:4px 12px;font-size:14px}.page header .horn span,#spa .horn span{display:none}.page header .horn{padding:4px 9px}#shout p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#shout,#shout svg{animation:none}}

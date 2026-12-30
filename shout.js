@@ -1,0 +1,24 @@
+// The megaphone: three announcements a day for everybody, seen by all who are online. A new day starts at midnight in Thailand, by the web server's clock.
+const Shout = ({ $, store, beep, cid, name }) => {
+  const T = 'shout', EACH = 3, d = $('#dHorn'), inp = $('#hnText'), box = $('#shout'), line = [], count = new Map(); let ahead = 0, busy = false, day = '';
+  const today = () => new Date(Date.now() + ahead + 7 * 36e5).toISOString().slice(0, 10);
+  const used = () => { try { const s = store('localStorage', 'bc-horn') || {}; return s.d === today() && Number.isInteger(s.n) && s.n > 0 ? s.n : 0; } catch { return 0; } }, left = () => Math.max(0, EACH - used());
+  function draw() { const n = left(); document.querySelectorAll('.horn').forEach(b => { b.querySelector('b').textContent = n; b.setAttribute('aria-label', `ประกาศทั่วเซิร์ฟ เหลือ ${n} อัน`); }); $('#hnLeft').textContent = n ? `เหลือโทรโข่ง ${n} จาก ${EACH} อัน` : 'วันนี้ใช้โทรโข่งครบแล้ว ได้ใหม่ตอน 00.00 น.'; $('#hnGo').disabled = !n; }
+  async function clock() { try { const t = Date.parse((await fetch('version.txt?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })).headers.get('date')); if (t) ahead = t - Date.now(); } catch { /* offline: this device's clock */ } draw(); }
+  const tidy = (s, n) => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, n) : '';
+  function next() {
+    if (busy) return; const m = line.shift(); if (!m) return; busy = true; box.querySelector('b').textContent = m.n; box.querySelector('span').textContent = m.x; box.hidden = false; try { box.hidePopover(); } catch { /* was not shown */ } try { box.showPopover(); } catch { /* older browser: an ordinary box */ }
+    beep(660, 880, 990); setTimeout(() => { try { box.hidePopover(); } catch { /* as above */ } box.hidden = true; busy = false; setTimeout(next, 400); }, 8000);
+  }
+  function hear(m) {
+    if (m.t !== 'sh' || typeof m.f !== 'string' || !/^[0-9a-f]{12}$/.test(m.f)) return; const x = tidy(m.x, 80), n = tidy(m.n, 20) || 'ใครบางคน', k = m.f + today(), c = count.get(k) || 0; if (!x || c >= EACH || line.length > 11) return;
+    count.set(k, c + 1); if (count.size > 500) count.delete(count.keys().next().value); line.push({ n, x }); next();
+  }
+  $('#hnForm').addEventListener('submit', e => {
+    e.preventDefault(); const x = tidy(inp.value, 80), n = $('#hnNote'); n.textContent = ''; if (!x) { n.textContent = 'พิมพ์ข้อความก่อนนะ'; return inp.focus(); } if (!Net.online()) return n.textContent = 'ยังไม่ได้เชื่อมต่อ ลองอีกครั้ง'; if (!left()) return draw();
+    store('localStorage', 'bc-horn', { d: today(), n: used() + 1 }); const m = { t: 'sh', f: cid, n: name(), x }; Net.pub(T, m); hear(m); inp.value = ''; draw(); d.close();
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.horn')) return; $('#hnNote').textContent = ''; draw(); document.querySelector('#dMenu').close(); d.showModal(); inp.focus(); });
+  setInterval(() => { if (today() !== day) { day = today(); draw(); } }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) clock(); });
+  return { start() { Net.on(T, hear); day = today(); draw(); clock(); } };
+};

@@ -1,7 +1,7 @@
 // The hair and wing gacha: 45 hairstyles for her and 46 pairs of wings for everybody that only come out of here. Drawing the lots is in frames.js; this is the window.
 // A common one is simply there. A rare one waits in its light until it is tapped.
 function HairBox({ $, el, app }) {
-  const H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-15', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261230-16', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let busy = false, shown = 61, running = false, wait = [], turn = 0, popAt = 0; const pause = ms => new Promise(ok => setTimeout(ok, calm ? Math.min(ms, 200) : ms));
   const thumb = id => { const wing = H.wing(id), n = wing ? id - H.WING : id, e = el('i'), rows = Math.ceil(Outfit.count('f', wing ? 6 : 0) / 10); e.style.backgroundImage = `url(wear/th-${wing ? 'wg' : 'hf'}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / (rows - 1) * 100}%`; return e; };
   const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
@@ -54,5 +54,6 @@ function HairBox({ $, el, app }) {
   // Closing before tapping loses nothing: what was drawn is already kept.
   dlg.addEventListener('close', () => { turn++; busy = false; if (wait.length) { wait = []; app.toast('เก็บของที่สุ่มได้ไว้ให้แล้ว'); } app.closed(); });
   $('#hbOdds').replaceChildren(...H.ORDER.map(t => { const e = el('li'), has = H.all.filter(n => H.of(n) === t), w = has.filter(H.wing).length, h = has.length - w; e.append(word(one(t)), el('span', '', [h && `ผม ${h}`, w && `ปีก ${w}`].filter(Boolean).join(' · ') + ' แบบ' + (H.lit(t) ? ' มีแสง' : '')), el('b', '', H.ODDS[t] + '%')); return e; }));
-  return async () => { app.luck(); wait = []; busy = false; dlg.showModal(); dlg.scrollTop = 0; look([61, 62, 63, 64, 65, 101, 102, 103, 104, 105, 106][Math.floor(Math.random() * 11)]); draw(); try { await app.ready(); } catch { return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!running) { running = true; requestAnimationFrame(frame); } };
+  const open = async () => { app.luck(); wait = []; busy = false; dlg.showModal(); dlg.scrollTop = 0; look([61, 62, 63, 64, 65, 101, 102, 103, 104, 105, 106][Math.floor(Math.random() * 11)]); draw(); try { await app.ready(); } catch { return app.toast('โหลดตัวละครไม่สำเร็จ ลองอีกครั้ง'); } if (!running) { running = true; requestAnimationFrame(frame); } };
+  open.draw = () => { if (dlg.open) { tell(); draw(); } }; return open;
 }
