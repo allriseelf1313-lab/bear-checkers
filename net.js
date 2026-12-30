@@ -22,6 +22,8 @@ const Net = (() => {
     parts.set(m[1], p); if (parts.size > 60) parts.delete(parts.keys().next().value);
     p.a[k] = text; if (--p.left) return ''; parts.delete(m[1]); return p.a.join('');
   }
+  // Against floods: each topic, and each sender in it, may send so much and no more (per = a second, most = saved up). What is over is dropped.
+  const tubs = new Map(); function allow(k, per, most) { const t = Date.now(), b = tubs.get(k) || { n: most, t }; b.n = Math.min(most, b.n + (t - b.t) * per / 1000); b.t = t; tubs.delete(k); tubs.set(k, b); if (tubs.size > 3000) tubs.delete(tubs.keys().next().value); if (b.n < 1) return false; b.n--; return true; }
   async function seal(text, key) {
     const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text)));
     const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return b64(all);
@@ -40,10 +42,10 @@ const Net = (() => {
       c.on('close', () => onState(online())); c.on('error', () => {});
       c.on('message', (topic, buf) => {
         const s = subs.get(topic.slice(PRE.length)); if (!s || buf.length > 4000) return;
-        const x = join(dec.decode(buf)); if (!x) return;
+        const x = join(dec.decode(buf)); if (!x || !allow(topic, 200, 1000)) return;
         for (const h of s) h.q = h.q.then(async () => {
           let m; try { m = JSON.parse(h.key ? await unseal(x, h.key) : x); } catch { return; }
-          if (m && typeof m === 'object' && s.has(h)) h.fn(m);
+          if (m && typeof m === 'object' && s.has(h) && (typeof m.f !== 'string' || allow(topic + ' ' + m.f.slice(0, 12), 20 * s.size, 120 * s.size))) h.fn(m);
         }).catch(e => console.error(e));
       });
       return c;
