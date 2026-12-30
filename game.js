@@ -414,10 +414,10 @@ function sparkle(n = 70) { // paper confetti over everything
   const step = now => { const t = (now - t0) / 1000; x.clearRect(0, 0, w, h); if (t > 2.8) return c.remove(); x.globalAlpha = Math.min(1, (2.8 - t) * 1.5); for (const b of bits) { x.save(); x.translate(b.x + b.vx * t * .7, b.y + b.vy * t + h * .75 * t * t); x.rotate(b.a + t * 6); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2 * Math.abs(Math.cos(b.a + t * 9)) + 1); x.restore(); } requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-// Winning gives 15 exp, playing to the end 5. Giving up gives nothing, nor does a win handed over in the first moves.
+// Winning gives 25 exp, playing to the end 10. Giving up gives nothing, nor does a win handed over in the first moves.
 function reward(won, none) {
   if (won) sparkle(); if (none) return;
-  readLuck(); const n = won ? 15 : 5, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
+  readLuck(); const n = won ? 25 : 10, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
   if (won) spa.won(); cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
 }
 function cheer(r, title, line) {

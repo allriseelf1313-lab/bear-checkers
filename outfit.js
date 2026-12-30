@@ -7,7 +7,7 @@ const Outfit = (() => {
     m: ['ร็อกเกอร์เบเรต์แดง', 'ยีนส์กับกาแฟ', 'นักแข่งเปลวไฟ', 'สตรีตม่วงดำ', 'นักผจญภัยกับกาแฟ', 'เบสบอลเหลืองฟ้า', 'ฮาวายชมพู', 'น้องหมีลาเวนเดอร์', 'มินิมอลดำครีม', 'เจ้าชายดำทอง', 'ร็อกเกอร์คาร์โก้', 'เดนิมกรมท่า', 'นักแข่งแว่นส้ม', 'สตรีตยีนส์ฟ้า', 'นักสำรวจป่า', 'เบสบอลหูฟังขาว', 'ฮาวายซัมเมอร์', 'มินิมอลโซ่เงิน', 'หมีม่วงสะพายเป้', 'เจ้าชายขาวทอง', 'กราฟฟิตีเขียว', 'สายชิลดำครีม', 'กราฟฟิตีสายเอี๊ยม', 'กราฟฟิตีเป้เขียว', 'ยิ้มกวนดำครีม', 'ยิ้มกวนพลาสเตอร์'],
     f: ['โบฮีเมียนบูตน้ำตาล', 'นางฟ้าใบไม้', 'ผีเสื้อราตรี', 'กอธิกลูกไม้ดำ', 'คอร์เซ็ตขาวยีนส์', 'สเก็ตเตอร์ยีนส์', 'ซูเปอร์สตาร์แว่นดำ', 'นักเรียนกับกระต่าย', 'หมีน้อยไหมพรม', 'พังก์ผมชมพู']
   };
-  const SLOTS = ['ผม+หมวก', 'เสื้อ', 'ท่อนล่าง', 'รองเท้า'], VER = '20261230-4';
+  const SLOTS = ['ผม+หมวก', 'เสื้อ', 'ท่อนล่าง', 'รองเท้า'], VER = '20261230-5';
   const COUNT = { m: NAMES.m.length, f: NAMES.f.length }, one = (g, i) => SETS[g + i].hem < 0; // one-piece: top and bottom are one garment
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   // What is worn: 0, or four outfit numbers [hair, top, bottom, shoes].
@@ -52,16 +52,16 @@ const Outfit = (() => {
   const TALL = 1.065, pads = new Map();
   function draw(x, g, w, q) {
     const S = w.map(i => SETS[g + i]), I = w.map(i => pic(g + i)); if (I.some(i => !i)) return false; const [Sh, St, Sb, Sf] = S, k = St.k, n = 1 / k;
-    const big = q.act === 'wave' || q.act === 'dance', OX = big ? 230 : 135, UP = big ? 640 : 530, cw = Math.ceil(OX * 2 * n), chh = Math.ceil((UP + 14) * n), key = cw + 'x' + chh;
+    const big = q.act === 'wave' || q.act === 'dance' || q.act === 'six', OX = big ? 230 : 135, UP = big ? 640 : 530, cw = Math.ceil(OX * 2 * n), chh = Math.ceil((UP + 14) * n), key = cw + 'x' + chh;
     let pad = pads.get(key); if (!pad) { pad = document.createElement('canvas'); pad.width = cw + 3; pad.height = chh + 3; pads.set(key, pad); } const c = pad.getContext('2d');
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cw + 3, chh + 3);
-    const cx = Math.round(OX * n), gy = Math.round(UP * n), v = q.dir === 'f' || q.dir === 'b' ? q.dir : q.dir === 'r' ? 'r' : 'l', side = v === 'l' || v === 'r', t = q.t, W = q.walk, sn = Math.sin(q.step), wave = q.act === 'wave' ? q.k : 0, dance = q.act === 'dance' ? q.k : 0, sit = q.act === 'sit' ? q.k : 0;
+    const cx = Math.round(OX * n), gy = Math.round(UP * n), v = q.dir === 'f' || q.dir === 'b' ? q.dir : q.dir === 'r' ? 'r' : 'l', side = v === 'l' || v === 'r', t = q.t, W = q.walk, sn = Math.sin(q.step), wave = q.act === 'wave' ? q.k : 0, six = q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * 7.5) : 0, roll = six ? beat * .35 : Math.sin(t * 3.5), sit = q.act === 'sit' ? q.k : 0;
     // part `name` of worn slot `s`, moved by dx,dy units (dy up)
     const put = (s, name, dx = 0, dy = 0) => { const p = S[s].p[name]; if (!p) return; const r = S[s].k * n; if (r === 1) c.drawImage(I[s], p[0], p[1], p[2], p[3], cx + p[4] + dx * n, gy - p[5] - dy * n, p[2], p[3]); else c.drawImage(I[s], p[0], p[1], p[2], p[3], cx + p[4] * r + dx * n, gy - p[5] * r - dy * n, p[2] * r, p[3] * r); };
     // turn by a around the point px,u (units), then draw
     const turn = (px, u, a, f) => { if (!a) return f(); c.save(); c.translate(cx + px * n, gy - u * n); c.rotate(a); c.translate(-cx - px * n, -(gy - u * n)); f(); c.restore(); };
     const robe = Sb.hem === -1, long = Sb.hem === 0, same = w[1] === w[2], low = same ? 0 : Math.max(0, St.w + 3 - Sb.w); // a short top sits down on low trousers
-    const legTop = Sb.cr, bob = W * (.5 + .5 * Math.cos(q.step * 2)) * 4, squat = sit * (robe ? 16 : legTop * .4), hop = dance * Math.abs(Math.sin(t * 7)) * 14, by = -squat + bob * .4, ty = by - low, sway = dance * Math.sin(t * 3.5) * .06;
+    const legTop = Sb.cr, bob = W * (.5 + .5 * Math.cos(q.step * 2)) * 4, squat = sit * (robe ? 16 : legTop * .4), hop = six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 14, by = -squat + bob * .4, ty = by - low, sway = dance * roll * .06;
     const sock = w[2] !== w[3] && long;
     const lv = W && v === 'r' && g === 'f' ? n => w[n] === 10 ? 'l' : v : () => v; // her handbag hides that leg
     // leg and shoe of one half of the body (or the whole, from the side): squeezed from below when lifted
@@ -104,13 +104,13 @@ const Outfit = (() => {
       if (!dance) turn(-ax, sh, sn * sw * W, () => put(1, v + '.arm0', 0, ty)); if (!dance && !wave) turn(ax, sh, sn * sw * W, () => put(1, v + '.arm1', 0, ty));
     }
     const hy = St.ch - Sh.ch + ty + Math.sin(t * 2.1) * .7 * (1 - W);
-    turn(0, St.ch - 4 + ty, (q.tilt || 0) * .4 + (side ? W * Math.sin(q.step * 2 - .9) * .018 : 0) + dance * Math.sin(t * 3.5) * .08, () => {
+    turn(0, St.ch - 4 + ty, (q.tilt || 0) * .4 + (side ? W * Math.sin(q.step * 2 - .9) * .018 : 0) + dance * roll * .08, () => {
       put(0, v + '.head', 0, hy); if (v === 'f' && q.blink > .45) put(0, 'f.lid', 0, hy);
       if (q.warm && v === 'f') { c.fillStyle = `rgba(255,90,90,${.24 * q.warm})`; for (const s of g === 'm' ? [-36, 36] : [-27, 27]) { c.beginPath(); c.ellipse(cx + s * n, gy - (Sh.ch + (g === 'm' ? 17 : 13) + hy) * n, 10 * n, 5.5 * n, 0, 0, 7); c.fill(); } }
     });
     // A raised arm goes in front of the big head.
     if (!side && (dance || wave)) for (const m of [1, -1]) {
-      if (!dance && m < 0) continue; const ax = (g === 'm' ? 34 : 23) * m, a = -(dance ? dance * (2.1 + Math.sin(t * 7 + (m < 0 ? 0 : 1)) * .35) : wave * (2.3 + Math.sin(t * 9) * .22));
+      if (!dance && m < 0) continue; const ax = (g === 'm' ? 34 : 23) * m, a = -(six ? six * (1.4 + m * beat * .42) : dance ? dance * (2.1 + Math.sin(t * 7 + (m < 0 ? 0 : 1)) * .35) : wave * (2.3 + Math.sin(t * 9) * .22));
       c.save(); c.translate(cx + ax * n, gy - sh * n); c.scale(m, 1); if (g === 'f' && (w[1] === 4 || w[1] === 10)) { c.rotate(a - .22); c.translate(-cx + 25 * n, -(gy - sh * n)); put(1, 'f.arm0', 0, ty); } else { c.rotate(a); c.translate(-cx, -(gy - sh * n)); put(1, 'l.arm0', 0, ty); } c.restore();
     }
     x.save(); x.scale(q.dir === 'r' ? -(q.flip || 1) : q.flip || 1, 1); x.drawImage(pad, 0, 0, cw, chh, -cx * k * TALL, (-gy * k - hop) * TALL, cw * k * TALL, chh * k * TALL); x.restore(); return true;

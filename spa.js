@@ -1,7 +1,7 @@
 // The hot spring: a painted garden people walk around in, with characters cut into parts so that they move.
 // Characters and scenery come from pictures in spa/; META says where each part lies in them.
 const Spa = app => {
-const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261230-4'};
+const { $, el, cid } = app, META = {"m":{"eyes":{"f":[[-46,211,28.5,25],[48,211,28.5,25]],"s":[[55,207,20.5,24]]},"parts":{"f.head":[298,0,300,261,-152.0,13],"f.arm":[209,269,61,132,-89.0,279],"f.torso":[898,0,116,181,-58.0,252],"f.legL":[466,269,55,123,-58.0,411],"f.legR":[523,269,56,123,5.0,411],"f.white0":[693,269,50,42,-68.0,194],"f.iris0":[939,269,36,38,-59.0,196],"f.lash0":[20,452,52,31,-73.0,188],"f.white1":[745,269,55,42,22.0,194],"f.iris1":[977,269,35,38,25.0,196],"f.lash1":[842,269,55,41,22.0,187],"s.head":[600,0,296,257,-164.0,16],"s.arm":[272,269,56,127,-46.0,289],"s.up":[330,269,56,127,-46.0,289],"s.torso":[0,269,89,181,-45.0,251],"s.leg":[388,269,76,124,-40.0,411],"s.white0":[802,269,38,42,34.0,190],"s.iris0":[0,452,18,38,52.0,192],"s.lash0":[899,269,38,41,36.0,184],"b.head":[0,0,296,267,-148.5,13],"b.torso":[91,269,116,149,-57.5,284],"b.legL":[581,269,53,123,-56.5,411],"b.legR":[636,269,55,123,3.5,411]},"size":[1024,490]},"f":{"eyes":{"f":[[-48,208,29.5,23.5],[47,208,29.5,23.5]],"s":[[41,202,30,25]]},"parts":{"f.head":[0,0,241,329,-124.0,5],"f.arm":[470,331,69,132,-95.0,280],"f.torso":[763,0,102,163,-51.0,252],"f.legL":[104,331,48,142,-48.0,393],"f.legR":[154,331,47,142,0.0,393],"f.white0":[600,331,48,39,-66.0,194],"f.iris0":[875,331,34,35,-57.0,196],"f.lash0":[541,331,57,40,-77.0,185],"f.white1":[650,331,49,39,17.0,194],"f.iris1":[911,331,34,35,23.0,196],"f.lash1":[757,331,57,38,20.0,186],"s.head":[483,0,278,310,-165.0,20],"s.arm":[376,331,45,139,-32.0,285],"s.up":[423,331,45,139,-32.0,285],"s.torso":[867,0,92,163,-40.0,251],"s.leg":[203,331,69,142,-32.0,393],"s.white0":[816,331,36,38,28.0,189],"s.iris0":[854,331,19,36,42.0,190],"s.lash0":[701,331,54,39,12.0,178],"b.head":[243,0,238,321,-119.5,8],"b.torso":[0,331,102,163,-50.5,252],"b.legL":[274,331,49,142,-48.5,393],"b.legR":[325,331,49,142,0.5,393]},"size":[1024,494]},v:'20261230-5'};
 const W = 1199, H = 1312, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const load = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = `spa/${src}.webp?v=${META.v}`; });
 
@@ -50,10 +50,10 @@ function turned(x, px, py, a, f, sy = 1) { x.save(); x.translate(px, py); x.rota
 // Feet at 0,0, one unit = one pixel of the painting. pose: dir f b r l, walk 0..1, step (radians), act, t, blink 0..1, look [x,y], tilt.
 function figure(x, look, q) {
   if (look.w && Outfit.draw(x, look.g, look.w, q)) return; // until an outfit has loaded, the starter clothes show
-  const img = dye(look); if (!img) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, dance = q.act === 'dance' ? q.k : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
+  const img = dye(look); if (!img) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, six = q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * 7.5) : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
   x.save(); x.scale((q.dir === 'l' ? -1 : 1) * (q.flip || 1), 1);
-  const hop = dance * Math.abs(Math.sin(t * 7)) * 16, bob = w * (.5 + .5 * Math.cos(q.step * 2)) * 5 + hop - sit * 62; x.translate(0, -R.foot);
-  if (dance) x.transform(1, 0, Math.sin(t * 3.5) * .06 * dance, 1, -Math.sin(t * 3.5) * .06 * dance * R.foot, 0);
+  const hop = six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 16, bob = w * (.5 + .5 * Math.cos(q.step * 2)) * 5 + hop - sit * 62; x.translate(0, -R.foot);
+  const roll = six ? beat * .35 : Math.sin(t * 3.5); if (dance) x.transform(1, 0, roll * .06 * dance, 1, -roll * .06 * dance * R.foot, 0);
   const legs = (n, px, a, lift, shade) => { const p = P[`${v}.${n}`]; x.save(); if (shade) x.filter = 'none'; x.translate(0, -bob * (sit ? 1 : .5)); turned(x, px, R.hip, a, () => piece(x, img, p, 0, -lift), 1 - sit * .56); x.restore(); };
   if (v === 's') {
     const far = -sn * .46 * w, near = sn * .46 * w;
@@ -66,7 +66,7 @@ function figure(x, look, q) {
     piece(x, img, P[v + '.torso'], 0, -bob);
     for (const m of [1, -1]) { if (dance || wave && m < 0) continue; x.save(); if (m < 0) x.scale(-1, 1); turned(x, -R.arm[0], R.arm[1] - bob, m * sn * .2 * w + .03 * breath - sit * .25, () => piece(x, img, P['f.arm'], 0, -bob)); x.restore(); }
   }
-  turned(x, 0, 272 - bob, (q.tilt || 0) + w * Math.sin(q.step) * .014 + dance * Math.sin(t * 3.5) * .12, () => {
+  turned(x, 0, 272 - bob, (q.tilt || 0) + w * Math.sin(q.step) * .014 + dance * roll * .12, () => {
     x.translate(0, -bob + breath * 1.2); piece(x, img, P[v + '.head']);
     const eyes = META[g].eyes[v]; if (eyes) eyes.forEach((e, j) => {
       const open = 1 - q.blink, base = e[1] + e[3] * .72;
@@ -80,7 +80,7 @@ function figure(x, look, q) {
     if (look.a) hat(x, look, v);
   });
   // A raised arm goes in front of the big head, or it would vanish behind the hair.
-  if (v !== 's' && (dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.arm[1] - 4); piece(x, img, P['s.up']); x.restore(); }
+  if (v !== 's' && (dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(six ? six * (1.4 - m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.arm[1] - 4); piece(x, img, P['s.up']); x.restore(); }
   x.restore();
 }
 function hat(x, look, v) {
@@ -128,7 +128,7 @@ const all = new Map(), muted = new Set(); let me = null, on = false, view = { s:
 const START = [470, 1100];
 const person = (c, n, look, x, y) => ({ c, n, look, x, y, path: [], dir: 'f', walk: 0, step: 0, act: '', pose: '', k: 0, kv: 0, wind: 0, sq: 0, sv: 0, nod: 0, nv: 0, actEnd: 0, blink: 0, nextBlink: 1, eye: [0, 0], eyeTo: [0, 0], nextEye: 0, wet: kind(x, y) === 2 ? 1 : 0, sink: kind(x, y) === 2 ? 1 : 0, v: 0, turn: 0, flip: 1, deep: 0, still: 0, hop: 0, say: '', sayEnd: 0, lv: 1, gold: '', seen: Date.now() });
 function go(p, x, y) { const r = route(p.x, p.y, x, y); p.path = r; p.act = ''; return r.length; }
-function act(p, a) { p.act = a; p.dir = 'f'; p.actEnd = a === 'sit' ? Infinity : performance.now() / 1000 + (a === 'dance' ? 8 : 2.6); }
+function act(p, a) { p.act = a; p.dir = 'f'; p.actEnd = a === 'sit' ? Infinity : performance.now() / 1000 + (a === 'dance' || a === 'six' ? 8 : 2.6); }
 function live(p, dt, t) {
   // Speed builds up and dies down instead of jumping; what is left of a step carries on past each corner.
   let rest = 0, from = [p.x, p.y]; for (const e of p.path) { rest += Math.hypot(e[0] - from[0], (e[1] - from[1]) * 1.25); from = e; }
@@ -168,6 +168,9 @@ function drawPerson(x, p, t) {
     x.translate(0, lift); for (let i = 0; i < 3; i++) { const r = (t * .4 + i / 3) % 1; x.globalAlpha = (1 - r) * .55 * w; x.strokeStyle = '#dff8ff'; x.lineWidth = 4; x.beginPath(); x.ellipse(0, 2, 66 + r * 76, 17 + r * 20, 0, 0, TAU); x.stroke(); }
     x.globalAlpha = .5 * w; x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.ellipse(0, 1, 60, 13, 0, .1, Math.PI - .1); x.stroke();
   } else figure(x, p.look, q);
+  if (p.pose === 'six' && p.k > .3) for (const m of [-1, 1]) { // a 6 and a 7 ride on the two hands
+    const y = down - 268 - m * Math.sin(q.t * 7.5) * 52; x.save(); x.globalAlpha = Math.min(1, (p.k - .3) * 2); x.font = '700 74px Mali, Anuphan, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = 13; x.strokeStyle = '#4a2a08'; x.fillStyle = m < 0 ? '#ffe27a' : '#ff9fc6'; x.strokeText(m < 0 ? '6' : '7', m * 172, y); x.fillText(m < 0 ? '6' : '7', m * 172, y); x.restore();
+  }
   x.restore();
 }
 const headY = p => { const f = RIG[p.look.g].foot, s = size(p.y); return p.y - s * lerp(f - 8 - (p.pose === 'sit' ? 62 * p.k : 0), lerp(384, 318, p.deep) - 10, p.sink); };
@@ -259,7 +262,7 @@ function hear(m) {
   let p = had; if (!p) { p = person(f, n, look, ...nearest(m.x, m.y)); all.set(f, p); note(`${n} เข้ามาที่บ่อน้ำพุร้อน`); count(); tell(); }
   p.n = n; p.look = look; Outfit.ready(look.g, look.w); p.lv = Number.isInteger(m.l) && m.l > 0 && m.l < 1000 ? m.l : 1; p.gold = m.o === 1 ? 'gold' : ''; p.seen = Date.now();
   const e = p.path[p.path.length - 1] || [p.x, p.y]; if (Math.hypot(e[0] - m.e[0], e[1] - m.e[1]) > 14) { if (Math.hypot(p.x - m.x, p.y - m.y) > 260) [p.x, p.y] = nearest(m.x, m.y), p.wet = kind(p.x, p.y) === 2 ? 1 : 0; go(p, ...m.e); }
-  if (['wave', 'dance', 'sit'].includes(m.a) ? p.act !== m.a && !p.path.length : false) act(p, m.a); else if (!m.a && p.act === 'sit') p.act = '';
+  if (['wave', 'dance', 'six', 'sit'].includes(m.a) ? p.act !== m.a && !p.path.length : false) act(p, m.a); else if (!m.a && p.act === 'sit') p.act = '';
 }
 function speak(p, s) { p.say = s; p.sayEnd = performance.now() + 4000 + s.length * 60; const e = el('p', ''); e.append(el('b', p.gold, p.n + ' '), s); const l = $('#spaLog'); l.append(e); while (l.children.length > 40) l.firstChild.remove(); l.scrollTop = l.scrollHeight; if (p !== me) app.beep(700); }
 function note(s) { const l = $('#spaLog'); l.append(el('p', 'n', s)); while (l.children.length > 40) l.firstChild.remove(); l.scrollTop = l.scrollHeight; }
