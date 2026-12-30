@@ -5,6 +5,8 @@ const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.t
 const Net = (() => {
   const URLS = window.BEAR_BROKERS || ['wss://public:public@public.cloud.shiftr.io:443', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const PRE = 'mhakhos-bear/v2/', subs = new Map(), enc = new TextEncoder(), dec = new TextDecoder();
+  // A server with a password has its own address and key (srv.js). Only top-ups and the Top spender board are common to all servers.
+  let pre = '', rk = null; const at = t => pre && !/^(top|pay)(\/|$)/.test(t) ? pre + t : t, realm = (p, k) => { pre = p; rk = k; };
   let clients = null, seen = new Set(), old = new Set(), out = Promise.resolve(), onState = () => {};
   const online = () => !!clients && clients.some(c => c.connected);
   const fresh = i => { if (seen.has(i) || old.has(i)) return false; seen.add(i); if (seen.size > 3000) { old = seen; seen = new Set(); } return true; };
@@ -49,7 +51,7 @@ const Net = (() => {
   }
   // up() runs whenever a broker (re)connects: the moment to say hello again.
   function on(topic, fn, key, up) {
-    const h = { fn, key, up, q: Promise.resolve() };
+    if (at(topic) !== topic) { topic = at(topic); key ||= rk; } const h = { fn, key, up, q: Promise.resolve() };
     if (!subs.has(topic)) { subs.set(topic, new Set()); for (const c of clients) if (c.connected) c.subscribe(PRE + topic); }
     subs.get(topic).add(h);
     return () => { const s = subs.get(topic); if (!s) return; s.delete(h); if (!s.size) { subs.delete(topic); for (const c of clients) if (c.connected) c.unsubscribe(PRE + topic); } };
@@ -60,7 +62,7 @@ const Net = (() => {
     for (let k = 0; k < n; k++) { fresh(i + k); for (const c of clients) if (c.connected) c.publish(PRE + topic, `${i}|${k}|${n}|${body.slice(k * PART, (k + 1) * PART)}`, { retain }); if (n > 3) await new Promise(r => setTimeout(r, 50)); }
   }
   function pub(topic, obj, key) {
-    const i = uid(), text = JSON.stringify(obj);
+    if (at(topic) !== topic) { topic = at(topic); key ||= rk; } const i = uid(), text = JSON.stringify(obj);
     if (!key) { blast(topic, i, text); return Promise.resolve(); }
     return out = out.then(async () => { blast(topic, i, await seal(text, key)); }).catch(() => {});
   }
@@ -71,5 +73,5 @@ const Net = (() => {
   try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),2000)'], { type: 'text/javascript' }))); w.onmessage = () => ticks.forEach(f => f()); }
   catch { setInterval(() => ticks.forEach(f => f()), 2000); }
   const tick = f => { ticks.add(f); return () => ticks.delete(f); };
-  return { start, online, on, pub, keep, seal, unseal, makeKey, tick };
+  return { start, realm, online, on, pub, keep, seal, unseal, makeKey, tick };
 })();
