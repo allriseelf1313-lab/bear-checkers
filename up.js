@@ -10,4 +10,9 @@
     document.getElementById('newGo').onclick = e => { e.target.disabled = true; again(v).catch(() => location.reload()); }; d.onclose = () => quiet = Date.now() + 3e5; d.showModal(); // later: asked again in five minutes
   };
   setInterval(look, 45e3); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 1e4) look(); });
+  // Until the last script has run (game.js takes "wait" off the body) only a loading picture is seen, never a half-made first page.
+  let got = 0, moved = Date.now(); const $ = s => document.querySelector('#load ' + s), waits = () => !document.body || document.body.classList.contains('wait'), stuck = () => { if (!waits() || !$('button')) return; $('p').textContent = 'โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'; $('.bar').hidden = true; $('button').hidden = false; $('button').onclick = () => location.reload(); };
+  document.addEventListener('load', e => { if (e.target.localName !== 'script' || !waits() || !$('i')) return; got++; moved = Date.now(); $('i').style.width = Math.min(100, got / Math.max(got, 32) * 100) + '%'; }, true);
+  document.addEventListener('error', e => { if (e.target.localName === 'script' && e.target.src.startsWith(location.origin)) stuck(); }, true);
+  addEventListener('load', () => setTimeout(stuck, 8000)); const eye = setInterval(() => { if (!waits()) clearInterval(eye); else if (Date.now() - moved > 3e4) stuck(); }, 2000);
 })();

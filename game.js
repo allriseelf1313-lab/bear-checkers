@@ -353,7 +353,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-50');
+const home = Home(calm, '20261230-52');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -511,7 +511,7 @@ function openGacha() {
 }
 for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });
 $('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openGacha(); }); $('#lkMenu').addEventListener('click', () => { if (pulling) return; $('#dLuck').close(); openGacha(); }); $('#bHair').addEventListener('click', openGacha); $('#charHair').addEventListener('click', openGacha);
-$('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bFrame').addEventListener('click', openLuck); $('#mLuck').addEventListener('click', () => { $('#dMenu').close(); openGacha(); });
+$('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bFrame').addEventListener('click', openLuck);
 
 /* ---------- who is online ---------- */
 const WHERE = { spa: () => 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
@@ -767,7 +767,12 @@ $('#bCopy').addEventListener('click', async () => {
   const u = location.href.split('#')[0] + '#' + srv.tag() + (party() ? `${room.info.g}-` : '') + room.info.id, t = room.info.lock ? `${u}\nรหัสผ่าน: ${pass}` : u;
   try { await navigator.clipboard.writeText(t); toast(room.info.lock ? 'คัดลอกลิงก์และรหัสผ่านแล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch { toast(t); }
 });
-$('#bMenu').addEventListener('click', () => $('#dMenu').showModal());
+/* The menu at the right edge. A press on a row shuts it first; then the row does what it does. */
+const side = $('#dSide');
+function openSide() { $('#mnEv').hidden = $('#evBar').hidden; $('#mnLn').hidden = $('#bLine').hidden; $('#mnLn span').textContent = $('#bLine span').textContent; $('#mnSrv').hidden = !!mode; if (!side.open) side.showModal(); readLuck(); drawLuck(); side.scrollTop = 0; }
+for (const b of [$('#bMenu'), $('#tabMenu')]) b.addEventListener('click', openSide);
+side.addEventListener('click', e => { if (e.target === side || e.target.closest('nav button')) side.close(); }, true);
+for (const [id, to] of [['#mnEv', '#evBar'], ['#mnLn', '#bLine'], ['#mnSrv', '#srvNow']]) $(id).addEventListener('click', () => $(to).click()); $('#mnSet').addEventListener('click', () => $('#dMenu').showModal());
 $('#wear').innerHTML = Object.keys(Art.wear).map(k => `<label><input type="radio" name="wr" value="${k}">${Art.sit(k, false, 'happy')}${Art.wear[k]}</label>`).join('');
 $(`[name=wr][value=${outfit}]`).checked = true; $(`[name=th][value=${theme}]`).checked = true; $('#face').checked = face; $('#snd').checked = sound; body.dataset.th = theme;
 $('#wear').addEventListener('change', e => { outfit = e.target.value; saveMe(); heroBear(); });
@@ -778,7 +783,7 @@ $('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); 
 heroBear();
 addEventListener('hashchange', () => { const m = LINK.exec(location.hash); if (m && m[3] !== room?.info.id) { if (mode) $('#bBack').click(); if (mode) return; try { history.replaceState(null, '', m[0]); } catch { /* sandboxed */ } linked(); if (body.dataset.s !== 'profile') srv.is(wantSrv) ? toLobby() : srv.enter(wantSrv); } });
 const old = store('sessionStorage', 'bc-play');
-(async () => {
+const back = (async () => {
   if (!old || !old.S || (wanted && old.room?.info.id !== wanted)) return;
   try {
     if (!await srv.ready()) return; await pictures(); Net.start(conn); begin();
@@ -789,4 +794,6 @@ const old = store('sessionStorage', 'bc-play');
 })();
 line.start();
 if (store('sessionStorage', 'bc-go')) { store('sessionStorage', 'bc-go', null); if (prof[0].n) $('#pform').requestSubmit(); } // just moved to the other server
+// Everything is in place: the first page may be seen. Somebody who comes back into a room sees the room, not the first page for a moment.
+Promise.race([back, new Promise(r => setTimeout(r, 4000))]).then(() => body.classList.remove('wait'));
 }

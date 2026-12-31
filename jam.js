@@ -107,7 +107,7 @@ const Jam = app => {
   // keeps its size and stays on the page, so the song goes on. The note button opens and closes the window.
   const small = () => matchMedia('(max-width:680px),(max-height:500px)').matches;
   function folding(v) { fold = v; app.store('localStorage', 'bc-fold', v ? 1 : 0); if (!v) win = true; draw(); }
-  function closing() { gone = !!line.cur(); win = false; draw(); if (gone && listen) app.toast('ปิดหน้าต่างเพลงแล้ว เพลงยังเล่นต่อ กดปุ่มโน้ตเพลงเพื่อเปิดอีกครั้ง'); $('#spaJam').focus({ preventScroll: true }); }
+  function closing() { gone = !!line.cur(); win = false; draw(); if (gone && listen) app.toast('ปิดหน้าต่างเพลงแล้ว เพลงยังเล่นต่อ เปิดหน้าต่างอีกครั้งได้ที่เมนู'); $('#tabMenu').focus({ preventScroll: true }); }
   function opening() { win = true; gone = fold = false; $('#jamErr').hidden = true; draw(); if (!small()) $('#jamUrl').focus({ preventScroll: true }); }
 
   /* what shows */

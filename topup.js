@@ -12,7 +12,7 @@ const TopUp = app => {
     $('#tpPic').hidden = !slip; if (slip) $('#tpPic').src = slip; $('#tpPick span').textContent = busy ? 'กำลังอ่านสลิป…' : slip ? 'เปลี่ยนรูปสลิป' : 'แนบสลิปโอนเงิน';
     const a = all().reverse().slice(0, 6); $('#tpMine').hidden = !a.length; $('#tpList').replaceChildren(...a.map(r => { const e = el('li', 'ok'), t = el('span'); t.append(el('b', '', `${r.baht} บาท`), el('small', '', new Date(r.at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))); e.append(t, el('span', 'cp', `ได้ ${(r.baht * Pay.RATE).toLocaleString('en')} คูปอง`)); return e; }));
   }
-  const reader = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'jsqr.js?v=20261230-50'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const reader = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'jsqr.js?v=20261230-52'; s.onload = ok; s.onerror = no; document.head.append(s); });
   // Looks for the slip's QR in the whole picture, then in overlapping parts of it at full size.
   function find(im) {
     const c = el('canvas'), x = c.getContext('2d', { willReadFrequently: true }), W = im.width, H = im.height, look = (sx, sy, sw, sh, side) => { const k = Math.min(3, side / Math.max(sw, sh)); c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); const f = r ? Pay.slipRef(r.data) : ''; if (f) code = r.data; return f; };
@@ -42,7 +42,7 @@ const TopUp = app => {
     if (m.t === 'hi') return void setTimeout(() => { ask(); me(true); }, Math.random() * 1500); if (!Pay.isId(m.id)) return;
     if (m.t === 'fx') { // the owner put the amount right: the coupons follow, once
       if (!Pay.whole(m.n, 0, Pay.MOST * Pay.RATE) || !all().some(r => r.id === m.id) || !await Pay.verify(m.id, 'fx', m.n, m.s)) return; const a = all(), q = a.find(r => r.id === m.id); if (!q) return; const had = q.n ?? q.baht * Pay.RATE; if (had === m.n) return;
-      q.n = m.n; q.baht = m.n / Pay.RATE; keep(a); app.give(m.n - had); me(); app.toast(`เจ้าของเว็บแก้ยอดเติมเงิน ปรับเป็น ${m.n.toLocaleString('en')} คูปอง`); return draw();
+      q.n = m.n; q.baht = m.n / Pay.RATE; keep(a); app.give(m.n - had); me(); app.toast(`เจ้าของเว็บแก้ยอดโดเนท ปรับเป็น ${m.n.toLocaleString('en')} คูปอง`); return draw();
     }
     const r = waiting().find(r => r.id === m.id); if (!r) return;
     if (m.t === 'new') { if (Date.now() - (sent.get(m.id) || 0) < 15000) return; sent.set(m.id, Date.now()); return Net.pub(Pay.IN, { t: 'req', id: m.id, ...await Pay.lock({ id: m.id, baht: r.baht, u: r.u ? 1 : 0, at: r.at, ref: r.ref, name: r.name, wal: wallet(), p: await app.board().me(), c: app.look(), slip: r.slip }) }); }
@@ -52,11 +52,11 @@ const TopUp = app => {
     const f = e.target.files[0]; e.target.value = ''; if (!f || busy) return; if (slip && seen && seen.best) amt.value = ''; slip = ref = ''; seen = null; say(''); busy = true; draw(); await new Promise(r => setTimeout(r, 60)); let im; try { im = await createImageBitmap(f); } catch { busy = false; draw(); return say('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'); }
     try { await reader(); const r = find(im); if (!r) say('อ่าน QR บนสลิปไม่ได้ ใช้รูปสลิปเต็มใบจากแอปธนาคารนะ'); else if (list('bc-ref').includes(r)) say('สลิปนี้ใช้รับคูปองไปแล้ว'); else {
       seen = await amounts(im).catch(() => null); slip = shrink(im); ref = r;
-      if (seen && seen.best > Pay.MOST) { slip = ref = ''; say(`เติมได้ไม่เกินครั้งละ ${Pay.MOST.toLocaleString('en')} บาท`); } else if (seen && seen.best) { amt.value = seen.best; say(`อ่านยอดจากสลิปได้ ${seen.best.toLocaleString('en')} บาท กดปุ่มเหลืองเพื่อรับ ${(seen.best * Pay.RATE).toLocaleString('en')} คูปอง`, true); } else if (seen && seen.all.every(v => !v)) { slip = ref = ''; say('ยอดในสลิปน้อยกว่า 1 บาท'); } else say(seen ? 'ใส่จำนวนเงินให้ตรงกับในสลิป' : 'อ่านยอดบนสลิปไม่ชัด ใส่จำนวนเงินให้ตรงกับที่โอนจริง');
+      if (seen && seen.best > Pay.MOST) { slip = ref = ''; say(`โดเนทได้ไม่เกินครั้งละ ${Pay.MOST.toLocaleString('en')} บาท`); } else if (seen && seen.best) { amt.value = seen.best; say(`อ่านยอดจากสลิปได้ ${seen.best.toLocaleString('en')} บาท กดปุ่มเหลืองเพื่อรับ ${(seen.best * Pay.RATE).toLocaleString('en')} คูปอง`, true); } else if (seen && seen.all.every(v => !v)) { slip = ref = ''; say('ยอดในสลิปน้อยกว่า 1 บาท'); } else say(seen ? 'ใส่จำนวนเงินให้ตรงกับในสลิป' : 'อ่านยอดบนสลิปไม่ชัด ใส่จำนวนเงินให้ตรงกับที่โอนจริง');
     } } catch { say('อ่านสลิปไม่สำเร็จ ลองอีกครั้ง'); } busy = false; draw();
   });
   // What the bank says when it does not say yes.
-  const WHY = { used: 'สลิปนี้ใช้รับคูปองไปแล้ว', fake: 'ธนาคารไม่พบรายการโอนนี้ ตรวจว่าเป็นสลิปจริงและรูปเต็มใบ', other: 'สลิปนี้ไม่ได้โอนเข้าบัญชีของเว็บ', old: 'สลิปนี้เก่าเกินไป ใช้ได้ภายใน 3 วันหลังโอน', small: 'ยอดในสลิปน้อยกว่า 1 บาท', big: `เติมได้ไม่เกินครั้งละ ${Pay.MOST.toLocaleString('en')} บาท`, wait: 'ธนาคารกรุงเทพยังไม่ส่งข้อมูลมา รอสัก 5 นาทีแล้วกดส่งอีกครั้ง', slow: 'ส่งสลิปถี่เกินไป รอ 10 นาทีแล้วลองใหม่' };
+  const WHY = { used: 'สลิปนี้ใช้รับคูปองไปแล้ว', fake: 'ธนาคารไม่พบรายการโอนนี้ ตรวจว่าเป็นสลิปจริงและรูปเต็มใบ', other: 'สลิปนี้ไม่ได้โอนเข้าบัญชีของเว็บ', old: 'สลิปนี้เก่าเกินไป ใช้ได้ภายใน 3 วันหลังโอน', small: 'ยอดในสลิปน้อยกว่า 1 บาท', big: `โดเนทได้ไม่เกินครั้งละ ${Pay.MOST.toLocaleString('en')} บาท`, wait: 'ธนาคารกรุงเทพยังไม่ส่งข้อมูลมา รอสัก 5 นาทีแล้วกดส่งอีกครั้ง', slow: 'ส่งสลิปถี่เกินไป รอ 10 นาทีแล้วลองใหม่' };
   $('#tpForm').addEventListener('submit', async e => {
     e.preventDefault(); let n = baht(); if (!QR || !n || !slip || busy || !fits(n)) return; const refs = list('bc-ref'); if (refs.includes(ref)) return say('สลิปนี้ใช้รับคูปองไปแล้ว'); if (waiting().length > 29) return say('มีสลิปรอส่งถึงเจ้าของเว็บมากเกินไป ลองใหม่ภายหลัง');
     // The number of this try is kept until it is through, so that a lost answer costs nobody anything: the same try may ask again.
@@ -67,5 +67,5 @@ const TopUp = app => {
   });
   if (QR) $('#tpQr img').src = QR;
   document.addEventListener('click', e => { if (e.target.closest('.topup')) { say(''); draw(); d.showModal(); d.scrollTop = 0; } });
-  return { start() { listen(); me(); if (store('localStorage', 'bc-own')) { const s = el('script'); s.src = 'owner.js?v=20261230-50'; document.head.append(s); } } }; // the owner's own device also takes in slips while playing
+  return { start() { listen(); me(); if (store('localStorage', 'bc-own')) { const s = el('script'); s.src = 'owner.js?v=20261230-52'; document.head.append(s); } } }; // the owner's own device also takes in slips while playing
 };
