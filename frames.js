@@ -158,6 +158,9 @@ const Frames = (() => {
     for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
     return { got, all: complete(s) };
   }
-  return { SALT, dupes, TOP, CROWN, CHECK, GIFT, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
+  // Each server has its own odds, in percent; what is written in the gachas is read from the same numbers. 0 is open to all, 1 needs the password (srv.js).
+  const RATES = [{ f: [60, 28, 9.5, 2, .5], h: [82.49, 2, .5, 15, .01], p: [82.5, 15, 2, .5] }, { f: [...ODDS], h: [...HAIR.ODDS], p: [...Pets.ODDS] }];
+  const rates = i => { const r = RATES[i]; for (const [l, v] of [[ODDS, r.f], [HAIR.ODDS, r.h], [Pets.ODDS, r.p]]) l.splice(0, l.length, ...v); }; rates(0);
+  return { RATES, rates, SALT, dupes, TOP, CROWN, CHECK, GIFT, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;

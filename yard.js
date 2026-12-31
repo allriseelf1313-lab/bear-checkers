@@ -18,7 +18,7 @@ const Yard = app => {
     if (back) for (const p of people()) { p.x = X(p.to[0]); p.y = Y(p.to[1]); p.wasX = p.x; p.path = []; if (p.next) { spa.act(p, p.next); p.next = ''; } p.rest = seated(p) ? 1 : 0; } cam = aim();
   }
   const aim = () => clamp((me ? me.x : W / 2) - w / S / 2, 0, Math.max(0, W - w / S));
-  function paper() { const t = new Date().getHours(), n = t >= 18 || t < 6 ? 'night' : 'day'; if (n === bgOf) return; bgOf = n; const i = new Image(); i.onload = () => { if (bgOf === n) bg = i; }; i.src = `lounge/${n}.webp?v=20261231-67`; }
+  function paper() { const t = new Date().getHours(), n = t >= 18 || t < 6 ? 'night' : 'day'; if (n === bgOf) return; bgOf = n; const i = new Image(); i.onload = () => { if (bgOf === n) bg = i; }; i.src = `lounge/${n}.webp?v=20261231-68`; }
   const people = () => me ? [...all.values(), me] : [...all.values()];
   const join = (c, n, l, to) => { const p = spa.person(c, n, l, X(to[0]), Y(to[1])); p.wet = p.sink = 0; p.z = size(p.y); p.quick = 1.5; p.wide = W; p.rest = 0; p.to = [...to]; return p; };
   function walk(p, to, act) { p.to = [...to]; if (!w) { p.x = X(to[0]); p.y = Y(to[1]); p.path = []; p.act = ''; if (act) spa.act(p, act); return; } p.path = [[X(to[0]), Y(to[1])]]; p.act = ''; p.next = act || ''; }

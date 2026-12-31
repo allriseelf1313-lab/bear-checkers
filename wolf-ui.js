@@ -125,7 +125,7 @@ function hearPriv(x) {
   render();
 }
 const LABEL = { pack: 'ฝูงหมาป่า', ghost: 'ห้องวิญญาณ' };
-function hearSide(m) { if (!m || !own(LABEL, m.ch) || typeof m.x !== 'string' || got.has(m.id)) return; got.add(m.id); const w = who(str(m.c, 12)); app.post({ n: `${LABEL[m.ch]} · ${w.n}`, a: w.a }, m.x.slice(0, 160)); beep(760); }
+function hearSide(m) { if (!m || !own(LABEL, m.ch) || typeof m.x !== 'string' || got.has(m.id)) return; got.add(m.id); const w = who(str(m.c, 12)); app.post({ n: `${LABEL[m.ch]} · ${w.n}`, a: w.a, c: str(m.c, 12) }, m.x.slice(0, 160)); beep(760); }
 async function hear(m, x) {
   if (!room) return;
   if (x.t === 'w') return hearPub(m.c, x);

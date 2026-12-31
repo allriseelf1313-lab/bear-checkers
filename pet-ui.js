@@ -84,9 +84,9 @@ const PetHouse = ({ $, el, beep, sparkle, toast, grand, luck, save, swap, follow
   }
   $('#egOne').addEventListener('click', () => pull(1)); $('#egTen').addEventListener('click', () => pull(10)); $('#egTk').addEventListener('click', () => { if (!busy) { toast(swap()); purse(); } });
   eg.addEventListener('close', () => { turn++; busy = false; if (left.size) toast('เก็บไข่ที่สุ่มได้ไว้ให้แล้ว'); left.clear(); tell(); });
-  $('#egOdds').replaceChildren(...[3, 2, 1, 0].map(t => { const e = el('li'); e.append(word(t), el('span', '', t === 3 ? 'มีแสงระยิบระยับ' : ''), el('b', '', P.ODDS[t] + '%')); return e; }));
+  const odds = () => $('#egOdds').replaceChildren(...[3, 2, 1, 0].map(t => { const e = el('li'); e.append(word(t), el('span', '', t === 3 ? 'มีแสงระยิบระยับ' : ''), el('b', '', P.ODDS[t] + '%')); return e; })); odds();
   function eggs() { d.close(); left.clear(); busy = false; if (!eg.open) eg.showModal(); eg.scrollTop = 0; purse(); shelf(); show(secret() ?? P.list.find(i => P.of(i) === 3)); go(); }
   for (const b of ['#ptEgg', '#ptFirst']) $(b).addEventListener('click', eggs); $('#egHome').addEventListener('click', () => { eg.close(); open(); }); $('#mnPet').addEventListener('click', () => open());
   function badge() { const s = pets(), t = Date.now(), n = Object.values(s.p).filter(p => P.sad(p, t)).length + Object.values(s.g).filter(g => g.e <= t).length, e = $('#mnPet i'); e.hidden = !n; e.textContent = n; }
-  setInterval(() => { if (!document.hidden) { badge(); follow(); } }, 3e4); badge(); follow(); return { open, eggs, badge };
+  setInterval(() => { if (!document.hidden) { badge(); follow(); } }, 3e4); badge(); follow(); return { open, eggs, badge, odds };
 };

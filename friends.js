@@ -19,7 +19,7 @@ const Friends = app => {
       ids.set(k, (async () => { try { const raw = un64(p.i); return await S.verify(SIG, await S.importKey('raw', raw, EC, false, ['verify']), un64(p.s), text(p.c, p.e)) ? Array.from(new Uint8Array(await S.digest('SHA-256', raw)).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('') : ''; } catch { return ''; } })()); }
     return ids.get(k);
   }
-  const say = async (p, k) => { try { Net.pub('people', { t: 'fr', f: cid, to: p.c, d: await app.seal(JSON.stringify({ k }), p.e) }); } catch { /* gone again */ } };
+  const say = async (p, k) => { try { Net.pub('people', { t: 'fr', f: cid, to: p.c, d: await app.seal(JSON.stringify(typeof k === 'string' ? { k } : k), p.e) }); } catch { /* gone again */ } };
   const once = (p, k) => { const t = p.c + k; if (told.get(t) > Date.now() - 6e4) return false; told.set(t, Date.now()); if (told.size > 2000) told.delete(told.keys().next().value); return true; };
   const keepPic = (id, a) => { if (pics[id] === a) return; pics[id] = a; pics = Object.fromEntries(Object.entries(pics).filter(([k]) => k in db.f || k in db.in)); store('localStorage', PICS, pics); };
   function befriend(p) { const o = outKey(p.id); if (!(p.id in db.f) && Object.keys(db.f).length >= MOST) { toast(`มีเพื่อนได้ไม่เกิน ${MOST} คน`); return false; } save(b => { b.f[p.id] = { n: p.n, at: Date.now() }; delete b.in[p.id]; delete b.no[p.id]; if (o) delete b.out[o]; }); keepPic(p.id, p.a); return true; }
@@ -32,10 +32,11 @@ const Friends = app => {
       if (p.id in db.f) { if (db.f[p.id].n !== p.n) save(b => { if (b.f[p.id]) b.f[p.id].n = p.n; }); keepPic(p.id, p.a); if (once(p, 'hi')) say(p, 'hi'); if (Date.now() - last > 6e5 && Date.now() - born > 2e4) toast(`${p.n} เพื่อนของคุณออนไลน์แล้ว`); }
       else { const o = outKey(p.id); if (o) { if (o !== p.id) save(b => { delete b.out[o]; b.out[p.id] = { n: p.n, at: Date.now() }; }); if (once(p, 'ask')) say(p, 'ask'); } }
     }
-    draw(); app.changed();
+    draw(); app.changed(); chat.flush();
   }
   async function hear(m, from) {
-    if (!from.e || typeof m.d !== 'string' || m.d.length > 400) return; const id = await idOf(from); if (!id || !me || id === me.p) return; let k; try { k = JSON.parse(await app.unseal(m.d, from.e)).k; } catch { return; } const p = { ...from, id }, friend = id in db.f, asked = outKey(id);
+    if (!from.e || typeof m.d !== 'string' || m.d.length > 3000) return; const id = await idOf(from); if (!id || !me || id === me.p) return; let o; try { o = JSON.parse(await app.unseal(m.d, from.e)); } catch { return; } const k = o?.k; const p = { ...from, id }, friend = id in db.f, asked = outKey(id);
+    if (k === 'm' || k === 'ok') { if (friend) return chat.hear(id, p.n, o); if (k === 'm' && once(p, 'gone')) say(p, 'gone'); return; }
     if (k === 'ask') {
       if (friend) return say(p, 'yes'); if (asked) { if (befriend(p)) { say(p, 'yes'); toast(`${p.n} เป็นเพื่อนกับคุณแล้ว`); } return; }
       if (db.no[id]?.t > Date.now() || id in db.in || Object.keys(db.in).length >= 50) return; save(b => { b.in[id] = { n: p.n, at: Date.now() }; }); keepPic(id, p.a); toast(`${p.n} ขอเป็นเพื่อน`); app.beep(660, 880);
@@ -56,16 +57,20 @@ const Friends = app => {
     if (i) { note(''); return accept(i); } if (p) { note(''); return ask(p); } if (Object.keys(db.out).length >= 50) return note('มีคำขอที่รอตอบอยู่มากแล้ว ลองยกเลิกบางคำขอก่อน'); save(b => { if (!Object.keys(b.out).some(k => k.startsWith(c))) b.out[c] = { n: '', at: Date.now() }; }); note('บันทึกคำขอแล้ว จะส่งให้เองเมื่อออนไลน์พร้อมกันในเซิฟเดียวกัน');
   }
 
+  const chat = Chat({ $, el, store, toast, beep: app.beep, img: app.img, friends: () => Object.keys(db.f), here, changed: () => { draw(); app.changed(); }, send: (id, o) => { for (const p of list) if (p.id === id) say(p, o); },
+    who: id => { const f = db.f[id], p = here(id); return f && { n: p?.n || f.n, a: p?.a || pics[id] || 'p1', on: !!p, at: p ? app.where(p) : 'ไม่ได้ออนไลน์ในเซิฟนี้' }; } });
+
   /* the window */
   const btn = (cls, t, label, f) => { const b = el('button', cls, t); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', f); return b; };
+  const talk = (id, n) => { const u = chat.unread(id), b = btn('msg', 'แชท', `ส่งข้อความหา ${n}${u ? ` มีข้อความใหม่ ${u}` : ''}`, () => chat.open(id)); if (u) b.append(el('i', '', u)); return b; };
   function row(id, n, small, ...tools) { const p = here(id), e = el('div', 'on1 fr1' + (p ? '' : ' away')), t = el('div'); t.append(el('b', '', n), el('small', '', small)); e.append(app.img(p?.a || pics[id] || 'p1'), t, ...tools); return e; }
   function ago(t) { const m = Math.floor((Date.now() - t) / 6e4); return m < 60 ? 'เมื่อสักครู่' : m < 1440 ? `${Math.floor(m / 60)} ชั่วโมงก่อน` : `${Math.floor(m / 1440)} วันก่อน`; }
   function draw() {
-    const inn = Object.entries(db.in), n = inn.length, bd = $('#bFr i'); bd.textContent = n || ''; bd.hidden = !n; $('#tabMenu i').textContent = n || ''; $('#tabMenu i').hidden = !n; $('#bFr').setAttribute('aria-label', n ? `เพื่อน มีคำขอใหม่ ${n} คำขอ` : 'เพื่อน'); if (!d.open) { drawn = ''; return; }
-    const on = Object.entries(db.f).map(([id, f]) => ({ id, f, p: here(id) })).sort((a, b) => !a.p - !b.p || a.f.n.localeCompare(b.f.n, 'th')), out = Object.entries(db.out), key = JSON.stringify([me?.p, db, on.map(o => o.p && [o.p.c, o.p.n, o.p.a.slice(-16), app.where(o.p)])]); if (key === drawn) return; drawn = key;
+    const inn = Object.entries(db.in), n = inn.length, un = chat.unread(), all = n + un, bd = $('#bFr i'); bd.textContent = all || ''; bd.hidden = !all; $('#tabMenu i').textContent = all || ''; $('#tabMenu i').hidden = !all; $('#bFr').setAttribute('aria-label', 'เพื่อน' + (n ? ` มีคำขอใหม่ ${n} คำขอ` : '') + (un ? ` ข้อความใหม่ ${un} ข้อความ` : '')); if (!d.open) { drawn = ''; return; }
+    const on = Object.entries(db.f).map(([id, f]) => ({ id, f, p: here(id) })).sort((a, b) => !chat.unread(a.id) - !chat.unread(b.id) || !a.p - !b.p || a.f.n.localeCompare(b.f.n, 'th')), out = Object.entries(db.out), key = JSON.stringify([me?.p, db, on.map(o => chat.unread(o.id)), on.map(o => o.p && [o.p.c, o.p.n, o.p.a.slice(-16), app.where(o.p)])]); if (key === drawn) return; drawn = key;
     $('#frMine').textContent = me ? show(me.p) : '…'; $('#frN').textContent = `เพื่อน ${on.length} คน ออนไลน์ ${on.filter(o => o.p).length}`;
     $('#frIn').replaceChildren(...n ? [el('h3', '', `คำขอเป็นเพื่อน ${n}`), ...inn.map(([id, q]) => row(id, q.n, here(id) ? 'ออนไลน์อยู่' : `ขอมา${ago(q.at)}`, btn('go', 'รับ', `รับ ${q.n} เป็นเพื่อน`, () => accept(id)), btn('', 'ไม่รับ', `ไม่รับ ${q.n}`, () => save(b => { delete b.in[id]; b.no[id] = { t: Date.now() + 7 * 864e5 }; }))))] : []);
-    $('#frList').replaceChildren(...on.length ? on.map(({ id, f, p }) => row(id, p?.n || f.n, p ? app.where(p) : 'ไม่ได้ออนไลน์ในเซิฟนี้', ...(p ? [btn('go', 'ชวน', `ชวน ${p.n} เล่นเกม`, () => { d.close(); app.invite(p); })] : []), btn('del', 'ลบ', `ลบ ${f.n} ออกจากเพื่อน`, () => { if (!confirm(`ลบ ${p?.n || f.n} ออกจากเพื่อน?`)) return; const q = here(id); save(b => { delete b.f[id]; }); if (q) { told.set(q.c + 'gone', Date.now()); say(q, 'gone'); } }))) : [el('p', 'fine', 'ยังไม่มีเพื่อน กดปุ่มรูปคนมีเครื่องหมายบวกในรายชื่อผู้เล่นออนไลน์ หรือใส่รหัสเพื่อนด้านบน')]);
+    $('#frList').replaceChildren(...on.length ? on.map(({ id, f, p }) => row(id, p?.n || f.n, p ? app.where(p) : 'ไม่ได้ออนไลน์ในเซิฟนี้', talk(id, p?.n || f.n), ...(p ? [btn('go', 'ชวน', `ชวน ${p.n} เล่นเกม`, () => { d.close(); app.invite(p); })] : []), btn('del', 'ลบ', `ลบ ${f.n} ออกจากเพื่อน`, () => { if (!confirm(`ลบ ${p?.n || f.n} ออกจากเพื่อน? ข้อความที่คุยกันในเครื่องนี้จะถูกลบด้วย`)) return; const q = here(id); chat.drop(id); save(b => { delete b.f[id]; }); if (q) { told.set(q.c + 'gone', Date.now()); say(q, 'gone'); } }))) : [el('p', 'fine', 'ยังไม่มีเพื่อน กดปุ่มรูปคนมีเครื่องหมายบวกในรายชื่อผู้เล่นออนไลน์ หรือใส่รหัสเพื่อนด้านบน')]);
     $('#frOut').replaceChildren(...out.length ? [el('h3', '', `รอตอบรับ ${out.length}`), ...out.map(([id, q]) => row(id, q.n || show(id), q.n ? 'รอตอบรับ' : 'จะส่งเมื่อออนไลน์พร้อมกัน', btn('del', 'ยกเลิก', `ยกเลิกคำขอถึง ${q.n || show(id)}`, () => save(b => { delete b.out[id]; }))))] : []);
   }
   $('#bFr').addEventListener('click', () => { db = load(); $('#frNote').textContent = ''; d.showModal(); d.scrollTop = 0; draw(); });
@@ -73,5 +78,5 @@ const Friends = app => {
   $('#frCopy').addEventListener('click', async () => { if (!me) return; try { await navigator.clipboard.writeText(show(me.p)); toast('คัดลอกรหัสเพื่อนแล้ว'); } catch { toast(`รหัสของคุณคือ ${show(me.p)}`); } });
   addEventListener('storage', e => { if (e.key === KEY) { db = load(); draw(); app.changed(); } }); draw();
   // For the list of people online: '' stranger, 'f' friend, 'o' asked, 'i' asked me, null cannot be asked
-  return { card, see, hear, ask, state: p => !p.id || !me || p.id === me.p ? null : p.id in db.f ? 'f' : outKey(p.id) ? 'o' : p.id in db.in ? 'i' : '' };
+  return { chat: p => chat.open(p.id), unread: p => p.id ? chat.unread(p.id) : 0, code: () => me ? show(me.p) : '', card, see, hear, ask, state: p => !p.id || !me || p.id === me.p ? null : p.id in db.f ? 'f' : outKey(p.id) ? 'o' : p.id in db.in ? 'i' : '' };
 };
