@@ -306,16 +306,15 @@ const Outfit = (() => {
   }
   // Faces somebody pulls (wear/face.webp, five in a row, 2.2 pixels to a unit, the chin at 0): eyes, brows and mouth in one picture.
   const FACES = 10; function mood(x, n, X, Y, k, half) { const im = pic('face'), i = n - 1, sx = i % 5 * 330, sy = Math.floor(i / 5) * 264; if (half) x.drawImage(im, sx, sy + 62, 150, 104, X - 41 * k, Y - 30, 150 / 2.2 * k, 104 / 2.2); else x.drawImage(im, sx, sy, 330, 264, X - 75 * k, Y - 112 * k, 150 * k, 120 * k); }
-  // How far the arms are from hanging straight down. At rest they hardly move; an act begins and ends from there, so
+  // How far the arms are from hanging straight down. At rest they hang still; an act begins and ends from there, so
   // nothing jumps. s: 0 left, 1 right; k: how far the act has come.
   const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-  const idle = (q, s) => (1 - q.walk) * (q.act === 'sit' ? .5 : 1) * .07 * Math.sin(q.t * 1.5 + s * .5); // standing still the arms only follow the breath
   function lift(q, s, rest) {
     const m = s ? 1 : -1, t = q.t; let k = 0, to = 0; if (q.raise) return q.raise;
     if (q.act === 'six') { k = q.k; to = 1.4 + m * Math.sin(t * 7.5) * .42; }
     else if (q.act === 'dance') { k = q.k; const P = i => [1.95 + Math.sin(t * 7 + s) * .42, 1.45 + m * Math.sin(t * 3.5) * .95, 2.1 + Math.sin(t * 7 + s * Math.PI) * .3][(i % 3 + 3) % 3], c = t / 2.4, i = Math.floor(c), f = ease((c - i) * 3.5); to = P(i - 1) * (1 - f) + P(i) * f; } // three ways of dancing in turn
     else if (q.act === 'wave' && s) { k = q.k; to = 2.15 + Math.sin(t * 9) * .32; }
-    const a = rest + idle(q, s) * .5; return a + (to - a) * ease(k);
+    const a = rest; return a + (to - a) * ease(k);
   }
   // st: the starter figure: { g, P parts, eyes, raw, img coloured, tone }. hat draws what is worn on the head.
   // q.only draws one part of the figure, for somebody lying down: 'hair' (what hangs behind), 'body', 'head' or 'arm' (the right one, raised by q.raise).
@@ -341,7 +340,7 @@ const Outfit = (() => {
     if (!back && is('hair') && !hd && st.P['f.back']) { const p = st.P['f.back']; x.save(); turn(); x.transform(1, 0, late(1) * .03 + drag * .05, 1, 0, 0); x.drawImage(st.img, p[0], p[1], p[2], p[3], p[4], p[5] - HY, p[2], p[3]); x.restore(); } // the starter's own long hair
     if (!back && hd && hd[0][1]) { const [ex, ew, eh] = hd[0][1]; x.save(); turn(); const len = Math.max(0, eh - 64) * hk, far = Math.min(1, len / 90); hang = v => { const z = Math.max(0, (v * eh - 64) / Math.max(1, eh - 64)); return [far * z ** 1.4 * (late(.6 + z * 1.5) * 9 + drag * 20), far * z * airy * .1]; }; if (hd[6]) { ring = [(hd[6][0] - hd[2]) * hk + hang((hd[6][1] - hd[5]) / eh)[0], (hd[6][1] - hd[3]) * hk]; if (is('hair')) ringLight(x, hd, ring, t, q.small); } if (is('hair')) bend(x, hI, ex, ew, eh, -hd[2] * hk, (hd[5] - hd[3]) * hk, ew * hk, eh * hk, 9, hang); x.restore(); }
 
-    const F = gait(q.step, true), N = gait(q.step, false), dep = back ? -5 : 5, lifts = [(F[1] * 15 - F[0] * dep) * W, (N[1] * 15 - N[0] * dep) * W]; if (robe) puff = v => Math.sin(v * Math.PI) * (.022 * W * Math.sin(q.step * 2 - v * 4) + .012 * Math.sin(t * 1.9 - v * 2) + .07 * Math.max(0, airy) + .05 * Math.abs(q.drag || 0)); 
+    const F = gait(q.step, true), N = gait(q.step, false), dep = back ? -5 : 5, lifts = [(F[1] * 15 - F[0] * dep) * W, (N[1] * 15 - N[0] * dep) * W]; if (robe) puff = v => Math.sin(v * Math.PI) * (.022 * W * Math.sin(q.step * 2 - v * 4) + (g === 'f' ? .012 * Math.sin(t * 1.9 - v * 2) : 0) + .07 * Math.max(0, airy) + .05 * Math.abs(q.drag || 0)); 
     let place, sway, wide, raised = () => false, cape = false, armAt, lifted;
     const hand = (s, X, Y, a, len, from) => { // the starter's forearm, its hand `len` below X,Y
       const p = st.P['s.up'], h = p[3] - CUFF; x.save(); x.translate(X, Y); x.rotate(a); if (s) x.scale(-1, 1); if (from > 6) { x.beginPath(); x.rect(-60, from, 120, 200); x.clip(); from = 6; } x.drawImage(st.img, p[0], p[1] + CUFF, p[2], h - 44, -p[2] / 2 + 2, from, p[2], len - 43.5 - from); x.drawImage(st.img, p[0], p[1] + p[3] - 44, p[2], 44, -p[2] / 2 + 2, len - 44, p[2], 44); x.restore();
@@ -359,7 +358,7 @@ const Outfit = (() => {
     lifted = s => lift(q, s, .3);
     const turnOf = s => lift(q, s, g === 'f' ? .42 - sit * .12 : .28) + (s ? -1 : 1) * sn * .3 * W; if (robe) lifted = turnOf;
     if (robe && q.only === 'head') ; else if (robe) { // she sways and swings the skirt; a greeting is a curtsy
-      sway = v => v * v * (late(.2 + v * 1.4) * 8 + drag * 15) + dance * roll * v * 5; wide = z => (g === 'f' ? bell(z) : 0) + z ** 1.4 * (.035 * W * sn * sn + dance * (.05 + .07 * Math.abs(roll)) + wave * .1 + sit * .16 + airy * .1 + breath * .006); place = gown(x, robe, t, up, tone, sway, wide, back, g === 'm' && lifts, g === 'm' && bare);
+      sway = v => v * v * ((g === 'm' ? W : 1) * late(.2 + v * 1.4) * 8 + drag * 15) + dance * roll * v * 5; wide = z => (g === 'f' ? bell(z) : 0) + z ** 1.4 * (.035 * W * sn * sn + dance * (.05 + .07 * Math.abs(roll)) + wave * .1 + sit * .16 + airy * .1 + (g === 'f' ? breath * .006 : 0)); place = gown(x, robe, t, up, tone, sway, wide, back, g === 'm' && lifts, g === 'm' && bare);
       if (bare) { raised = s => (bare > 1 || s === 1) && turnOf(s) > 1; armAt = suitArm; for (const s of [0, 1]) if ((bare > 1 || s === 1) && !raised(s)) suitArm(s, turnOf(s)); }
     } else {
     /* legs and shoes */
@@ -393,13 +392,13 @@ const Outfit = (() => {
       const sway = 3 + Math.sin(t * 7 + m - 1) * 3; bend(x, o.c, 0, o.c.width, o.c.height, -o.c.width / Z / 2, -13, o.c.width / Z, o.end * fit + 13, 8, v => [m * 4 * v * (1 - v) * sway, 0]);
     };
     armAt = (s, raise) => {
-      const m = s ? 1 : -1, twin = thai && s && raise !== null && arms[0] && DRAPED.includes(top - TF + PLAIN), a = twin ? arms[0] : arms[s], swing = -m * sn * .27 * W - m * (idle(q, s) * .26 + sit * .1), rest = a ? Math.min(.5, Math.max(.06, m * -Math.atan2((a[0] - a[2]) * TOP, (a[3] - a[1]) * TY))) : .3;
+      const m = s ? 1 : -1, twin = thai && s && raise !== null && arms[0] && DRAPED.includes(top - TF + PLAIN), a = twin ? arms[0] : arms[s], swing = -m * sn * .27 * W - m * sit * .1, rest = a ? Math.min(.5, Math.max(.06, m * -Math.atan2((a[0] - a[2]) * TOP, (a[3] - a[1]) * TY))) : .3;
       if (T) {
         const px = a ? (twin ? arms[1] || [-a[0]] : a)[0] * TOP : m * (cape ? 42 : g === 'm' ? 43 : 40), py = a ? ty + a[1] * TY : -NECK - up + 4; x.save(); x.translate(px, py); x.rotate(raise === null ? swing - m * rest : m * -raise); hand(s, 0, 0, 0, ARM, a ? Math.max(8, Math.min((ARM - 17), Math.hypot((a[2] - a[0]) * TOP, (a[3] - a[1]) * TY)) - (thai ? 7 : 24)) : raise === null ? cape ? 64 : 7 : 3);
         if (a) { // the sleeve lies along the arm and leaves the hand free
           const out = raise === null ? null : straight(`${g}${top}/${twin ? 0 : s}/${tone}`, tI, slv[twin ? 0 : s], a, TOP, TY, Math.atan2(-(a[2] - a[0]) * TOP, (a[3] - a[1]) * TY));
           if (out && out.ok) { if (twin) x.scale(-1, 1); sleeve(out, twin ? -1 : m, Math.min(1, (ARM - 17) / Math.hypot((a[2] - a[0]) * TOP, (a[3] - a[1]) * TY))); x.restore(); return; }
-          const vx = (a[2] - a[0]) * TOP, vy = (a[3] - a[1]) * TY, at = Math.atan2(-vx, vy), fit = Math.min(1, (ARM - 17) / Math.hypot(vx, vy)), [ex, ew, eh, el, et] = slv[s]; x.scale(1, fit); x.rotate(-at); const give = raise === null ? late(1.1) * 1.2 + drag * 1.6 : m * (3 + Math.sin(t * 7 + s * 2 - 1) * 3); bend(x, tI, ex, ew, eh, (el - a[0]) * TOP, (et - a[1]) * TY, ew * TOP, eh * TY, 7, v => [4 * v * (1 - v) * give, v * Math.max(0, airy) * .06]);
+          const vx = (a[2] - a[0]) * TOP, vy = (a[3] - a[1]) * TY, at = Math.atan2(-vx, vy), fit = Math.min(1, (ARM - 17) / Math.hypot(vx, vy)), [ex, ew, eh, el, et] = slv[s]; x.scale(1, fit); x.rotate(-at); const give = raise === null ? late(1.1) * 1.2 * W + drag * 1.6 * W : m * (3 + Math.sin(t * 7 + s * 2 - 1) * 3); bend(x, tI, ex, ew, eh, (el - a[0]) * TOP, (et - a[1]) * TY, ew * TOP, eh * TY, 7, v => [4 * v * (1 - v) * give, v * Math.max(0, airy) * .06]);
         }
         x.restore();
       } else if (raise === null) { const p = st.P['f.arm'], Y = p[5] - R.foot - up, [ax, ay] = R.arm; x.save(); if (s) x.scale(-1, 1); x.translate(-ax, ay - R.foot - up); x.rotate(-m * swing); x.translate(ax, R.foot + up - ay); x.drawImage(st.img, p[0], p[1], p[2], p[3], p[4], Y, p[2], p[3]); x.restore(); }
@@ -475,12 +474,12 @@ const Outfit = (() => {
     x.save(); x.imageSmoothingQuality = 'medium'; x.scale((q.dir === 'l' ? -1 : 1) * (q.flip || 1) * SIZE, SIZE); x.lineJoin = x.lineCap = 'round';
     if (robe) { x.save(); x.scale(g === 'm' ? .62 : .9, 1); aura(x, robe, t, up, q.small); x.restore(); } if (wing) wings(x, g, wing, q, up, 's', W);
     x.save(); turn(); if (q.only) ; else if (m) headPart(x, rear, m, 3, late(1.5) * 2.4 + trail); else if (P['s.back']) { const p = P['s.back']; x.transform(1, 0, late(1) * .03 + trail * -.004, 1, 0, 0); x.drawImage(img, p[0], p[1], p[2], p[3], p[4], p[5] - HY, p[2], p[3]); } x.restore();
-    let glit = null; if (robe) puff = v => Math.sin(v * Math.PI) * (.022 * W * Math.sin(q.step * 2 - v * 4) + .012 * Math.sin(t * 1.9 - v * 2) + .07 * Math.max(0, airy) + .05 * Math.abs(q.drag || 0)); 
+    let glit = null; if (robe) puff = v => Math.sin(v * Math.PI) * (.022 * W * Math.sin(q.step * 2 - v * 4) + (g === 'f' ? .012 * Math.sin(t * 1.9 - v * 2) : 0) + .07 * Math.max(0, airy) + .05 * Math.abs(q.drag || 0)); 
     if (robe) { // a gown is one piece: turned like a bell, its front to the side she walks to
-      const e = M[RB][robe - 1], [[[, gw, gh]], , cx, waist] = e, k = GH / gh, im = toned(RB + robe, e, tone), Y = -GH + 3 - up, sway = v => v * v * (late(.2 + v * 1.4) * 9 + trail * 2.4), wide = z => (g === 'f' ? bell(Math.max(0, (z * gh - waist) / (gh - waist))) : 0) + z ** 1.4 * (.03 * W * sn * sn + airy * .1);
+      const e = M[RB][robe - 1], [[[, gw, gh]], , cx, waist] = e, k = GH / gh, im = toned(RB + robe, e, tone), Y = -GH + 3 - up, sway = v => v * v * ((g === 'm' ? W : 1) * late(.2 + v * 1.4) * 9 + trail * 2.4), wide = z => (g === 'f' ? bell(Math.max(0, (z * gh - waist) / (gh - waist))) : 0) + z ** 1.4 * (.03 * W * sn * sn + airy * .1);
       const bk = g === 'm' ? toned('gb' + robe, e, tone) : turnCloth(`${RB}${robe}/${tone || ''}/0`, im, 0, gw, gh, cx, 'b', 0, waist * 1.12, .2), f = v => [sway(v), wide(v)], n = g === 'f' ? 64 : 13;
       if (e[13]) { // turned beforehand; the calves swing under the trousers, the arms at his sides
-        const { l: L, s: P } = e[13], fr = pic('gl' + robe), sd = toned('gs' + robe, e, tone), [lx, lw, lh] = L[0], A = P[1], hip = -150, arm = far => { if (!A) return; x.save(); x.translate(far ? 6 : -2, Y + 46 * k); x.rotate((far ? 1 : -1) * sn * .4 * W + (far ? -.05 : .04) + breath * .02); bend(x, far ? darker('gs' + robe + (tone || ''), sd) : sd, A[0], A[1], A[2], -A[3] * k * .92, -(A[4] + 10) * k, A[1] * k * .92, A[2] * k, 6, v => [4 * v * (1 - v) * late(1.2) * 3 * W, 0]); x.restore(); };
+        const { l: L, s: P } = e[13], fr = pic('gl' + robe), sd = toned('gs' + robe, e, tone), [lx, lw, lh] = L[0], A = P[1], hip = -150, arm = far => { if (!A) return; x.save(); x.translate(far ? 6 : -2, Y + 46 * k); x.rotate((far ? 1 : -1) * sn * .4 * W + (far ? -.05 : .04)); bend(x, far ? darker('gs' + robe + (tone || ''), sd) : sd, A[0], A[1], A[2], -A[3] * k * .92, -(A[4] + 10) * k, A[1] * k * .92, A[2] * k, 6, v => [4 * v * (1 - v) * late(1.2) * 3 * W, 0]); x.restore(); };
         { const a = Y - 34, b = Y + 14 * k, v = 13 * k; x.beginPath(); x.moveTo(3.6 - v, a); x.lineTo(3.6 - v, b); x.moveTo(3.6 + v, a); x.lineTo(3.6 + v, b); x.strokeStyle = LINE; x.lineWidth = 3; x.stroke(); x.fillStyle = rgb(mix(PALE, tone).map(v => Math.round(v * .95))); x.fillRect(3.6 - v, a, v * 2, b - a); } // the neck, up into the head
         arm(true); for (const far of [true, false]) { const G = gait(q.step, far), c = G[0] * .3 * W, y = 3 - G[1] * 13 * W - lh * k; x.save(); x.transform(1, 0, c, 1, (far ? 9 : -6) - c * hip, 0); x.translate(0, 3); x.rotate(G[2] * .12 * W); x.translate(0, -3); x.scale(-1, 1); x.drawImage(far ? darker('gl' + robe, fr) : fr, lx, 0, lw, lh, -lw * k / 2 - 4, y, lw * k, lh * k); x.restore(); }
         bend(x, sd, P[0][0], P[0][1], gh, -P[0][2] * k, Y, P[0][1] * k, GH, 14, v => [sway(v) * .8, puff(v) * .6 + wide(v) * .7]); arm(false);
@@ -492,13 +491,13 @@ const Outfit = (() => {
         }
         x.save(); x.translate(full ? 4 : 8, 0); const wb = full ? .97 : .92, wf = full ? .74 : .62; bend(x, bk, 0, cx + 1, cr, -cx * k * wb, Y, (cx + 1) * k * wb, cr * k, 9, f); bend(x, im, cx, gw - cx, cr, 0, Y, (gw - cx) * k * wf, cr * k, 9, f); if (e[12]) bend(x, pic('gk' + robe), 0, cx + 1, e[12], -cx * k * wb, Y, (cx + 1) * k * wb, e[12] * k, 12, v => [sway(v * e[12] / gh), puff(v * e[12] / gh)]); x.restore();
       } else { x.save(); x.translate(10, 0); bend(x, bk, 0, cx + 1, gh, -cx * k * .96, Y, (cx + 1) * k * .96, GH - Math.max(0, -up), n, f); bend(x, im, cx, gw - cx, gh, 0, Y, (gw - cx) * k * .6, GH, n, f); x.restore(); } glit = [r => Y + r * k, sway, wide];
-      if (g === 'f' && !q.only) { const one = () => at(2, -NECK - up + 11, -sn * .5 * W - idle(q, 1) * .3 - wave * (2.1 + Math.sin(t * 9) * .25) + .04, () => bend(x, sleeved(st, robe), 0, 240, ARM * 2 + 8 + PAD * 2, -60, -PAD, 120, ARM + 4 + PAD, 9, v => [-(6 + 8 * W * Math.max(0, sn) + wave * 6) * (v * v - .35 * v) + 0, 0])); if (wave) sideways.late = one; else one(); }
+      if (g === 'f' && !q.only) { const one = () => at(2, -NECK - up + 11, -sn * .5 * W - wave * (2.1 + Math.sin(t * 9) * .25) + .04, () => bend(x, sleeved(st, robe), 0, 240, ARM * 2 + 8 + PAD * 2, -60, -PAD, 120, ARM + 4 + PAD, 9, v => [-(6 + 8 * W * Math.max(0, sn) + wave * 6) * (v * v - .35 * v) + 0, 0])); if (wave) sideways.late = one; else one(); }
     } else {
       /* the clothes, turned */
       const T = top ? M['t' + g][top - 1] : null, tI = T ? toned('t' + g + top, T, tone) : null, lo = low ? M['b' + g][low - 1] : null, loI = lo ? toned('b' + g + low, lo, tone) : null, long = lo && lo[4], sh = shoe ? M.sh[shoe - 1] : null, shI = sh ? toned('sh' + shoe, sh, tone) : null, wy = -WAIST - up, hip = R.hip - R.foot - up * .5;
       const arms = T ? T[2] : [], sy = Math.max(...arms.map(a => a ? a[1] : 0), 0) || 46, TOP = T ? Math.min(.66, Math.max(.5, GIRTH / T[5])) : .6, TY = T ? Math.min(g === 'm' && top > 40 ? .8 : .68, Math.max(.46, (NECK - WAIST + 9) / (T[4] - sy))) : .55, ty = -NECK - up - sy * TY, cape = T && !T[6] && !arms[0] && !arms[1] && (g === 'm' || top !== 24);
       const arm = far => {
-        const a = (far ? 1 : -1) * sn * .42 * W + (far ? .06 : -.02) + breath * .02 - (far ? 0 : wave * 2.2), px = far ? 5 : -3, i = arms[0] ? 0 : arms[1] ? 1 : -1, e = i < 0 ? null : T[0][i + (i && !arms[0] ? 0 : 1)], b = i < 0 ? null : arms[i], p = P['s.up'], len = ARM - 2, sway = late(1.2) * 1.6 * W;
+        const a = (far ? 1 : -1) * sn * .42 * W + (far ? .06 : -.02) - (far ? 0 : wave * 2.2), px = far ? 5 : -3, i = arms[0] ? 0 : arms[1] ? 1 : -1, e = i < 0 ? null : T[0][i + (i && !arms[0] ? 0 : 1)], b = i < 0 ? null : arms[i], p = P['s.up'], len = ARM - 2, sway = late(1.2) * 1.6 * W;
         if (!T) { const p = P['s.arm']; at(R.side, R.up - R.foot - up, a, () => x.drawImage(img, p[0], p[1], p[2], p[3], p[4] - R.side + (far ? 6 : 0), p[5] - R.up, p[2], p[3])); return; }
         const py = b ? ty + b[1] * TY + 2 : -NECK - up + 8; at(px, py, a, () => {
           const cover = b ? Math.max(8, Math.min(ARM - 17, Math.hypot((b[2] - b[0]) * TOP, (b[3] - b[1]) * TY)) - 24) : cape ? 60 : 7, h = p[3] - CUFF; x.save(); if (cover > 6) { x.beginPath(); x.rect(-60, cover, 120, 200); x.clip(); } x.drawImage(img, p[0], p[1] + CUFF, p[2], h - 44, -p[2] / 2 + 2, 6, p[2], len - 49.5); x.drawImage(img, p[0], p[1] + p[3] - 44, p[2], 44, -p[2] / 2 + 2, len - 44, p[2], 44); x.restore();
