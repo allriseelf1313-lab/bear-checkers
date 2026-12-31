@@ -1,16 +1,19 @@
+"""Puts the rendered pictures together: pet/<number>-<age>.webp (4 by 4 poses), pet/t<number>-<age>.webp (for lists) and the places. Run after all.py: python pack.py [folder of the site]"""
 from PIL import Image
 import os,sys
-R='/home/user/bear-checkers-repo/pet/'; os.makedirs(R,exist_ok=True); N=['open','w0','w1','w2','w3','closed','happy','sad','sleep']; O=['adult_'+n for n in N]+['baby_'+n for n in N if n[0]!='w']+['teen_'+n for n in N]; miss=0; tot=0
-for i in [k*10+j for k in range(4) for j in range(1,9)]:
-    S=Image.new('RGBA',(6*288,4*288)); g=lambda n:(f'o/{i}_{n}.png' if os.path.exists(f'o/{i}_{n}.png') else None)
-    for k,n in enumerate(O):
-        p=g(n)
-        if not p: miss+=1; p=g('adult_open') or 'o/1_adult_open.png'
-        S.paste(Image.open(p).convert('RGBA'),(k%6*288,k//6*288))
-    S.save(R+f'{i}.webp',quality=84,alpha_quality=88,method=5); tot+=os.path.getsize(R+f'{i}.webp')
-    for st,f in((1,'baby'),(2,'teen'),(3,'adult')):
-        m=Image.open(g(f+'_open') or g('adult_open') or 'o/1_adult_open.png').convert('RGBA'); b=m.getchannel('A').point(lambda v:255*(v>30)).getbbox(); s=max(b[2]-b[0],b[3]-b[1])+8; cx=(b[0]+b[2])//2; y=b[3]+4; q=m.crop((cx-s//2,y-s,cx-s//2+s,y)); z=[0,.72,.88,1][st]; e=int(144*z); T=Image.new('RGBA',(144,144)); T.paste(q.resize((e,e),Image.LANCZOS),((144-e)//2,144-e)); T.save(R+f't{i}-{st}.webp',quality=86,method=6)
-for t in range(4): Image.open(f'g{t}.png').save(R+f'g{t}.webp',quality=88,method=6)
-for n in('bf','bw','ball'): Image.open(n+'.png').save(R+n+'.webp',quality=88,method=6)
-for n in(0,1): Image.open(f'room{n}.png').convert('RGB').save(R+f'room{n}.webp',quality=86,method=6)
-print('missing',miss,'KB',tot//1024)
+from concurrent.futures import ProcessPoolExecutor
+R=(sys.argv[1] if len(sys.argv)>1 else '/home/user/bear-checkers-repo')+'/pet/'; N=['open','closed','talk','smile','happy','sad','sleep']+['w%d'%i for i in range(8)]; F=['baby','teen','big','full']
+def one(q):
+    i,st=q; f=F[st-1]; P=[f'p/{i}_{f}_{n}.png' for n in N]
+    if not all(map(os.path.exists,P)): return 0
+    if os.path.exists(R+f'{i}-{st}.webp') and os.path.getmtime(R+f'{i}-{st}.webp')>max(map(os.path.getmtime,P)): return 1
+    I=[Image.open(p).convert('RGBA') for p in P]; z=I[0].width; S=Image.new('RGBA',(4*z,4*z))
+    for k,m in enumerate(I): S.paste(m,(k%4*z,k//4*z))
+    S.save(R+f'{i}-{st}.webp',quality=80,alpha_quality=85,method=5)
+    m=I[0]; b=m.getchannel('A').point(lambda v:255*(v>30)).getbbox(); s=max(b[2]-b[0],b[3]-b[1])+8; cx=(b[0]+b[2])//2; y=b[3]+4; q=m.crop((cx-s//2,y-s,cx-s//2+s,y)); e=int(144*[0,.66,.78,.9,1][st]); T=Image.new('RGBA',(144,144)); T.paste(q.resize((e,e),Image.LANCZOS),((144-e)//2,144-e)); T.save(R+f't{i}-{st}.webp',quality=86,method=6); return 1
+if __name__=='__main__':
+    for n in ('garden','beach','snow','sakura','camp'):
+        if not os.path.exists(R+f's_{n}.webp'): Image.open(f's_{n}.png').convert('RGB').save(R+f's_{n}.webp',quality=82,method=6)
+    J=[(k*10+j,st) for k in range(4) for j in range(1,9) for st in (1,2,3,4)]
+    with ProcessPoolExecutor(2) as E: r=list(E.map(one,J))
+    print(sum(r),'of',len(J),'missing',[j for j,x in zip(J,r) if not x][:12])
