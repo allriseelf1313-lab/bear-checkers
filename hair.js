@@ -1,7 +1,7 @@
 // The gacha for clothes, a box for her and one for him (hairstyles, clothes, eyes), and the one for accessories (wings and effects), for both. What is in which is in frames.js; all of it only comes out of here. Drawing the lots is in frames.js; this is the window.
 // A common one is simply there. A rare one waits in its light until it is tapped.
 function HairBox({ $, el, app }) {
-  const EYES = ['ซากุระ', 'สายรุ้ง', 'หลับตาปี๋', 'หัวใจ', 'กากบาท', 'คริสตัล', 'ไข่มุก', 'ดาวทอง', 'วงแหวน', 'เรดาร์'], H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261231-60', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const EYES = ['ซากุระ', 'สายรุ้ง', 'หลับตาปี๋', 'หัวใจ', 'กากบาท', 'คริสตัล', 'ไข่มุก', 'ดาวทอง', 'วงแหวน', 'เรดาร์'], H = Frames.HAIR, dlg = $('#dHair'), cv = $('#hbView'), stage = $('#hbStage'), say = $('#hbSay'), VER = '20261231-61', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let man = 0, busy = false, shown = 61, running = false, wait = [], turn = 0, popAt = 0; const pause = ms => new Promise(ok => setTimeout(ok, calm ? Math.min(ms, 200) : ms));
   const thumb = id => { if (H.fx(id)) { const e = el('i', 'fxi'); e.append(Fx.icon(id - H.FX)); return e; } const slot = H.slot(id), n = id - H.base(id), g = H.man(id) ? 'm' : 'f', e = el('i'), rows = Math.ceil(Outfit.count(g, slot) / 10); e.style.backgroundImage = `url(wear/th-${Outfit.file(g, slot)}.webp?v=${VER})`; e.style.backgroundSize = `1000% ${rows * 100}%`; e.style.backgroundPosition = `${(n - 1) % 10 / 9 * 100}% ${Math.floor((n - 1) / 10) / Math.max(1, rows - 1) * 100}%`; return e; };
   const word = n => { const t = H.of(n), e = el('span', 'ht h' + t, H.TIER[t]); return e; }, name = n => H.fx(n) ? 'เอฟเฟกต์' + Fx.NAMES[n - H.FX - 1] : H.eye(n) ? 'ดวงตา' + EYES[n - H.EYE - 21] : n > H.HERLOW ? `ท่อนล่างหญิงแบบที่ ${n - H.HERLOW}` : n > H.HERTOP ? `เสื้อหญิงแบบที่ ${n - H.HERTOP}` : n > H.SUIT ? `ชุดเต็มตัวชายแบบที่ ${n - H.SUIT}` : H.gown(n) && n > H.DRESS ? `เดรสแบบที่ ${n - H.DRESS}` : H.gown(n) ? `ชุดราตรีแบบที่ ${n - H.GOWN}` : n === 147 ? 'ปีกผีเสื้อแสงราตรี' : H.wing(n) ? `ปีกแบบที่ ${n - H.WING}` : H.man(n) ? `${['ทรงผม', 'เสื้อ', 'กางเกง'][H.slot(n)]}ชายแบบที่ ${n - H.base(n)}` : `ทรงผมแบบที่ ${n}`, one = t => H.all.find(n => H.of(n) === t);
@@ -9,7 +9,7 @@ function HairBox({ $, el, app }) {
   // the girl on the stage
   function frame(now) {
     if (!dlg.open) { running = false; return; } requestAnimationFrame(frame); if (cv.hidden) return;
-    const x = cv.getContext('2d'), t = now / 1000, k = Math.min(1, (now - popAt) / 420), s = cv.height / 690 * (1 - (1 - k) ** 3 * .5); if (!shown) return;
+    const x = cv.getContext('2d'), t = now / 1000, k = Math.min(1, (now - popAt) / 420), far = shown === 147, wide = Math.round(cv.height * (far ? 1.06 : 600 / 690)), s = cv.height / (far ? 745 : 690) * (1 - (1 - k) ** 3 * .5); if (cv.width !== wide) cv.width = wide; if (!shown) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); const near = H.eye(shown) ? 2.3 : 1; x.translate(cv.width / 2, cv.height * (near > 1 ? 1.62 : .95)); x.scale(s * near, s * near); app.model(x, shown, t);
   }
   function show(n, pop) { shown = n; cv.hidden = false; if (pop) popAt = performance.now(); Outfit.fetchSet(H.man(n) ? 'm' : 'f', Array.from({ length: 8 }, (_, i) => i === H.slot(n) ? n - H.base(n) : 0)).catch(() => 0); }
