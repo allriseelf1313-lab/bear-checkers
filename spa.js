@@ -542,7 +542,7 @@ function choices(focus) {
     const lot = G.all.filter(i => (G.both(i) || G.man(i) === (g === 'm')) && G.slot(i) === tab), special = lot.length > 0, own = special ? app.hair() : {}, at0 = special ? G.base(lot[0]) : 0, free = special ? lot[0] - at0 - 1 : c, off = tab > 5, tints = !w[tab] || tab === 0 && Outfit.dyes(g, w[0]) ? paint(['h', 's', 'p'][tab] || '') : [], mine = lot.filter(i => own[i]).sort((a, b) => G.ORDER.indexOf(G.of(a)) - G.ORDER.indexOf(G.of(b)) || a - b);
     // The rarest first; what everybody has comes after it, and the plain one that all start with is the last. "Without" is no garment but a switch: it stays in front.
     grid.append(...Array.from({ length: free }, (_, i) => cell(i + 1))); const more = el('div', `wg w${tab}`), top = mine.length ? more : grid;
-    more.append(...mine.map(i => { const b = cell(i - at0); b.classList.add('h' + G.of(i)); b.setAttribute('aria-label', `${b.getAttribute('aria-label') || b.textContent} ${G.TIER[G.of(i)]}`); return b; })); off ? top.prepend(cell(0)) : grid.append(cell(0));
+    more.append(...mine.map(i => { const b = cell(i - G.base(i)); b.classList.add('h' + G.of(i)); b.setAttribute('aria-label', `${b.getAttribute('aria-label') || b.textContent} ${G.TIER[G.of(i)]}`); return b; })); off ? top.prepend(cell(0)) : grid.append(cell(0));
     const won = special ? [el('p', 'gh', `จากกาชา ${mine.length} ชิ้น`), mine.length ? more : el('p', 'fine', 'ยังไม่มี กดปุ่มกาชาด้านล่างเพื่อลุ้น')] : [], all = grid.childElementCount ? [...(mine.length ? [el('p', 'gh', 'มีให้ทุกคน')] : []), grid] : [];
     box.replaceChildren(...(w[tab] ? tints : []), ...(mine.length ? [...won, ...all] : [...all, ...won]), ...(w[tab] ? [] : tints));
   }

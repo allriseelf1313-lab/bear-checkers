@@ -417,7 +417,7 @@ let begun = false; function begin() { if (begun) return; begun = true; srv.liste
 $('#pform').addEventListener('submit', async e => {
   e.preventDefault();
   if (!prof[0].n) { $('#p0 .err').textContent = 'ตั้งชื่อก่อนนะ เพื่อนจะได้รู้ว่าเป็นใคร'; $('#nm0').focus(); return; }
-  if (!await srv.enter(wanted ? wantSrv : null)) return; await pictures(); Net.start(conn); online(); begin(); wanted ? toLobby() : show('games'); dailyTicket();
+  const go = $('#pform .go.big'); go.disabled = true; const inside = await srv.login().finally(() => { go.disabled = false; }); if (!inside) return; if (wanted && !srv.is(wantSrv)) wanted = ''; await pictures(); Net.start(conn); online(); begin(); wanted ? toLobby() : show('games'); dailyTicket();
 });
 
 /* ---------- levels, tickets and frames ---------- */
@@ -618,7 +618,7 @@ async function pictures() { small = await shrink(prof[0].a); tiny = await shrink
 
 /* ---------- lobby ---------- */
 let closeLobby = null, rooms = [], LINK = /^#(2-)?([wurs]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
-const linked = () => { const m = LINK.exec(location.hash); if (m) { wantSrv = m[1] ? 1 : 0; wanted = m[3]; game = m[2] ? m[2][0] : 'c'; } return !!m; }; linked();
+const linked = () => { const m = LINK.exec(location.hash); if (m) { wantSrv = m[1] ? 1 : 0; wanted = m[3]; game = m[2] ? m[2][0] : 'c'; } return !!m; }; if (linked()) srv.aim(wantSrv);
 const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); news.offer(); setTimeout(() => checkIn.offer(), 600); } body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
 function toLobby() {
@@ -848,7 +848,7 @@ $('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); 
 
 /* ---------- start ---------- */
 heroBear();
-addEventListener('hashchange', () => { const m = LINK.exec(location.hash); if (m && m[3] !== here()?.info.id) { if (mode) $('#bBack').click(); if (mode) return; try { history.replaceState(null, '', m[0]); } catch { /* sandboxed */ } linked(); if (body.dataset.s !== 'profile') srv.is(wantSrv) ? toLobby() : srv.enter(wantSrv); } });
+addEventListener('hashchange', () => { const m = LINK.exec(location.hash); if (m && m[3] !== here()?.info.id) { if (mode) $('#bBack').click(); if (mode) return; try { history.replaceState(null, '', m[0]); } catch { /* sandboxed */ } linked(); if (body.dataset.s !== 'profile') srv.is(wantSrv) ? toLobby() : srv.enter(wantSrv); else srv.aim(wantSrv); } });
 const old = store('sessionStorage', 'bc-play');
 const back = (async () => {
   if (!old || !old.S || (wanted && old.room?.info.id !== wanted)) return;
@@ -865,6 +865,6 @@ if (store('sessionStorage', 'bc-go')) { store('sessionStorage', 'bc-go', null); 
 Promise.race([back, new Promise(r => setTimeout(r, 4000))]).then(() => {
   body.classList.remove('wait');
   // The rest comes while the first page is being looked at: the way to the brokers, the pictures of the next page, the painted frames.
-  Net.library().catch(() => 0); setTimeout(() => { for (const i of document.querySelectorAll('img[loading=lazy][src^="home/"]')) i.loading = 'eager'; Frames.art(); }, 1200);
+  Net.library().then(() => srv.front()).catch(() => 0); setTimeout(() => { for (const i of document.querySelectorAll('img[loading=lazy][src^="home/"]')) i.loading = 'eager'; Frames.art(); }, 1200);
 });
 }
