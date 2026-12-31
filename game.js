@@ -353,7 +353,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-55');
+const home = Home(calm, '20261230-56');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -422,6 +422,7 @@ const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), 
 const line = Line({ $, store, toast, named: n => { if (!prof[0].n) { prof[0].n = n; const e = $('#nm0'); if (e && !e.value) e.value = n; saveMe(); } }, free: () => !mode && !store('sessionStorage', 'bc-play') && body.dataset.s !== 'spa' && !document.querySelector('dialog[open]:not(#dLine)') && !document.activeElement?.matches('input,textarea') });
 const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.of(i) === 2 ? { x: openHair.word(i), pic: openHair.thumb(i) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : null });
 const happen = Happen({ $, el, store, srv, beep, sparkle, name: () => myName(), free: () => !mode && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea') });
+const checkIn = CheckIn({ ticket: () => TICKET, $, el, beep, sparkle, luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); openHair.draw(); }, free: () => !mode && body.dataset.s === 'games' && !body.classList.contains('wait') && !document.querySelector('dialog[open]') });
 let gainT, pulling = false;
 function sparkle(n = 70) { // paper confetti over everything
   if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); (document.querySelector('#dHair[open],#dLuck[open]') || body).append(c);
@@ -570,7 +571,7 @@ async function pictures() { small = await shrink(prof[0].a); tiny = await shrink
 /* ---------- lobby ---------- */
 let closeLobby = null, rooms = [], LINK = /^#(2-)?([wu]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
 const linked = () => { const m = LINK.exec(location.hash); if (m) { wantSrv = m[1] ? 1 : 0; wanted = m[3]; game = m[2] ? m[2][0] : 'c'; } return !!m; }; linked();
-const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); } body.dataset.s = s; scrollTo(0, 0); };
+const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); checkIn.offer(); } body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
 function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
@@ -769,7 +770,7 @@ $('#bCopy').addEventListener('click', async () => {
 });
 /* The menu at the right edge. A press on a row shuts it first; then the row does what it does. */
 const side = $('#dSide');
-function openSide() { $('#mnEv').hidden = $('#evBar').hidden; $('#mnLn').hidden = $('#bLine').hidden; $('#mnLn span').textContent = $('#bLine span').textContent; $('#mnSrv').hidden = !!mode; if (!side.open) side.showModal(); readLuck(); drawLuck(); side.scrollTop = 0; }
+function openSide() { $('#mnEv').hidden = $('#evBar').hidden; $('#mnLn').hidden = $('#bLine').hidden; $('#mnLn span').textContent = $('#bLine span').textContent; $('#mnSrv').hidden = !!mode; if (!side.open) side.showModal(); checkIn.draw(); readLuck(); drawLuck(); side.scrollTop = 0; }
 for (const b of [$('#bMenu'), $('#tabMenu')]) b.addEventListener('click', openSide);
 side.addEventListener('click', e => { if (e.target === side || e.target.closest('nav button')) side.close(); }, true);
 for (const [id, to] of [['#mnEv', '#evBar'], ['#mnLn', '#bLine'], ['#mnSrv', '#srvNow']]) $(id).addEventListener('click', () => $(to).click()); $('#mnSet').addEventListener('click', () => $('#dMenu').showModal());

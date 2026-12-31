@@ -110,14 +110,14 @@ const Frames = (() => {
     return Array.from({ length: n }, () => { let x = rnd() * 100; let t = HAIR.ORDER.find(t => (x -= odds[t]) < 0) ?? 0; if (++s[g] >= HAIR.SURE) t = best; if (t === best) s[g] = 0; const pool = box.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
   }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0 });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0 });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
     const hair = {}; for (const n of HAIR.all) if (whole(s.hair?.[n], 1, 1e6, 0)) hair[n] = s.hair[n];
     // Records from before the promise: everything drawn so far counts, unless a gold one was among it.
     const past = Object.keys(hair).some(n => HAIR.of(+n) === 2) ? 0 : Math.min(HAIR.SURE - 1, Object.values(hair).reduce((a, b) => a + b, 0));
-    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0) };
+    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0) };
   }
   function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.
@@ -130,6 +130,9 @@ const Frames = (() => {
     s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
   }
   function daily(s, day) { if (s.day === day) return false; s.day = day; s.tk++; return true; }
+  // The check-in: ck = the day of the last one, cn = how many there have been. Answers the coupons given.
+  const CHECK = [100, 100, 100, 100, 100, 100, 500], checkable = (s, day) => day > s.ck;
+  function check(s, day) { if (!checkable(s, day)) return 0; const n = CHECK[s.cn % CHECK.length]; s.ck = day; s.cn++; s.tk = Math.min(1e6, s.tk + n); return n; }
   // Soaking in the hot spring: 5 exp every 30 seconds, at most 1000 a day, however many tabs are open.
   const SOAK = { give: 5, every: 30, max: 1000 };
   const soakLeft = (s, day) => SOAK.max - (s.sd === day ? s.sn : 0);
@@ -148,6 +151,6 @@ const Frames = (() => {
     for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
     return { got, all: complete(s) };
   }
-  return { HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
+  return { CHECK, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;

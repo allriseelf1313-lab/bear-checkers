@@ -19,7 +19,8 @@ const Line = app => {
   function luck(b, m, t) {
     b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm', 'ha']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1); o.ha = Math.min(o.ha, Frames.HAIR.SURE - 1);
     let n = Math.max(0, total(t) + total(m) - total({ lv: 1, exp: 0, ...b })), lv = 1; while (lv < 999 && n >= Frames.need(lv)) n -= Frames.need(lv++); o.lv = lv; o.exp = n;
-    o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); o.st = Math.max(num(m.st), num(t.st)); return o;
+    o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); o.st = Math.max(num(m.st), num(t.st));
+    o.ck = [m.ck || '', t.ck || ''].sort()[1]; o.cn = add(b.cn, m.cn, t.cn); if (o.ck && m.ck === t.ck && b.ck !== o.ck && o.cn) { o.cn--; o.tk = Math.max(0, o.tk - Frames.CHECK[o.cn % Frames.CHECK.length]); } return o; // checked in on both devices on one day: counts once
   }
   // Payments go by their number: new ones from both sides, without those that either side has already put into the sum (bc-paid).
   function pays(b, m, t) { const id = a => new Map(arr(a).map(r => [obj(r).id, r])), B = id(b), M = id(m), T = id(t), o = []; for (const k of new Set([...T.keys(), ...M.keys()])) if (!B.has(k) || M.has(k) && T.has(k)) o.push(!M.has(k) ? T.get(k) : !T.has(k) ? M.get(k) : newer(B.get(k), M.get(k), T.get(k))); return o.sort((x, y) => num(x.at) - num(y.at)); }
