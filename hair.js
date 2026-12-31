@@ -18,7 +18,7 @@ function HairBox({ $, el, app }) {
     if (!dlg.open) { running = false; return; } requestAnimationFrame(frame); if (cv.hidden) return;
     // Until the pictures of the next one are there the last one stays, shadow and all.
     if (shown !== seen && (app.fits(shown) || now - since > 6000)) { seen = shown; spin.home(); if (jump) { jump = false; popAt = now; spin.reset(); } } if (!seen) return cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
-    const x = cv.getContext('2d'), t = now / 1000, k = Math.min(1, (now - popAt) / 420), far = seen === 147 || seen > 728 && seen < 734 || H.head(seen), wide = Math.round(cv.height * (far ? 1.06 : 600 / 690)), s = cv.height / (far ? 745 : 690) * (1 - (1 - k) ** 3 * .5); if (cv.width !== wide) cv.width = wide; if (!seen) return;
+    const x = cv.getContext('2d'), t = now / 1000, k = Math.min(1, (now - popAt) / 420), far = seen > 146 && seen < 168 || seen > 728 && seen < 734 || H.head(seen), wide = Math.round(cv.height * (far ? 1.06 : 600 / 690)), s = cv.height / (far ? 745 : 690) * (1 - (1 - k) ** 3 * .5); if (cv.width !== wide) cv.width = wide; if (!seen) return;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); const near = H.eye(seen) ? 2.3 : 1; x.translate(cv.width / 2, cv.height * (near > 1 ? 1.62 : .95)); x.scale(s * near, s * near); app.model(x, seen, t, spin.tick(now)); if (dark(seen)) shade(x, cv);
   }
   function show(n, pop) { if (n !== shown) since = performance.now(); if (pop) { seen = 0; jump = true; } shown = n; cv.hidden = false; Outfit.fetchSet(H.man(n) ? 'm' : 'f', Array.from({ length: 8 }, (_, i) => i === H.slot(n) ? n - H.base(n) : 0)).catch(() => 0); }
