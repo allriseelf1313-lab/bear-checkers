@@ -20,10 +20,10 @@ function dye(c) {
   const k = lookKey(c); if (dyed.has(k)) return dyed.get(k); const s = sheets[c.g]; if (!s) return null;
   const cv = document.createElement('canvas'); cv.width = s.art.width; cv.height = s.art.height; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(s.art, 0, 0);
   if (c.h || c.k || c.s || c.p) {
-    const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data, m = s.mask, h = HAIR[c.h], sk = SKIN[c.k], sh = SHIRT[c.s], p = SHORTS[c.p], torso = s.torso;
+    const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data, m = s.mask, h = HAIR[c.h], sk = SKIN[c.k], sh = SHIRT[c.s], bath = c.p === 'w', p = bath ? [248, 247, 252] : SHORTS[c.p], torso = s.torso;
     for (let i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], l = (r + g + b) / 3, dark = torso[i >> 2] ? p : h, kd = m[i] / 255, ks = m[i + 1] / 255, kw = m[i + 2] / 255;
-      if (dark && kd) { const q = l / 66, up = Math.min(.8, Math.max(0, q - 1) * .3), lo = Math.min(1, q); for (let j = 0; j < 3; j++) { const v = dark[j] * lo; d[i + j] = lerp(d[i + j], v + (255 - v) * up, kd); } }
+      if (dark && kd) { const q = l / 66, up = Math.min(.8, Math.max(0, q - 1) * .3), lo = bath && dark === p ? Math.min(1, Math.max(.2, (q - .3) * 1.9)) : Math.min(1, q); for (let j = 0; j < 3; j++) { const v = dark[j] * lo; d[i + j] = lerp(d[i + j], v + (255 - v) * up, kd); } }
       if (sk && ks) for (let j = 0; j < 3; j++) d[i + j] = lerp(d[i + j], Math.min(255, d[i + j] * sk[j]), ks);
       if (sh && kw) for (let j = 0; j < 3; j++) d[i + j] = lerp(d[i + j], Math.min(255, d[i + j] * sh[j] / 246), kw);
     }
@@ -262,8 +262,11 @@ function settled(l, box) {
   const now = performance.now(); if (!box.since) box.since = now; const h = box.held; if (now - box.since > (h ? 8000 : 3000)) return l; // the pictures do not come
   return h ? h.g === l.g ? { ...l, w: h.w } : { ...h, fx: l.fx } : null;
 }
+// In the water everybody wears the starter's clothes, all in white; hair, face, wings and effects stay. Out of it they have their own on again.
+const bathing = l => ({ ...l, s: 0, p: 'w', w: l.w ? l.w.map((v, i) => [1, 2, 3, 7].includes(i) ? 0 : v) : l.w });
 function drawPerson(x, p, t) {
-  const real = p.look, l = settled(real, p.box || (p.box = {})); if (!l) return; if (l === real) return drawDressed(x, p, t); p.look = l; try { return drawDressed(x, p, t); } finally { p.look = real; }
+  const wet = p.sink > (p.bath ? .25 : .45); if (!wet) p.bath = null; else if (p.bath?.of !== p.look) p.bath = { of: p.look, l: bathing(p.look), box: {} };
+  const real = p.look, l = p.bath ? settled(p.bath.l, p.bath.box) || p.bath.l : settled(real, p.box || (p.box = {})); if (!l) return; if (l === real) return drawDressed(x, p, t); p.look = l; try { return drawDressed(x, p, t); } finally { p.look = real; }
 }
 function drawDressed(x, p, t) {
   const j = p.pose === 'spin' ? leap(p) : null, s = sizeOf(p), q = { dir: p.dir, flip: p.flip, walk: p.walk, step: p.step, act: p.pose, k: p.k, t: t + p.ph, blink: p.blink, mood: p.mood, look: p.eye, warm: p.deep, tilt: Math.sin(t * .7 + p.ph) * .03 * (1 - p.walk) - p.nod, drag: p.drag, airy: p.airy, small: s * (p.z ? 1 : view.s) < (view.phone && !p.z ? .25 : .36) }, up = (Math.sin(p.hop * Math.PI) ** 2 * 34 + p.up) * s, sq = p.sq + (j ? j.sq : 0), foot = RIG[p.look.g].foot;
