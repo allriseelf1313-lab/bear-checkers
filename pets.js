@@ -1,7 +1,7 @@
 // The pets: dogs, cats, rabbits and birds that come out of eggs. What there is, how one grows and gets hungry, and how each is drawn (from the pictures in pet/).
 // A pet's number is its kind times ten plus 1 to 8: 1 to 3 common, 4 and 5 in between, 6 and 7 rare, 8 very rare. Only the very rare ones shine.
 const Pets = (() => {
-  const MIN = 6e4, KIND = ['สุนัข', 'แมว', 'กระต่าย', 'นก'], TIER = ['ทั่วไป', 'ปานกลาง', 'หายาก', 'หายากมาก'], ODDS = [74, 20, 5, 1], SURE = 88, GEM = 20, COST = 50, SELL = 20, MOST = 100, WALK = 5, TOP = 15;
+  const MIN = 6e4, KIND = ['สุนัข', 'แมว', 'กระต่าย', 'นก'], TIER = ['ทั่วไป', 'ปานกลาง', 'หายาก', 'หายากมาก'], ODDS = [74, 20, 5, 1], SURE = 88, GEM = 20, COST = 50, SELL = 20, MOST = 100, WALK = 5, GROW = 10, TOP = 15;
   const NAMES = [
     ['ชิบะ', 'บีเกิล', 'พุดเดิ้ล', 'ฮัสกี้', 'คอร์กี้', 'ปอมขาว', 'ดัลเมเชียน', 'สุนัขเทพสุริยัน'],
     ['แมวส้ม', 'แมวดำ', 'แมวลายเสือเทา', 'แมวสามสี', 'วิเชียรมาศ', 'เปอร์เซียขาว', 'แมวหูพับ', 'แมวเทพจันทรา'],
@@ -12,7 +12,7 @@ const Pets = (() => {
   /* ---------- growing ---------- */
   // Each level asks for more: five in about a day of good care, fifteen in about ten.
   const NEED = [60, 100, 140, 180, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700], FULL = NEED.reduce((a, b) => a + b, 0), HATCH = 30 * MIN;
-  const level = x => { let l = 1; for (const n of NEED) { if (x < n) return [l, x, n]; x -= n; l++; } return [TOP, 1, 1]; }, lv = p => p.e ? 0 : level(p.x)[0], stage = l => l < 1 ? 0 : l < WALK ? 1 : l < TOP ? 2 : 3, STAGE = ['ไข่', 'วัยอ่อน', 'กำลังโต', 'โตเต็มวัย'];
+  const level = x => { let l = 1; for (const n of NEED) { if (x < n) return [l, x, n]; x -= n; l++; } return [TOP, 1, 1]; }, lv = p => p.e ? 0 : level(p.x)[0], stage = l => l < 1 ? 0 : l < WALK ? 1 : l < GROW ? 2 : l < TOP ? 3 : 4, STAGE = ['ไข่', 'วัยอ่อน', 'วัยซน', 'กำลังโต', 'โตเต็มวัย'];
   // What it needs, and in how many hours each runs empty. Every point given back is a point of experience.
   const CARE = [['f', 'ให้ข้าว', 'อิ่ม', 10, 35], ['w', 'ให้น้ำ', 'น้ำ', 8, 35], ['j', 'เล่นด้วย', 'ความสุข', 12, 25], ['b', 'อาบน้ำ', 'ความสะอาด', 24, 50]];
   const now = (p, k, t) => { const c = CARE.find(c => c[0] === k); return Math.max(0, Math.min(100, p[k] - Math.max(0, t - p.t) / 36e5 / c[3] * 100)); }, all = (p, t) => CARE.map(c => now(p, c[0], t)), sad = (p, t) => !p.e && all(p, t).some(v => v < 25), strike = (p, t) => !p.e && (now(p, 'f', t) <= 0 || now(p, 'w', t) <= 0);
@@ -45,18 +45,27 @@ const Pets = (() => {
   const walker = (s, t = Date.now()) => { const p = s.p[s.on]; return p && lv(p) >= WALK && !strike(p, t) ? [s.on, lv(p), p.n || name(s.on)] : null; };
 
   /* ---------- drawing ---------- */
-  // Every pet is a small model with real fur, photographed in 23 poses (pet/<number>.webp, 6 by 4, 288 px each): grown, baby, growing.
-  // In a sheet: 0 grown standing, 1-4 walking, 5 eyes shut, 6 happy, 7 sad, 8 asleep; 9-13 baby standing, eyes shut, happy, sad, asleep; 14 growing standing, 15-18 walking, 19-22 the rest.
-  const TAU = Math.PI * 2, F = 288, SCALE = id => kind(id) === 2 ? id === 24 ? [1.85, .76, 0] : [1.95, .86, 0] : kind(id) === 3 ? [1.55, .55, -.03] : [1.74, .7, 0], FORM = [null, { at: 9, walk: 0 }, { at: 14, walk: 1 }, { at: 0, walk: 1 }];
+  // Every pet is a small model with real fur, photographed in 15 poses at each of its four ages (pet/<number>-<age>.webp, 4 by 4, 288 px each, 320 from the third age on).
+  // In a sheet: 0 eyes open, 1 shut, 2 mouth half open, 3 smiling a little, 4 smiling, 5 sad, 6 asleep, 7-14 one round of steps.
+  const TAU = Math.PI * 2, SCALE = id => kind(id) === 2 ? id === 24 ? [1.85, .76, 0] : [1.95, .86, 0] : kind(id) === 3 ? [1.55, .55, -.03] : [1.74, .7, 0], SIZE = [0, .7, .85, .9, .95], WIDE = [0, 1, 1, 1.1, 1.27];
   const files = new Map(), load = f => { let i = files.get(f); if (!i) { i = new Image(); i.decoding = 'async'; i.onerror = () => setTimeout(() => files.delete(f), 5000); i.src = mark(`pet/${f}.webp`); files.set(f, i); } return i.complete && i.naturalWidth ? i : null; };
   const star4 = (x, a, b, r) => { x.beginPath(); x.moveTo(a, b - r); x.quadraticCurveTo(a, b, a + r, b); x.quadraticCurveTo(a, b, a, b + r); x.quadraticCurveTo(a, b, a - r, b); x.quadraticCurveTo(a, b, a, b - r); x.fill(); }, oval = (x, a, b, r, q) => { x.beginPath(); x.ellipse(a, b, r, q, 0, 0, TAU); };
-  // id, st = 1 baby, 2 growing, 3 grown; o: t time, walk 0..1, step, mood '' | happy | sad | eat | sleep, blink. The feet stand on 0,0; a grown one is about 200 high and looks to the right.
+  // How wide the picture of a pet is, where the middle of its head is above its feet, how big the head is, and how far one round of steps takes it.
+  const wide = (id, st) => SCALE(id)[0] * WIDE[st] * SIZE[st] * 150, head = (id, st) => { const d = wide(id, st), k = kind(id); return [d * .14, d * [0, .48, .51, .55, .54][st] * (k > 1 ? .87 : 1), d * .2]; }, stride = st => [0, 48, 66, 88, 108][st];
+  // Faces do not jump: for somebody that is drawn again and again (o.who) the mouth opens and closes and the eyes shut a little at a time.
+  const faces = new WeakMap(), to = (v, w, s) => v < w ? Math.min(w, v + s) : Math.max(w, v - s);
+  function face(o, mood, t) {
+    const goal = { h: mood === 'happy' ? 1 : 0, e: mood === 'eat' ? 1 : 0, s: mood === 'sad' ? 1 : 0, z: mood === 'sleep' ? 1 : 0, b: o.blink && !mood ? 1 : 0 }; if (!o.who) return goal; let f = faces.get(o.who); if (!f) faces.set(o.who, f = { ...goal, t }); const dt = Math.max(0, Math.min(.1, t - f.t)); f.t = t; for (const [k, s] of [['h', .3], ['e', .25], ['s', .35], ['z', .5], ['b', .07]]) f[k] = to(f[k], goal[k], dt / s); return f;
+  }
+  // id, st = 1 baby, 2 young, 3 growing, 4 grown; o: t time, walk 0..1, step, mood '' | happy | sad | eat | sleep, blink, who. The feet stand on 0,0; a grown one is about 230 high and looks to the right.
   function draw(x, id, st, o = {}) {
-    if (!has(id)) return; const { t = 0, walk = 0, step = t * 9, mood = '', blink = 0 } = o, z = [0, .7, .85, 1][st], k = kind(id), form = FORM[st], going = walk > .22 && form.walk, hop = k > 1 ? 1 : .22, up = walk * Math.abs(Math.sin(step)) * 13 * hop, top = of(id) === 3 && !o.plain, img = load(id), breath = going ? 0 : Math.sin(t * 2.2) * .011;
-    x.save(); x.scale(z, z); x.fillStyle = 'rgba(20,10,40,.24)'; oval(x, -4, -3, (k === 3 ? 48 : 74) * (1 - up / 110), k === 3 ? 12 : 17); x.fill(); if (top) glow(x, id, t, false);
+    if (!has(id)) return; const { t = 0, walk = 0, step = t * 9, mood = '' } = o, z = SIZE[st], k = kind(id), going = walk > .22, hop = k > 1 ? 1 : .18, up = walk * Math.abs(Math.sin(step)) * 13 * hop, top = of(id) === 3 && !o.plain, img = load(`${id}-${st}`), breath = going ? 0 : Math.sin(t * 2.2) * .011, f = face(o, mood, t), body = [0, 1, 1, 1.1, 1.2][st];
+    x.save(); x.scale(z, z); x.fillStyle = 'rgba(20,10,40,.24)'; oval(x, -4, -3, (k === 3 ? 48 : 74) * body * (1 - up / 110), (k === 3 ? 12 : 17) * body); x.fill(); if (top) glow(x, id, t, false);
     if (img) {
-      const still = mood === 'happy' || mood === 'eat' && Math.sin(t * 9) > 0 ? 2 : mood === 'sad' ? 3 : mood === 'sleep' ? 4 : blink > .5 || mood === 'eat' ? mood === 'eat' ? 0 : 1 : 0, n = form.at + (going ? 1 + Math.floor((step / TAU * 4 % 4 + 4) % 4) : still ? still + (form.walk ? 4 : 0) : 0), [s, cz, cx] = SCALE(id), d = s * 150; x.translate(0, -up); x.rotate(mood === 'eat' ? .05 + Math.sin(t * 9) * .03 : 0); x.scale(1 - breath * .5, 1 + breath); x.imageSmoothingQuality = 'high'; x.drawImage(img, n % 6 * F, Math.floor(n / 6) * F, F, F, -d / 2 + cx * 150, -d / 2 - cz * 148, d, d);
-    } x.restore(); if (top) { x.save(); x.scale(z, z); glow(x, id, t, true); x.restore(); }
+      let show = [[going ? 7 + Math.floor((step / TAU * 8 % 8 + 8) % 8) : 0, 1]]; const add = (n, a) => { if (a > .97) show = [[n, 1]]; else if (a > .03) show.push([n, a]); };
+      if (!going) { const chew = f.e * (.5 - .5 * Math.cos(t * 9)); add(5, f.s); add(2, chew); add(3, Math.min(1, f.h * 2)); add(4, f.h * 2 - 1); add(1, f.b); add(6, f.z); }
+      const [s, cz, cx] = SCALE(id), d = s * 150 * WIDE[st], F = img.naturalWidth / 4, a = x.globalAlpha; x.translate(0, -up); x.rotate(f.e * (.05 + Math.sin(t * 9) * .02)); x.scale(1 - breath * .5, 1 + breath); x.imageSmoothingQuality = 'high'; for (const [n, v] of show) { x.globalAlpha = a * v; x.drawImage(img, n % 4 * F, Math.floor(n / 4) * F, F, F, -d / 2 + cx * 150, -d / 2 - cz * WIDE[st] * 148, d, d); } x.globalAlpha = a;
+    } x.restore(); if (top) { x.save(); x.scale(z * body, z * body); glow(x, id, t, true); x.restore(); }
   }
   // Only the very rare: light behind it, glitter around it.
   function glow(x, id, t, front) {
@@ -71,6 +80,6 @@ const Pets = (() => {
     if (k > .6) for (const [c, w, o] of [['rgba(255,255,255,.75)', 2.5, 2], ['#5b3a2e', 3, 0]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); const P = [[-50, -72], [-36, -86], [-22, -68], [-6, -92], [10, -70], [26, -88], [38, -68], [51, -78]], n = Math.ceil((k - .6) / .4 * 7) + 1; P.slice(0, n).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b + o)); x.stroke(); } x.restore(); if (top) glow(x, 8, t, true);
   }
   // Still pictures: of a pet at an age, of an egg by its rarity
-  const still = f => { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = mark(`pet/${f}.webp`); return i; }, pic = (id, st = 3) => still(`t${id}-${st}`), eggPic = r => still('g' + r);
-  return { list, KIND, TIER, ODDS, SURE, GEM, WALK, TOP, STAGE, CARE, NEED, FULL, HATCH, has, kind, of, name, level, lv, stage, now, all, sad, strike, care, warm, hatch, fresh, text, clean, pull, merge, tag, walker, draw, egg, eggPic, pic, load, COST, SELL, MOST, eggs, sell };
+  const still = f => { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = mark(`pet/${f}.webp`); return i; }, pic = (id, st = 4) => still(`t${id}-${st}`), eggPic = r => still('g' + r);
+  return { list, KIND, TIER, ODDS, SURE, GEM, WALK, GROW, TOP, wide, head, stride, STAGE, CARE, NEED, FULL, HATCH, has, kind, of, name, level, lv, stage, now, all, sad, strike, care, warm, hatch, fresh, text, clean, pull, merge, tag, walker, draw, egg, eggPic, pic, load, COST, SELL, MOST, eggs, sell };
 })();
