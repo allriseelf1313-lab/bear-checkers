@@ -109,6 +109,8 @@ const Outfit = (() => {
       x.drawImage(im, sx, i * h * k, sw, Math.min(sh - i * h * k, (h + more) * k), dx - dw * g / 2, y, dw * (1 + g), h + more); x.restore(); a = b;
     }
   }
+  // The starter's forearm with its hand, made as long as an arm: 120 units wide, twice as large.
+  const limb = (st, g) => keep(`limb/${g}/${st.tone || ''}`, () => { const p = st.P['s.up'], A = FIT[g].len, c0 = FIT[g].cut, h = p[3] - c0, [c, x] = sheet(240, A * 2 + 8); x.scale(2, 2); x.translate(60, 0); x.drawImage(st.img, p[0], p[1] + c0, p[2], h - 44, -p[2] / 2 + 2, 0, p[2], A - 43.5); x.drawImage(st.img, p[0], p[1] + p[3] - 44, p[2], 44, -p[2] / 2 + 2, A - 44, p[2], 44); return c; });
   // A sleeve cut for hanging down is a wedge at the shoulder. For a raised arm it is laid out straight once, and each row's edges are noted, so that it can
   // be drawn round the arm with a full shoulder.
   const Z = 1.6, straight = (key, im, e, a, tx, ty, at) => keep(key, () => {
@@ -274,6 +276,17 @@ const Outfit = (() => {
   }
   // Faces somebody pulls (wear/face.webp, five in a row, 2.2 pixels to a unit, the chin at 0): eyes, brows and mouth in one picture.
   const FACES = 10; function mood(x, n, X, Y, k, half) { const im = pic('face'), i = n - 1, sx = i % 5 * 330, sy = Math.floor(i / 5) * 264; if (half) x.drawImage(im, sx, sy + 62, 150, 104, X - 41 * k, Y - 30, 150 / 2.2 * k, 104 / 2.2); else x.drawImage(im, sx, sy, 330, 264, X - 75 * k, Y - 112 * k, 150 * k, 120 * k); }
+  // How far the arms are from hanging straight down. At rest they sway, and now and then one of them is lifted a little; an act begins and ends from there, so
+  // nothing jumps. s: 0 left, 1 right; k: how far the act has come.
+  const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  const idle = (q, s) => { const u = (q.t / 6.4 + s * .5) % 1, g = u < .42 ? Math.sin(u / .42 * Math.PI) ** 2 : 0; return (1 - q.walk) * (q.act === 'sit' ? .35 : 1) * (g + .1 * Math.sin(q.t * 1.7 + s * 1.3)); };
+  function lift(q, s, rest) {
+    const m = s ? 1 : -1, t = q.t; let k = 0, to = 0; if (q.raise) return q.raise;
+    if (q.act === 'six') { k = q.k; to = 1.4 + m * Math.sin(t * 7.5) * .42; }
+    else if (q.act === 'dance') { k = q.k; const P = i => [1.95 + Math.sin(t * 7 + s) * .42, 1.45 + m * Math.sin(t * 3.5) * .95, 2.1 + Math.sin(t * 7 + s * Math.PI) * .3][(i % 3 + 3) % 3], c = t / 2.4, i = Math.floor(c), f = ease((c - i) * 3.5); to = P(i - 1) * (1 - f) + P(i) * f; } // three ways of dancing in turn
+    else if (q.act === 'wave' && s) { k = q.k; to = 2.15 + Math.sin(t * 9) * .32; }
+    const a = rest + idle(q, s) * .5; return a + (to - a) * ease(k);
+  }
   // st: the starter figure: { g, P parts, eyes, raw, img coloured, tone }. hat draws what is worn on the head.
   // q.only draws one part of the figure, for somebody lying down: 'hair' (what hangs behind), 'body', 'head' or 'arm' (the right one, raised by q.raise).
   function draw(x, g, w, q, st, hat) {
@@ -289,7 +302,7 @@ const Outfit = (() => {
     const drag = q.drag || 0, airy = Math.max(-.6, Math.min(1, q.airy || 0)), late = d => W * Math.sin(q.step - d) * .8 + dance * (six ? beat * Math.cos(d * .5) : Math.sin(t * 3.5 - d)) + (1 - W) * (1 - dance) * Math.sin(t * 1.5 - d) * .28;
 
     const is = n => !q.only || q.only === n; if (back) x.scale(-1, 1); const own = f => { x.save(); x.scale(-1, 1); f(); x.restore(); }; // what has a picture of its own from behind is not mirrored
-    const own_ = g === 'm' && robe && !q.only && pic('ga' + robe) && (robe < 16 || pic('gs' + (robe === 24 ? 25 : robe))), bare = robe && !back && !q.only && (dance > .05 || wave > .05) && (g === 'f' || own_) ? dance > .05 ? 2 : 1 : 0; // 1: only the right arm is up, 2: both
+    const own_ = g === 'm' && robe && !q.only && pic('ga' + robe) && (robe < 16 || pic('gs' + (robe === 24 ? 25 : robe))), bare = robe && !q.only && (g === 'f' || own_ && !back && (robe < 16 || dance > .02 || wave > .02)) ? g === 'm' && robe > 15 && !(dance > .02) ? 1 : 2 : 0; // 1: only the right arm is its own, 2: both. The painted arms of the Thai suits (16 and on) stay where they are until they are lifted
     if (robe && is('body')) aura(x, robe, t, up, q.small, g === 'm' && !!bare); if (wing && !back && is('body')) wings(x, g, wing, q, up, 'f', Math.max(W, dance)); // behind the long hair as well: that is cut off at the chin
 
     /* long hair hangs behind the body */
@@ -305,7 +318,7 @@ const Outfit = (() => {
     };
     if (q.only === 'hair' || robe && q.only === 'arm') { x.restore(); return true; }
     const suitArm = (s, raise) => {
-      const m = s ? 1 : -1; x.save(); if (g === 'f') { x.translate(m * 37, -NECK - up + 9); x.rotate(m * -raise); hand(s, 0, 0, 0, ARM, 0); x.restore(); return; }
+      const m = s ? 1 : -1, high = ease((raise - .5) / 1.2); x.save(); if (g === 'f') { x.translate(m * 37, -NECK - up + 9); x.rotate(m * -raise); const E = m * (high * (9 + Math.sin(t * 5 + s) * 7) - (1 - high) * 5); if (s) x.scale(-1, 1); bend(x, limb(st, g), 0, 240, ARM * 2 + 8, -60, 0, 120, ARM + 4, 9, v => [(s ? -1 : 1) * E * (v * v - .35 * v), 0]); x.restore(); return; }
       const e = M.gm[robe - 1], k = GH / e[0][0][2], Y = -GH + 3 - up; x.translate(m * 53 * k, Y + 48 * k); x.rotate(m * -raise); const bow = v => [m * 4 * v * (1 - v) * (3 + Math.sin(t * 7 + m - 1) * 3), 0];
       if (robe > 15) { const n = robe === 24 ? 25 : robe, A = M.gm[n - 1][13].s[1]; x.scale(-m, 1); bend(x, toned('gs' + n, M.gm[n - 1], tone), A[0], A[1], A[2], -A[3] * k * .92, -(A[4] + 10) * k, A[1] * k * .92, A[2] * k, 7, v => [-m * bow(v)[0], 0]); }
       else { const [sx, sw, sh] = SLEEVES[robe - 1][s]; hand(s, 0, 0, 0, ARM, Math.min(ARM - 44, sh * k - 16)); bend(x, pic('ga' + robe), sx, sw, sh, -sw * k / 2, -11, sw * k, Math.min(sh * k, ARM - 14), 8, bow); }
@@ -313,10 +326,11 @@ const Outfit = (() => {
     };
     // Arms that are up: both when dancing, the right one for a greeting. What is worn in one piece has no arms of its own to lift: hers are bare, his come out
     // of the suit without its arms (ga, made with server/arms.py) in its own sleeves.
-    lifted = s => { const m = s ? 1 : -1; return six ? six * (1.4 + m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + s) * .4) : q.raise ? q.raise : wave * (2.15 + Math.sin(t * 9) * .25); };
+    lifted = s => lift(q, s, .3);
+    const turnOf = s => lift(q, s, g === 'f' ? .42 - sit * .12 : .28) + (s ? -1 : 1) * sn * .3 * W; if (robe) lifted = turnOf;
     if (robe && q.only === 'head') ; else if (robe) { // she sways and swings the skirt; a greeting is a curtsy
       sway = v => v * v * (late(.2 + v * 1.4) * 8 + drag * 15) + dance * roll * v * 5; wide = z => z ** 1.4 * (.035 * W * sn * sn + dance * (.05 + .07 * Math.abs(roll)) + wave * .1 + sit * .16 + airy * .1 + breath * .006); place = gown(x, robe, t, up, tone, sway, wide, back, g === 'm' && lifts, g === 'm' && bare);
-      if (bare) { raised = s => bare > 1 || s === 1; armAt = suitArm; }
+      if (bare) { raised = s => (bare > 1 || s === 1) && turnOf(s) > 1; armAt = suitArm; for (const s of [0, 1]) if ((bare > 1 || s === 1) && !raised(s)) suitArm(s, turnOf(s)); }
     } else {
     /* legs and shoes */
     const sh = shoe ? M.sh[shoe - 1] : null, shP = shoe ? pic('sh' + shoe) : null, shI = shoe ? toned('sh' + shoe, sh, tone) : null, lo = low ? M['b' + g][low - 1] : null, loI = low ? toned('b' + g + low, lo, tone) : null, long = lo && lo[4], hip = -WAIST - up * (sit ? 1 : .5) + 16;
@@ -349,7 +363,7 @@ const Outfit = (() => {
       const sway = 3 + Math.sin(t * 7 + m - 1) * 3; bend(x, o.c, 0, o.c.width, o.c.height, -o.c.width / Z / 2, -13, o.c.width / Z, o.end * fit + 13, 8, v => [m * 4 * v * (1 - v) * sway, 0]);
     };
     armAt = (s, raise) => {
-      const m = s ? 1 : -1, a = arms[s], swing = -m * (sn * .16 * W + .02 * breath + sit * .1), rest = a ? Math.min(.5, Math.max(.06, m * -Math.atan2((a[0] - a[2]) * TOP, (a[3] - a[1]) * TY))) : .3;
+      const m = s ? 1 : -1, a = arms[s], swing = -m * sn * .27 * W - m * (idle(q, s) * .26 + sit * .1), rest = a ? Math.min(.5, Math.max(.06, m * -Math.atan2((a[0] - a[2]) * TOP, (a[3] - a[1]) * TY))) : .3;
       if (T) {
         const px = a ? a[0] * TOP : m * (cape ? 42 : g === 'm' ? 43 : 40), py = a ? ty + a[1] * TY : -NECK - up + 4; x.save(); x.translate(px, py); x.rotate(raise === null ? swing - m * rest : m * -raise); hand(s, 0, 0, 0, ARM, a ? Math.max(8, Math.min((ARM - 17), Math.hypot((a[2] - a[0]) * TOP, (a[3] - a[1]) * TY)) - (thai ? 7 : 24)) : raise === null ? cape ? 64 : 7 : 3);
         if (a) { // the sleeve lies along the arm and leaves the hand free
@@ -449,6 +463,7 @@ const Outfit = (() => {
         }
         x.save(); x.translate(full ? 4 : 8, 0); const wb = full ? .97 : .92, wf = full ? .74 : .62; bend(x, bk, 0, cx + 1, cr, -cx * k * wb, Y, (cx + 1) * k * wb, cr * k, 9, f); bend(x, im, cx, gw - cx, cr, 0, Y, (gw - cx) * k * wf, cr * k, 9, f); if (e[12]) bend(x, pic('gk' + robe), 0, cx + 1, e[12], -cx * k * wb, Y, (cx + 1) * k * wb, e[12] * k, 12, v => [sway(v * e[12] / gh), puff(v * e[12] / gh)]); x.restore();
       } else { x.save(); x.translate(10, 0); bend(x, bk, 0, cx + 1, gh, -cx * k * .96, Y, (cx + 1) * k * .96, GH - Math.max(0, -up), n, f); bend(x, im, cx, gw - cx, gh, 0, Y, (gw - cx) * k * .6, GH, n, f); x.restore(); } glit = [r => Y + r * k, sway, wide];
+      if (g === 'f' && !q.only) { const one = () => at(2, -NECK - up + 11, -sn * .5 * W - idle(q, 1) * .3 - wave * (2.1 + Math.sin(t * 9) * .25) + .04, () => bend(x, limb(st, g), 0, 240, ARM * 2 + 8, -60, 0, 120, ARM + 4, 9, v => [-(6 + 8 * W * Math.max(0, sn) + wave * 6) * (v * v - .35 * v) + 0, 0])); if (wave) sideways.late = one; else one(); }
     } else {
       /* the clothes, turned */
       const T = top ? M['t' + g][top - 1] : null, tI = T ? toned('t' + g + top, T, tone) : null, lo = low ? M['b' + g][low - 1] : null, loI = lo ? toned('b' + g + low, lo, tone) : null, long = lo && lo[4], sh = shoe ? M.sh[shoe - 1] : null, shI = sh ? toned('sh' + shoe, sh, tone) : null, wy = -WAIST - up, hip = R.hip - R.foot - up * .5;
