@@ -18,4 +18,4 @@ JS = r'((?<![\w/.-])[a-z][\w.-]*\.js)\?v=[\w-]+'
 for f in ('net.js', 'frames.js', 'topup.js'): marks(f, JS) # what these fetch by themselves changes first
 for f in ('index.html', 'owner.html'): marks(f, r'((?<![\w/.-])(?:[a-z][\w.-]*\.js|style\.css))\?v=[\w-]+')
 marks('index.html', r'(?<=src=")(home/[\w-]+\.webp)(?:\?v=[\w-]+)?')
-put('index.html', r'(data-v=")[^"]+(")', ver); open('version.txt', 'w').write(ver + '\n')
+put('index.html', r'(<script [^>]*data-v=")[^"]+(")', ver); open('version.txt', 'w').write(ver + '\n')

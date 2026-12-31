@@ -628,7 +628,7 @@ function toLobby() {
   const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = game === 's' ? `Lv ${luck.lv}` : partyOf(game) ? `ชนะ ${stats[partyOf(game)][0]} แพ้ ${stats[partyOf(game)][1]}` : `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
   Net.start(conn); conn(); online(); if (closeLobby) closeLobby();
   closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } }, game);
-  setTimeout(() => { if (body.dataset.s === 'lobby') listRooms(); }, 3500);
+  setTimeout(() => { if (body.dataset.s === 'lobby') listRooms(); }, 6600);
   if (wanted) { const w = wanted; toast('กำลังหาห้องที่เพื่อนชวน…'); setTimeout(() => { if (wanted === w && body.dataset.s === 'lobby') { wanted = ''; toast('ห้องที่ชวนปิดไปแล้ว เลือกห้องอื่นหรือสร้างใหม่ได้เลย'); } }, 12000); }
 }
 const LOCK = '<svg viewBox="0 0 16 16" aria-label="มีรหัสผ่าน"><path d="M4.500 7V5a3.500 3.500 0 0 1 7 0v2" fill="none" stroke="#2f7fb5" stroke-width="2"/><rect x="2.500" y="7" width="11" height="8" rx="2.500" fill="#2f7fb5"/></svg>';
@@ -636,7 +636,7 @@ const cards = new Map();
 // Cards are updated in place, so a list that refreshes never moves the button being pressed.
 function listRooms() {
   const box = $('#rooms'), n = rooms.length;
-  $('#count').textContent = n ? `มี ${n} ห้อง` : Net.online() && Date.now() - since > 3000 ? 'ยังไม่มีห้อง' : 'กำลังหาห้อง…';
+  $('#count').textContent = n ? `มี ${n} ห้อง` : Net.online() && Date.now() - since > 6500 ? 'ยังไม่มีห้อง' : 'กำลังหาห้อง…';
   let none = box.querySelector('.none');
   if (!n && !none) { none = el('div', 'none'); none.innerHTML = Art.sit(outfit, false, 'happy') + '<p>สร้างห้องแรกแล้วชวนเพื่อนมาเล่นกัน</p>'; box.append(none); } else if (n && none) none.remove();
   for (const [id, c] of cards) if (!rooms.some(r => r.id === id)) { c.remove(); cards.delete(id); }
