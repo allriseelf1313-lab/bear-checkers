@@ -1,7 +1,7 @@
 // Opening something rare from the gacha: light gathers, a flash, then beams, rings, fireworks and glitter over the whole window, and people clap.
 // t: 1 = very rare, 2 = the rarest. Everything is drawn on one canvas that lets every tap through; the sounds are made here, no files.
 const Grand = ({ calm, audio }) => {
-  const TAU = Math.PI * 2, HUE = { 1: ['#ffb3e8', '#d9a0ff', '#ffffff', '#8fdcff'], 2: ['#ffe27a', '#fff6cf', '#ff9fe0', '#a9f0ff', '#ffc53d'] }; let claps = null, clapping = null;
+  const TAU = Math.PI * 2, HUE = { 1: ['#ffb3e8', '#d9a0ff', '#ffffff', '#8fdcff'], 2: ['#ffe27a', '#fff6cf', '#ff9fe0', '#a9f0ff', '#ffc53d'], 4: ['#ffffff', '#8ff0ff', '#4fd8f5', '#cfc4ff', '#ffc4ec'] }; let claps = null, clapping = null;
   /* ----- sound ----- */
   // A room of people: each claps in a rhythm of the own, a little unevenly; every clap is a very short burst of noise with a ring of its own.
   function crowd(ac) {
