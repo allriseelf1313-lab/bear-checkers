@@ -20,6 +20,7 @@ const Line = app => {
     b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm', 'ha', 'hp']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1); o.ha = Math.min(o.ha, Frames.HAIR.SURE - 1);
     let n = Math.max(0, total(t) + total(m) - total({ lv: 1, exp: 0, ...b })), lv = 1; while (lv < Frames.TOP && n >= Frames.need(lv)) n -= Frames.need(lv++); o.lv = lv; o.exp = lv < Frames.TOP ? n : 0;
     o.hp = Math.min(o.hp, Pets.SURE - 1); o.pet = Pets.merge(b.pet, m.pet, t.pet); o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); [o.rd, o.rn] = perDay(b, m, t, 'rd', 'rn'); o.st = Math.max(num(m.st), num(t.st));
+    o.gv = Math.max(num(m.gv), num(t.gv)); if (o.gv && num(m.gv) === num(t.gv) && num(b.gv) < o.gv && o.gv === Frames.GIFT.id) o.tk = Math.max(0, o.tk - Frames.GIFT.n); // taken on both devices: counts once
     o.ck = [m.ck || '', t.ck || ''].sort()[1]; o.cn = add(b.cn, m.cn, t.cn); if (o.ck && m.ck === t.ck && b.ck !== o.ck && o.cn) { o.cn--; o.tk = Math.max(0, o.tk - Frames.CHECK[o.cn % Frames.CHECK.length]); } return o; // checked in on both devices on one day: counts once
   }
   // Payments go by their number: new ones from both sides, without those that either side has already put into the sum (bc-paid).

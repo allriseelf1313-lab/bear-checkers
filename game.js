@@ -356,7 +356,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261231-66');
+const home = Home(calm, '20261231-67');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -425,6 +425,7 @@ const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), 
 const line = Line({ $, store, toast, named: n => { if (!prof[0].n) { prof[0].n = n; const e = $('#nm0'); if (e && !e.value) e.value = n; saveMe(); } }, free: () => !mode && !store('sessionStorage', 'bc-play') && body.dataset.s !== 'spa' && !document.querySelector('dialog[open]:not(#dLine)') && !document.activeElement?.matches('input,textarea') });
 const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.top(Frames.HAIR.of(i)) ? { x: openHair.word(i), pic: openHair.thumb(i), ...(Frames.HAIR.of(i) === 4 ? { say: `สุ่มได้ ${openHair.word(i)} ระดับตำนาน หายากที่สุดในเกม!` } : {}) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : k === 't' && i === 1 ? { say: 'สุ่มได้ของซ้ำครบ 1,000 ชิ้น ได้ฉายา เทพเจ้าเกลือ!', pic: el('em', 'salt', 'เกลือ') } : k === 'l' && i === Frames.TOP ? { pic: img(Frames.wrap('', Frames.CROWN)), say: 'ถึงเลเวล 100 แล้ว! ได้กรอบราชันร้อยเลเวล ยินดีด้วย!' } : k === 'p' && Pets.has(i) && Pets.of(i) === 3 ? { x: Pets.name(i), pic: Pets.pic(i, 3), say: `ฟักไข่ได้ ${Pets.name(i)} ระดับหายากมาก ยินดีด้วย!` } : k === 'e' && i === 3 ? { pic: Pets.eggPic(3), say: 'สุ่มได้ไข่สัตว์เลี้ยงหายากมาก! มาลุ้นกันว่าจะฟักเป็นตัวอะไร' } : null });
 const happen = Happen({ $, el, store, srv, beep, sparkle, name: () => myName(), free: () => !mode && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea') });
+Gift({ $, el, beep, sparkle, toast, luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); openHair.draw(); } });
 const checkIn = CheckIn({ ticket: () => TICKET, $, el, beep, sparkle, luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); openHair.draw(); }, free: () => !mode && body.dataset.s === 'games' && !body.classList.contains('wait') && !document.querySelector('dialog[open]') });
 let gainT, pulling = false;
 function sparkle(n = 70, host) { // paper confetti over everything
