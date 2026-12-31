@@ -17,12 +17,13 @@ function own(o, k) { return typeof k === 'string' && Object.hasOwn(o, k); }
 /* ---------- the money: taken when the button is pressed, given back if the race never saw it ---------- */
 // {id, k: 'r' runs | 'b' bets, n gems, l lane, at, won}
 const slip = () => { const t = store('localStorage', KEY); return t && typeof t === 'object' && ids(t.id) && ['r', 'b'].includes(t.k) && Number.isInteger(t.n) && t.n >= Race.LEAST && t.n <= Race.MOST ? t : null; }, keep = t => store('localStorage', KEY, t);
-const refund = t => { keep(null); app.give({ tk: 0, gem: t.n }); };
+const refund = t => { keep(null); if (t.k === 'r') app.turn(-1, t.d); app.give({ tk: 0, gem: t.n }); };
 function close(t) { keep(null); const p = Race.pays(t, t.won); if (p.tk || p.gem) app.give(p); return p; }
 function stale() { const t = slip(); if (t && Date.now() - t.at > 200000) t.won === undefined ? refund(t) : close(t); }
 setTimeout(stale, 3000); Net.tick(stale);
+const left = () => Math.max(0, Race.DAILY - app.raced());
 function buy(k, n, extra) {
-  const g = T.G(); if (!g || T.busy()) return; stale(); if (!g.free) { const t = slip(); if (t) return toast(t.id === g.id ? 'ส่งไปแล้ว รอสักครู่' : 'รอบก่อนยังไม่จบ รอสักครู่แล้วลองใหม่'); if (!app.pay(n)) return toast(`เพชรไม่พอ ต้องใช้ ${num(n)} เพชร ตอนนี้มี ${num(app.purse().gem)}`); keep({ id: g.id, k, n, l: extra.l ?? -1, at: Date.now() }); }
+  const g = T.G(); if (!g || T.busy()) return; stale(); if (!g.free) { const t = slip(); if (t) return toast(t.id === g.id ? 'ส่งไปแล้ว รอสักครู่' : 'รอบก่อนยังไม่จบ รอสักครู่แล้วลองใหม่'); if (k === 'r' && !left()) return toast(`วันนี้ลงแข่งครบ ${Race.DAILY} รอบแล้ว`); if (!app.pay(n)) return toast(`เพชรไม่พอ ต้องใช้ ${num(n)} เพชร ตอนนี้มี ${num(app.purse().gem)}`); keep({ id: g.id, k, n, l: extra.l ?? -1, at: Date.now(), ...(k === 'r' && { d: app.turn(1) }) }); }
   sent = true; beep(620, 820); T.act({ ...extra, nm: app.name() });
 }
 const lane = g => g.lanes.findIndex(l => l.c === cid), bet = g => g.bets.find(b => b.c === cid), nameOf = l => l.p[2] || Pets.name(l.p[0]), whose = l => l.c ? l.c === cid ? `${l.n || 'คุณ'} (คุณ)` : l.n : 'ของสนาม';
@@ -50,16 +51,17 @@ function render() {
   }
   const me = lane(g), my = bet(g), t = slip(), busy = T.busy();
   put('#rTop', [g.id, g.ph, g.free, g.few, g.win].join(), () => head(...({ join: ['เปิดรับสมัคร', 'เลือกสัตว์เลี้ยงของคุณลงแข่ง'], bet: ['ทายผล', 'ตัวไหนจะเข้าเส้นชัยก่อน'], run: ['กำลังแข่ง', 'ลุ้นกันเลย!'], end: g.win < 0 ? ['ยกเลิกรอบนี้', 'คนลงแข่งไม่พอ'] : [`${nameOf(g.lanes[g.win])} ชนะ!`, whose(g.lanes[g.win])] }[g.ph].map((s, i) => i && g.free ? s + ' · ซ้อม ไม่ใช้เพชร' : s))));
-  put('#rDo', JSON.stringify([g.id, g.v, g.ph, me, my, busy, pick, sum, mine, app.purse().gem, T.leads(), !!t, app.pets().map(p => p.join())]), () => (g.ph === 'join' ? join : g.ph === 'bet' ? guess : g.ph === 'run' ? watch : end)(g, me, my, busy));
+  put('#rDo', JSON.stringify([g.id, g.v, g.ph, me, my, busy, pick, sum, mine, app.purse().gem, left(), T.leads(), !!t, app.pets().map(p => p.join())]), () => (g.ph === 'join' ? join : g.ph === 'bet' ? guess : g.ph === 'run' ? watch : end)(g, me, my, busy));
 }
-const rules = () => T.local() ? ['ซ้อมดูสนาม ไม่ใช้เพชรและไม่มีรางวัล'] : [`ส่งสัตว์เลี้ยงลงแข่ง ใช้ ${num(Race.FEE)} เพชร ที่ 1 รับ ${num(Race.PRIZE)} คูปอง`, `คนที่ไม่ลงแข่ง ทายผลได้ ตั้งแต่ ${Race.LEAST} เพชร ทายถูกรับคืน ${Race.TIMES} เท่า`, `ต้องมีคนลงแข่งอย่างน้อย ${Race.NEED} คน ไม่ครบ ${Race.MIN} ตัว สัตว์ของสนามลงแทน ผลมาจากการสุ่ม`];
+const rules = () => T.local() ? ['ซ้อมดูสนาม ไม่ใช้เพชรและไม่มีรางวัล'] : [`ส่งสัตว์เลี้ยงลงแข่ง ใช้ ${num(Race.FEE)} เพชร ที่ 1 รับ ${num(Race.PRIZE)} คูปอง ลงได้วันละ ${Race.DAILY} รอบ`, `คนที่ไม่ลงแข่ง ทายผลได้ ตั้งแต่ ${Race.LEAST} เพชร ทายถูกรับคืน ${Race.TIMES} เท่า`, `ต้องมีคนลงแข่งอย่างน้อย ${Race.NEED} คน ไม่ครบ ${Race.MIN} ตัว สัตว์ของสนามลงแทน ผลมาจากการสุ่ม`];
 const go = (t, f) => { const b = T.btn(t, 'go big', f); return b; }, hostGo = (g, t) => g.host === cid ? T.btn(t, '', () => T.act({ k: 'go' })) : null;
 function join(g, me, my, busy) {
   const out = [], list = el('div', 'rList'); g.lanes.forEach(l => { const e = el('span', 'rIn'); e.append(petFace(l.p), el('b', '', nameOf(l)), el('small', '', whose(l))); list.append(e); }); out.push(el('p', 'rHd', g.lanes.length ? `ลงแข่งแล้ว ${g.lanes.length} ตัว` : 'ยังไม่มีใครลงแข่ง')); if (g.lanes.length) out.push(list);
   if (me < 0) {
     const have = app.pets(); if (!have.length) out.push(el('p', 'fine', `ต้องมีสัตว์เลี้ยงที่ฟักแล้วและโตถึง Lv ${Pets.WALK} ก่อนถึงจะลงแข่งได้ รอบนี้รอทายผลได้เลย`));
+    else if (!g.free && !left()) out.push(el('p', 'fine', `วันนี้ลงแข่งครบ ${Race.DAILY} รอบแล้ว พรุ่งนี้มาใหม่ รอบนี้รอทายผลได้เลย`));
     else if (g.lanes.length >= Race.MAX) out.push(el('p', 'fine', 'ลู่วิ่งเต็มแล้ว รอทายผลได้เลย'));
-    else { if (!have.some(p => p[0] === mine)) mine = have[0][0]; const box = el('div', 'rMine'); have.forEach(p => { const b = T.btn('', 'rPet', () => { mine = p[0]; render(); }); b.append(petFace(p), el('b', '', p[2] || Pets.name(p[0])), el('small', '', `Lv ${p[1]}`)); b.setAttribute('aria-pressed', mine === p[0]); box.append(b); }); const b = go(g.free ? 'ลงแข่ง' : `ลงแข่ง ${num(Race.FEE)} เพชร`, () => buy('r', Race.FEE, { k: 'in', p: have.find(p => p[0] === mine) })); b.id = 'rJoin'; b.disabled = busy || sent; out.push(el('p', 'rHd', 'เลือกตัวที่จะลงแข่ง'), box, b, g.free ? null : gems()); }
+    else { if (!have.some(p => p[0] === mine)) mine = have[0][0]; const box = el('div', 'rMine'); have.forEach(p => { const b = T.btn('', 'rPet', () => { mine = p[0]; render(); }); b.append(petFace(p), el('b', '', p[2] || Pets.name(p[0])), el('small', '', `Lv ${p[1]}`)); b.setAttribute('aria-pressed', mine === p[0]); box.append(b); }); const b = go(g.free ? 'ลงแข่ง' : `ลงแข่ง ${num(Race.FEE)} เพชร`, () => buy('r', Race.FEE, { k: 'in', p: have.find(p => p[0] === mine) })); b.id = 'rJoin'; b.disabled = busy || sent; out.push(el('p', 'rHd', 'เลือกตัวที่จะลงแข่ง'), box, b, g.free ? null : el('p', 'fine', `วันนี้ลงแข่งได้อีก ${left()} รอบ`), g.free ? null : gems()); }
   } else out.push(el('p', 'fine', 'ลงแข่งแล้ว รอปิดรับสมัคร'));
   if (g.lanes.length >= (g.free ? 0 : Race.NEED)) out.push(hostGo(g, 'ปิดรับสมัครเลย')); return out;
 }

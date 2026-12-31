@@ -1,7 +1,7 @@
 // The pet race: rules without screen or network, one plain-JSON game G run by the browser that opened the race (table.js deals and referees).
 // join: who wants to sends a pet for a fee. bet: everybody else may say which one wins. run: chance has already picked the winner. end.
 const Race = (() => {
-  const FEE = 1000, PRIZE = 1000, LEAST = 100, TIMES = 3, MOST = 1000000, MIN = 5, MAX = 8, NEED = 2, OVER = .026, WAIT = 2.4, SECS = { join: 40, bet: 35, run: 15, end: 0 };
+  const FEE = 1000, PRIZE = 1000, LEAST = 100, TIMES = 3, MOST = 1000000, MIN = 5, MAX = 8, NEED = 2, DAILY = 3, OVER = .026, WAIT = 2.4, SECS = { join: 40, bet: 35, run: 15, end: 0 };
   const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n, text = (v, n) => typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, n) : '';
   const pet = v => Array.isArray(v) && Pets.has(v[0]) && Number.isInteger(v[1]) && v[1] >= 1 && v[1] <= Pets.TOP ? [v[0], v[1], text(v[2], 14)] : null, stake = v => Number.isInteger(v) && v >= LEAST && v <= MOST;
   const create = (id, pl, rule) => ({ id, v: 1, n: 1, ph: 'join', rule, pl: pl.map(p => ({ c: p.c, n: p.n, v: 1 })), lanes: [], bets: [], win: -1, seed: 0, few: 0 });
@@ -30,5 +30,5 @@ const Race = (() => {
   }
   // What a ticket brings back when the race is over: {tk, gem}
   const pays = (t, won) => !won ? { tk: 0, gem: 0 } : t.k === 'r' ? { tk: PRIZE, gem: 0 } : { tk: 0, gem: t.n * TIMES };
-  return { FEE, PRIZE, LEAST, TIMES, OVER, MOST, MIN, MAX, NEED, WAIT, SECS, create, act, next, pub, pet, stake, text, field, pays, least };
+  return { DAILY, FEE, PRIZE, LEAST, TIMES, OVER, MOST, MIN, MAX, NEED, WAIT, SECS, create, act, next, pub, pet, stake, text, field, pays, least };
 })();

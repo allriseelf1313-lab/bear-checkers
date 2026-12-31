@@ -113,7 +113,7 @@ const Frames = (() => {
     return Array.from({ length: n }, () => { let x = rnd() * 100; let t = HAIR.ORDER.find(t => (x -= odds[t]) < 0) ?? 0; if (++s[g] >= HAIR.SURE && t !== 4) t = best; if (t === best || t === 4) s[g] = 0; const pool = box.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
   }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0, hp: 0, salt: 0, pet: { on: 0, p: {}, g: {} } });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, rd: '', rn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0, hp: 0, salt: 0, pet: { on: 0, p: {}, g: {} } });
   // Things drawn that one had already: frames, clothes, wings and effects. A thousand of them make a god of salt (salt: 0 not yet, 1 the title is worn, 2 it is taken off).
   const SALT = 1000, dupes = s => [s.own, s.hair].reduce((n, o) => n + Object.values(o).reduce((a, b) => a + b - 1, 0), 0);
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
@@ -122,7 +122,7 @@ const Frames = (() => {
     const hair = {}; for (const n of HAIR.all) if (whole(s.hair?.[n], 1, 1e6, 0)) hair[n] = s.hair[n];
     // Records from before the promise: everything drawn so far counts, unless a gold one was among it.
     const past = Object.keys(hair).some(n => HAIR.top(HAIR.of(+n))) ? 0 : Math.min(HAIR.SURE - 1, Object.values(hair).reduce((a, b) => a + b, 0));
-    return { exp: s.lv >= TOP ? 0 : whole(s.exp, 0, 1e6, 0), lv: Math.min(TOP, whole(s.lv, 1, 999, 1)), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0), hp: whole(s.hp, 0, Pets.SURE - 1, 0), salt: dupes({ own, hair }) >= SALT ? whole(s.salt, 0, 2, 0) : 0, pet: Pets.clean(s.pet) };
+    return { exp: s.lv >= TOP ? 0 : whole(s.exp, 0, 1e6, 0), lv: Math.min(TOP, whole(s.lv, 1, 999, 1)), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), rd: typeof s.rd === 'string' ? s.rd.slice(0, 10) : '', rn: whole(s.rn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0), hp: whole(s.hp, 0, Pets.SURE - 1, 0), salt: dupes({ own, hair }) >= SALT ? whole(s.salt, 0, 2, 0) : 0, pet: Pets.clean(s.pet) };
   }
   function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.

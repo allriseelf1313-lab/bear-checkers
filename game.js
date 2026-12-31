@@ -356,7 +356,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261231-65');
+const home = Home(calm, '20261231-66');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -696,6 +696,8 @@ const kit = k => ({ had: t => chat.slice(-15).some(m => m.note === t), $, el, im
   post: (who, t, mine) => post(-1, who, t, !!mine), score: won => { stats[k][won ? 0 : 1]++; store('localStorage', 'bc-stats', stats); reward(won); } });
 PARTY.wolf = { g: 'w', bots: 6, app: WolfGame(kit('wolf')) }; PARTY.uno = { g: 'u', bots: 3, app: UnoGame(kit('uno')) }; PARTY.race = { g: 'r', bots: 0, app: RaceGame({ ...kit('race'), gem: GEM, sparkle, purse: () => { readLuck(); return luck; },
   pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, give: p => { readLuck(); luck.tk = Math.min(1e6, luck.tk + p.tk); luck.gem = Math.min(1e7, luck.gem + p.gem); keepLuck(); drawLuck(); },
+  // how often somebody has raced today; turn(1) uses one up, turn(-1, day) gives it back
+  raced: () => { readLuck(); return luck.rd === today() ? luck.rn : 0; }, turn: (n, day = today()) => { readLuck(); if (n < 0 && luck.rd !== day) return; if (luck.rd !== day) { luck.rd = day; luck.rn = 0; } luck.rn = Math.max(0, luck.rn + n); keepLuck(); return day; },
   pets: () => { readLuck(); const t = Date.now(); return Object.keys(luck.pet.p).map(Number).filter(i => Pets.lv(luck.pet.p[i]) >= Pets.WALK && !Pets.strike(luck.pet.p[i], t)).sort((a, b) => (b === luck.pet.on) - (a === luck.pet.on)).map(i => [i, Pets.lv(luck.pet.p[i]), luck.pet.p[i].n || '']); } }) };
 const W = PARTY.wolf.app;
 const partyHandlers = W => ({
