@@ -14,11 +14,11 @@ const Line = app => {
   /* ----- two devices at once: what each has gained since they last agreed (b) counts ----- */
   const add = (b, m, t) => Math.max(0, num(t) + num(m) - num(b)), newer = (b, m, t) => same(b, m) ? t : m;
   const counts = (b, m, t) => { b = obj(b); m = obj(m); t = obj(t); const o = {}; for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) { const n = add(b[k], m[k], t[k]); if (n) o[k] = n; } return o; };
-  const total = s => { let n = num(s.exp); for (let l = 1; l < Math.min(999, num(s.lv)); l++) n += Frames.need(l); return n; };
+  const total = s => { let n = num(s.exp); for (let l = 1; l < Math.min(Frames.TOP, num(s.lv)); l++) n += Frames.need(l); return n; };
   const perDay = (b, m, t, d, n) => { const x = m[d] || '', y = t[d] || ''; return x === y ? [x, add(b[d] === x ? b[n] : 0, m[n], t[n])] : x > y ? [x, num(m[n])] : [y, num(t[n])]; };
   function luck(b, m, t) {
     b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm', 'ha', 'hp']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1); o.ha = Math.min(o.ha, Frames.HAIR.SURE - 1);
-    let n = Math.max(0, total(t) + total(m) - total({ lv: 1, exp: 0, ...b })), lv = 1; while (lv < 999 && n >= Frames.need(lv)) n -= Frames.need(lv++); o.lv = lv; o.exp = n;
+    let n = Math.max(0, total(t) + total(m) - total({ lv: 1, exp: 0, ...b })), lv = 1; while (lv < Frames.TOP && n >= Frames.need(lv)) n -= Frames.need(lv++); o.lv = lv; o.exp = lv < Frames.TOP ? n : 0;
     o.hp = Math.min(o.hp, Pets.SURE - 1); o.pet = Pets.merge(b.pet, m.pet, t.pet); o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); o.st = Math.max(num(m.st), num(t.st));
     o.ck = [m.ck || '', t.ck || ''].sort()[1]; o.cn = add(b.cn, m.cn, t.cn); if (o.ck && m.ck === t.ck && b.ck !== o.ck && o.cn) { o.cn--; o.tk = Math.max(0, o.tk - Frames.CHECK[o.cn % Frames.CHECK.length]); } return o; // checked in on both devices on one day: counts once
   }

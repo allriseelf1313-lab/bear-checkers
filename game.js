@@ -322,28 +322,30 @@ async function pickPic(f) {
 }
 // On phones the keyboard covers half the screen: show just the chat while typing.
 const vv = window.visualViewport;
-function room4kb() { const h = vv ? vv.height : innerHeight, typing = document.activeElement === msg && innerWidth <= 680; if (!typing) tall = Math.max(h, innerHeight); body.classList.toggle('kb', typing && h < tall * .78); document.documentElement.style.setProperty('--h', typing ? h + 'px' : '100dvh'); if (typing) { scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
-let tall = innerHeight; if (vv) vv.addEventListener('resize', room4kb); msg.addEventListener('focus', () => setTimeout(room4kb, 300)); msg.addEventListener('blur', () => setTimeout(room4kb, 60));
+function room4kb() { const h = vv ? vv.height : innerHeight, typing = (document.activeElement === msg || document.activeElement === $('#loMsg')) && innerWidth <= 680; if (!typing) tall = Math.max(h, innerHeight); body.classList.toggle('kb', typing && h < tall * .78); document.documentElement.style.setProperty('--h', typing ? h + 'px' : '100dvh'); if (typing) { scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
+let tall = innerHeight; if (vv) vv.addEventListener('resize', room4kb); msg.addEventListener('focus', () => setTimeout(room4kb, 300)); msg.addEventListener('blur', () => setTimeout(room4kb, 60)); $('#loMsg').addEventListener('focus', () => setTimeout(room4kb, 300)); $('#loMsg').addEventListener('blur', () => setTimeout(room4kb, 60));
 
 /* ---------- phones: game and chat are two pages, swipe or tap to change ---------- */
 const pages = $('main'), phone = matchMedia('(max-width:680px)');
 let page = 0, unread = 0;
-function heardChat(m) { if (!phone.matches || page) return; unread++; $('#tChat small').textContent = `${m.n}: ${m.pic ? 'ส่งรูป' : /^\[\[/.test(m.t) ? 'ส่งสติกเกอร์' : m.t}`; drawTabs(); }
+function heardChat(m) { if (!phone.matches || page === 1) return; unread++; $('#tChat small').textContent = `${m.n}: ${m.pic ? 'ส่งรูป' : /^\[\[/.test(m.t) ? 'ส่งสติกเกอร์' : m.t}`; drawTabs(); }
 function drawTabs() {
-  if (page) unread = 0; const n = $('#tChat i'); n.hidden = !unread; n.textContent = unread > 99 ? '99+' : unread; n.setAttribute('aria-label', `ข้อความใหม่ ${unread}`);
-  if (!unread) $('#tChat small').textContent = page ? 'ปัดขวากลับไปเกม' : 'ปัดซ้ายเพื่อเปิดแชท';
-  $('#tGame').setAttribute('aria-current', !page); $('#tChat').setAttribute('aria-current', !!page);
+  if (page === 1) unread = 0; const n = $('#tChat i'); n.hidden = !unread; n.textContent = unread > 99 ? '99+' : unread; n.setAttribute('aria-label', `ข้อความใหม่ ${unread}`);
+  if (!unread) $('#tChat small').textContent = 'คุยกับคนในห้อง';
+  $('#tGame').setAttribute('aria-current', !page); $('#tChat').setAttribute('aria-current', page === 1); $('#tRoom').setAttribute('aria-current', page === 2); body.classList.toggle('inroom', page === 2); $('#bRoom').setAttribute('aria-pressed', page === 2); $('#bRoom').textContent = page === 2 ? 'กลับไปเกม' : 'ห้องนั่งเล่น'; yard.moved();
 }
-function goPage(i, now) { pages.scrollTo({ left: i * pages.clientWidth, behavior: now || calm ? 'auto' : 'smooth' }); if (now) { page = i; drawTabs(); } }
-pages.addEventListener('scroll', () => { const p = phone.matches && pages.scrollLeft > pages.clientWidth / 2 ? 1 : 0; if (p !== page) { page = p; if (!p) msg.blur(); drawTabs(); yard.moved(); } }, { passive: true });
+// On a wide screen the living room takes the place of the game, beside the chat.
+function goPage(i, now) { if (!phone.matches) { page = i === 2 ? 2 : 0; return drawTabs(); } pages.scrollTo({ left: i * pages.clientWidth, behavior: now || calm ? 'auto' : 'smooth' }); if (now) { page = i; drawTabs(); } }
+pages.addEventListener('scroll', () => { if (!phone.matches) return; const p = Math.max(0, Math.min(2, Math.round(pages.scrollLeft / pages.clientWidth))); if (p !== page) { page = p; if (p !== 1) msg.blur(); if (p !== 2) $('#loMsg').blur(); drawTabs(); } }, { passive: true });
 phone.addEventListener('change', () => goPage(0, true));
-$('#tGame').addEventListener('click', () => goPage(0)); $('#tChat').addEventListener('click', () => goPage(1));
+$('#tGame').addEventListener('click', () => goPage(0)); $('#tChat').addEventListener('click', () => goPage(1)); $('#tRoom').addEventListener('click', () => goPage(2)); $('#bRoom').addEventListener('click', () => goPage(page === 2 ? 0 : 2)); $('#loGo').addEventListener('click', () => goPage(0));
+$('#loForm').addEventListener('submit', e => { e.preventDefault(); const m = $('#loMsg'); send(m.value); m.value = ''; });
 // The game tab tells how the game stands, so nobody misses a turn while chatting.
 setInterval(() => {
-  if (!phone.matches || body.dataset.s !== 'game') return; let t, mine = false;
+  if (body.dataset.s !== 'game') return; let t, mine = false;
   if (party()) { const k = mode === 'uno' ? '#u' : '#w'; t = [$(k + 'Top h2')?.textContent, $(k + 'Clock')?.textContent].filter(Boolean).join(' · '); mine = /^ตาของคุณ/.test(t); }
   else if (S.over !== null) t = 'จบตานี้แล้ว'; else if (net() && !paired()) t = 'รอคนนั่งให้ครบ'; else { mine = mode !== 'two' && mySide() === S.t; t = mine ? 'ตาของคุณ' : `ตาของ ${nameOf(S.t)}`; }
-  const s = $('#tGame small'); if (s.textContent !== t) s.textContent = t; $('#tGame').classList.toggle('turn', mine && !!page);
+  const s = $('#tGame small'); if (s.textContent !== t) s.textContent = t; $('#tGame').classList.toggle('turn', mine && !!page); const lo = $('#loGo span'); if (lo.textContent !== t) lo.textContent = t; $('#loGo').classList.toggle('turn', mine); const here = `${yard.test.all.size + (yard.test.me() ? 1 : 0)} คน`, r = $('#tRoom small'); if (r.textContent !== here) r.textContent = here;
 }, 400);
 
 /* ---------- New Year: banner and snow, until 15 January 2027 ---------- */
@@ -353,7 +355,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261231-61');
+const home = Home(calm, '20261231-62');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -420,7 +422,7 @@ const srv = Srv({ $, store });
 const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => { const l = spa.look(); if (!l) return l; const { pt, ...o } = l; return o; }, board: () => top10, give: n => { readLuck(); luck.tk = Math.max(0, Math.min(1e6, luck.tk + n)); keepLuck(); drawLuck(); openHair.draw(); } });
 // free: nothing is going on that starting the page afresh would spoil.
 const line = Line({ $, store, toast, named: n => { if (!prof[0].n) { prof[0].n = n; const e = $('#nm0'); if (e && !e.value) e.value = n; saveMe(); } }, free: () => !mode && !store('sessionStorage', 'bc-play') && body.dataset.s !== 'spa' && !document.querySelector('dialog[open]:not(#dLine)') && !document.activeElement?.matches('input,textarea') });
-const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.top(Frames.HAIR.of(i)) ? { x: openHair.word(i), pic: openHair.thumb(i), ...(Frames.HAIR.of(i) === 4 ? { say: `สุ่มได้ ${openHair.word(i)} ระดับตำนาน หายากที่สุดในเกม!` } : {}) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : k === 'p' && Pets.has(i) && Pets.of(i) === 3 ? { x: Pets.name(i), pic: Pets.pic(i, 3), say: `ฟักไข่ได้ ${Pets.name(i)} ระดับหายากมาก ยินดีด้วย!` } : k === 'e' && i === 3 ? { pic: Pets.eggPic(3), say: 'สุ่มได้ไข่สัตว์เลี้ยงหายากมาก! มาลุ้นกันว่าจะฟักเป็นตัวอะไร' } : null });
+const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.top(Frames.HAIR.of(i)) ? { x: openHair.word(i), pic: openHair.thumb(i), ...(Frames.HAIR.of(i) === 4 ? { say: `สุ่มได้ ${openHair.word(i)} ระดับตำนาน หายากที่สุดในเกม!` } : {}) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : k === 'l' && i === Frames.TOP ? { pic: img(Frames.wrap('', Frames.CROWN)), say: 'ถึงเลเวล 100 แล้ว! ได้กรอบราชันร้อยเลเวล ยินดีด้วย!' } : k === 'p' && Pets.has(i) && Pets.of(i) === 3 ? { x: Pets.name(i), pic: Pets.pic(i, 3), say: `ฟักไข่ได้ ${Pets.name(i)} ระดับหายากมาก ยินดีด้วย!` } : k === 'e' && i === 3 ? { pic: Pets.eggPic(3), say: 'สุ่มได้ไข่สัตว์เลี้ยงหายากมาก! มาลุ้นกันว่าจะฟักเป็นตัวอะไร' } : null });
 const happen = Happen({ $, el, store, srv, beep, sparkle, name: () => myName(), free: () => !mode && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea') });
 const checkIn = CheckIn({ ticket: () => TICKET, $, el, beep, sparkle, luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); openHair.draw(); }, free: () => !mode && body.dataset.s === 'games' && !body.classList.contains('wait') && !document.querySelector('dialog[open]') });
 let gainT, pulling = false;
@@ -433,45 +435,46 @@ function sparkle(n = 70, host) { // paper confetti over everything
 // Winning gives 30 exp, playing to the end 15. Giving up gives nothing, nor does a win handed over in the first moves.
 function reward(won, none) {
   if (won) sparkle(); if (none) return;
-  readLuck(); const n = won ? 30 : 15, r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
-  cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', `+${n} EXP`);
+  readLuck(); const n = won ? 30 : 15, full = topLv(), r = Frames.gain(luck, n); keepLuck(); drawLuck(); if (room) room.push();
+  cheer(r, r.up ? `เลเวลอัป! Lv ${luck.lv}` : won ? 'ชนะแล้ว!' : 'เล่นจบเกม', full ? 'เลเวลสูงสุดแล้ว' : `+${n} EXP`);
 }
 function cheer(r, title, line) {
-  const g = $('#gain'); g.querySelector('b').textContent = title; g.querySelector('small').textContent = line + (r.tk ? ` · ตั๋วกาชา ${r.tk} ใบ` : '') + (r.gem ? ` · เพชร ${r.gem}` : '') + r.frames.map(i => ` · กรอบ${Frames.list[i].n}`).join(''); bar(g.querySelector('.xp')); g.hidden = false; clearTimeout(gainT); gainT = setTimeout(() => g.hidden = true, r.up ? 7000 : 4500); if (r.up) setTimeout(() => beep(660, 880, 1100, 1320), 500);
+  if (r.frames.includes(Frames.CROWN)) shout.won('l', [Frames.TOP]); const g = $('#gain'); g.querySelector('b').textContent = title; g.querySelector('small').textContent = line + (r.tk ? ` · ตั๋วกาชา ${r.tk} ใบ` : '') + (r.gem ? ` · เพชร ${r.gem}` : '') + r.frames.map(i => ` · กรอบ${Frames.list[i].n}`).join(''); bar(g.querySelector('.xp')); g.hidden = false; clearTimeout(gainT); gainT = setTimeout(() => g.hidden = true, r.up ? 7000 : 4500); if (r.up) setTimeout(() => beep(660, 880, 1100, 1320), 500);
 }
 function dailyTicket() { readLuck(); if (!Frames.daily(luck, today())) return; keepLuck(); drawLuck(); toast('ได้ตั๋วกาชาฟรีประจำวัน 1 ใบ'); }
-function bar(e) { const k = Frames.need(luck.lv); e.firstElementChild.style.width = luck.exp / k * 100 + '%'; }
+const topLv = () => luck.lv >= Frames.TOP;
+function bar(e) { if (topLv()) { e.firstElementChild.style.width = '100%'; return; } const k = Frames.need(luck.lv); e.firstElementChild.style.width = luck.exp / k * 100 + '%'; }
 const TIERS = [['#ffd76a', '<path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z"/>'], ['#5cc0ff', '<path d="M12 1.500 22 12 12 22.500 2 12z"/><path d="M12 1.500 8 12l4 10.500L16 12z" fill="#fff" opacity=".45"/>'], ['#c86bff', '<path d="M7 2h10l5 7-10 13L2 9z"/><path d="M7 2l5 7 5-7M2 9h20M12 9v13" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>'], ['#ffc53d', '<path d="M3 19 1.500 6.500 7.500 11 12 3l4.500 8 6-4.500L21 19z"/><path d="M3 21h18" stroke="#ffc53d" stroke-width="2"/>'], ['#ff7ad9', '<path d="M12 .500l2.600 8.900 8.900 2.600-8.900 2.600L12 23.500l-2.600-8.900L.500 12l8.900-2.600z"/><path d="M19.500 1l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9zM4.500 16l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z" fill="#8fe9ff"/><circle cx="12" cy="12" r="2.600" fill="#fff"/>']];
 const tierIcon = t => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${TIERS[t][0]}">${TIERS[t][1]}</svg>`;
 const TICKET = '<svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 2h24v5a3 3 0 0 0 0 6v5H2v-5a3 3 0 0 0 0-6z" fill="#ffd76a" stroke="#a86a14" stroke-width="1.500"/><path d="M14 5.500l1.400 3 3.200.4-2.400 2.200.7 3.200-2.900-1.600-2.900 1.600.7-3.200-2.400-2.200 3.200-.4z" fill="#a86a14"/></svg>', GEM = '<svg viewBox="0 0 26 22" aria-hidden="true"><path d="M7 1h12l6 7-12 13L1 8z" fill="#7f9bff" stroke="#dfe6ff" stroke-width="1.200"/><path d="M7 1l6 7 6-7M1 8h24M13 8v13" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/></svg>';
 let at = 0; // the frame on the stage
 function drawLuck() {
-  $('#mine img').src = src(myPic()); $('#mine b').textContent = `${myName()} · Lv ${luck.lv}`; $('#mine small').textContent = `EXP ${luck.exp}/${Frames.need(luck.lv)}`; bar($('#mine .xp')); $('#bHair span').textContent = `กาชา · ตั๋ว ${luck.tk.toLocaleString('en')}`;
+  $('#mine img').src = src(myPic()); $('#mine b').textContent = `${myName()} · Lv ${luck.lv}`; $('#mine small').textContent = topLv() ? 'เลเวลสูงสุดแล้ว' : `EXP ${luck.exp}/${Frames.need(luck.lv)}`; bar($('#mine .xp')); $('#bHair span').textContent = `กาชา · ตั๋ว ${luck.tk.toLocaleString('en')}`;
   if ($('#p0 .av')) $('#p0 .av').src = src(myPic());
   spa.hud(); if (!$('#dLuck').open) return;
-  $('#lkMe').src = src(myPic()); $('#lkLv').textContent = `Lv. ${luck.lv}`; $('#lkXp').textContent = `${luck.exp} / ${Frames.need(luck.lv)}`; bar($('#lkBar'));
+  $('#lkMe').src = src(myPic()); $('#lkLv').textContent = `Lv. ${luck.lv}`; $('#lkXp').textContent = topLv() ? 'เลเวลสูงสุดแล้ว' : `${luck.exp} / ${Frames.need(luck.lv)}`; bar($('#lkBar'));
   if (!pulling) { $('#lkGem b').textContent = luck.gem.toLocaleString('en'); $('#lkTk b').textContent = luck.tk; }
   $('#lkGo').disabled = pulling || luck.tk < 1; $('#lkTen').disabled = pulling || luck.tk < 10;
   $('#lkHint').textContent = `ได้ Legend แน่นอนภายใน ${Math.max(1, Frames.LEGEND - luck.g)} ครั้ง · Mythic ลุ้นด้วยดวงล้วน ๆ`;
   const have = Object.keys(luck.own).length; $('#lkN').textContent = `กรอบของฉัน (${have}/${Frames.list.length})`;
   $('#lkAll').replaceChildren(...Frames.order.map(i => {
-    const f = Frames.list[i], has = luck.own[i], on = luck.wear === i, b = el('button', `lk t${f.lv}${has ? '' : ' no'}${i === at ? ' at' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${f.n} ${Frames.TIER[f.lv]}${on ? ' ใส่อยู่' : has ? ' มีแล้ว' : ' ยังไม่มี'}`);
+    const f = Frames.list[i], has = luck.own[i], on = luck.wear === i, b = el('button', `lk t${f.lv}${has ? '' : f.lv > 3 && !f.only ? ' no dark' : ' no'}${i === at ? ' at' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${f.n} ${Frames.TIER[f.lv]}${on ? ' ใส่อยู่' : has ? ' มีแล้ว' : ' ยังไม่มี'}`);
     b.append(img(Frames.wrap(has ? plainSrc(prof[0].a) : '', i, !has))); if (on) b.append(el('small', '', 'ใส่อยู่')); else if (has > 1) b.append(el('small', '', 'x' + has));
     b.addEventListener('click', () => { if (pulling) return; at = i; stage(); drawLuck(); }); return b;
   }));
-  $('#lkWay').replaceChildren(...Object.entries(Frames.PRIZES).map(([lv, p]) => { const e = el('div', luck.lv >= lv ? 'done' : ''), ic = el('span'); ic.innerHTML = luck.lv >= lv ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="#ffe9a8" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>' : p.gem ? GEM : p.tk ? TICKET : `<img alt="" src="${Frames.wrap('', p.frame > 1 ? 1 : 9, true)}">`; e.append(el('b', '', 'Lv.' + lv), ic, el('small', '', p.gem ? `เพชร ${p.gem}` : p.tk ? `ตั๋ว ${p.tk} ใบ` : `กรอบ ${Frames.TIER[p.frame]}+`)); return e; }));
+  $('#lkWay').replaceChildren(...Object.entries(Frames.PRIZES).map(([lv, p]) => { const e = el('div', luck.lv >= lv ? 'done' : ''), ic = el('span'); ic.innerHTML = luck.lv >= lv ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="#ffe9a8" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>' : p.only ? `<img alt="" src="${Frames.wrap('', Frames.CROWN, true)}">` : p.tk ? TICKET : p.gem ? GEM : `<img alt="" src="${Frames.wrap('', p.frame > 1 ? 1 : 9, true)}">`; e.append(el('b', '', 'Lv.' + lv), ic, el('small', '', p.tk ? `คูปอง ${p.tk.toLocaleString('en')}${p.gem ? ` + เพชร ${p.gem}` : ''}${p.only ? ' + กรอบ 100' : ''}` : `กรอบ ${Frames.TIER[p.frame]}+`)); return e; }));
   $('#lkBonus').textContent = luck.all ? 'สะสมครบแล้ว! ชื่อของคุณเป็นสีทองวิบวับ' : 'รับชื่อสีทองวิบวับ + เพชร 500';
 }
 // Shows frame `at` on the stage, with a button to wear it.
 function stage() {
-  const f = Frames.list[at], has = luck.own[at], on = luck.wear === at, s = $('#lkShow'), t = el('span', 'tier t' + f.lv); t.innerHTML = tierIcon(f.lv); t.append(Frames.TIER[f.lv]);
-  s.className = 't' + f.lv; s.replaceChildren(img(Frames.wrap(plainSrc(prof[0].a), at)));
-  const say = [t, el('b', '', `กรอบ${f.n}`)]; if (has) { const w = el('button', 'wear', on ? 'ถอดกรอบ' : 'ใส่กรอบนี้'); w.type = 'button'; w.addEventListener('click', () => { wearFrame(on ? -1 : at); stage(); }); say.push(w); } else say.push(el('small', '', 'ยังไม่มีกรอบนี้'));
+  const f = Frames.list[at], has = luck.own[at], on = luck.wear === at, s = $('#lkShow'), t = el('span', 'tier t' + f.lv); t.innerHTML = tierIcon(f.lv); t.append(f.only ? 'รางวัล Lv 100' : Frames.TIER[f.lv]);
+  const dark = !has && f.lv > 3 && !f.only; s.className = 't' + f.lv + (dark ? ' dark' : ''); s.replaceChildren(img(Frames.wrap(dark ? '' : plainSrc(prof[0].a), at, dark)));
+  const say = [t, el('b', '', `กรอบ${f.n}`)]; if (has) { const w = el('button', 'wear', on ? 'ถอดกรอบ' : 'ใส่กรอบนี้'); w.type = 'button'; w.addEventListener('click', () => { wearFrame(on ? -1 : at); stage(); }); say.push(w); } else say.push(el('small', '', dark ? 'สุ่มได้แล้วถึงจะเห็นของจริง' : f.only ? 'ได้เมื่อถึงเลเวล 100 เท่านั้น ไม่มีในกาชา' : 'ยังไม่มีกรอบนี้'));
   $('#lkSay').replaceChildren(...say);
 }
 function turnStage(d) { if (pulling) return; const o = Frames.order; at = o[(o.indexOf(at) + d + o.length) % o.length]; stage(); drawLuck(); }
 function wearFrame(i) { readLuck(); luck.wear = luck.own[i] ? i : -1; keepLuck(); drawLuck(); if (People.push) People.push(); if (room) room.push(); if (mode) paint(); }
-function openLuck() { readLuck(); at = luck.wear >= 0 ? luck.wear : Frames.order[0]; $('#dLuck').showModal(); $('#dLuck').scrollTop = 0; stage(); drawLuck(); }
+function openLuck() { readLuck(); at = luck.wear >= 0 ? luck.wear : Frames.order.find(i => !Frames.list[i].only); $('#dLuck').showModal(); $('#dLuck').scrollTop = 0; stage(); drawLuck(); }
 async function pullFrames(n) {
   if (pulling) return; readLuck(); const res = Frames.pull(luck, n); if (!res) return drawLuck(); keepLuck(); pulling = true; drawLuck(); $('#lkTk b').textContent = Math.max(0, +$('#lkTk b').textContent - n);
   const s = $('#lkShow'), best = Math.max(...res.got.map(x => Frames.list[x.i].lv)), orb = el('span', 'orb'); orb.innerHTML = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11Q1.300-1.300 11 0 1.300 1.300 0 11-1.300 1.300-11 0-1.300-1.300 0-11z" fill="#fff"/></svg>';
@@ -490,26 +493,26 @@ $('#lkTk').addEventListener('click', () => { if (pulling) return; readLuck(); co
 $('#lkGem').addEventListener('click', () => luckSay('สุ่มได้ของซ้ำรับเพชรคืน 20 ต่อชิ้น และได้จากรางวัลเลเวล 20'));
 function luckSay(t) { const e = $('#lkNote'); e.textContent = t; e.hidden = false; clearTimeout(luckSay.t); luckSay.t = setTimeout(() => e.hidden = true, 3500); }
 document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = $('#hbGem span').innerHTML = $('#egGem span').innerHTML = GEM;
-$('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากพิเศษ', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
+$('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากพิเศษ', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i && !f.only).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
 // The hot spring gets what it needs from here.
 const spa = Spa({ walker: () => { readLuck(); return Pets.walker(luck.pet); }, petted: () => petHouse.open(luck.pet.on), seat: c => top10.rank(c), $, el, cid, store, toast, beep, name: myName, dressed: () => { if (prof[0].c) wearFace(); }, face: () => wearFace(), pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, back: () => { unhash(); game = 's'; toLobby(); if (People.push) People.push(); }, home: () => { unhash(); show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: () => openGacha(), day: today, sparkle, calm,
   spend: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; },
   hair: () => { readLuck(); return luck.hair; }, hairBox: () => openGacha(),
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
-  soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now(), +take); if (r) { got = r.got; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
+  soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now(), +take); if (r) { got = r.got; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: topLv() ? 0 : Frames.soakLeft(luck, today()), full: topLv(), ...Frames.SOAK }; } });
 const top10 = Top({ cid, $, el, store, spa, calm });
 const friends = Friends({ $, el, store, toast, beep, cid, self: () => top10.self(), seal: async (t, e) => Net.seal(t, await sharedKey(e)), unseal: async (d, e) => Net.unseal(d, await sharedKey(e)), img: a => img(src(a)), where: p => WHERE[p.k](p.r), invite: p => chooseGame(p), changed: () => drawFolks() });
-const yard = Yard({ rank: c => top10.rank(c), $, el, cid, spa, store, name: myName, gold: () => luck.all ? 'gold' : '', active: () => !!mode && body.dataset.s === 'game', chatPage: () => phone.matches && page === 1, place: () => room ? room.info.id : mode, members: () => room ? [...room.members.values()].filter(m => !m.gone).map(m => ({ c: m.c, n: m.n, w: m.w, gold: gold(m.a) })) : [], push: () => room && room.push(), send: m => room && room.send(m) });
+const yard = Yard({ rank: c => top10.rank(c), $, el, cid, spa, store, name: myName, gold: () => luck.all ? 'gold' : '', active: () => !!mode && body.dataset.s === 'game', shown: () => page === 2, place: () => room ? room.info.id : mode, members: () => room ? [...room.members.values()].filter(m => !m.gone).map(m => ({ c: m.c, n: m.n, w: m.w, gold: gold(m.a) })) : [], push: () => room && room.push(), send: m => room && room.send(m) });
 const grand = Grand({ calm, audio });
 const openHair = HairBox({ $, el, app: { grand: o => grand.reveal(o), won: l => shout.won('h', l), luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, male: () => spa.look()?.g === 'm', pull: (n, man) => { readLuck(); const got = Frames.pullHair(luck, n, Math.random, man); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
-  beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
+  beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), fits: n => spa.fits(n), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
 const news = News({ $, el, store, known: !!saved.a?.n, free: () => !mode && body.dataset.s === 'games' && !body.classList.contains('wait') && !document.querySelector('dialog[open]') });
 const petHouse = PetHouse({ $, el, beep, sparkle, toast, calm, grand: o => grand.reveal(o), won: (k, l) => shout.won(k, l), luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); }, follow: () => spa.walkPet(), swap: () => { readLuck(); const n = Frames.swap(luck); if (n) { keepLuck(); drawLuck(); beep(660, 880); } return n ? `แลกเพชร ${(n * Frames.PRICE).toLocaleString('en')} เป็นตั๋ว ${n.toLocaleString('en')} ใบแล้ว` : `ใช้เพชร ${Frames.PRICE} แลกตั๋วได้ 1 ใบ ตอนนี้เพชรยังไม่พอ`; } });
 // One way in: the list of the gachas. What stands on each comes from what is in it.
 function openGacha() {
   readLuck(); const H = Frames.HAIR, n = l => l.filter(i => luck.hair[i]).length, cl = [...H.box(0), ...H.box(1).filter(i => !H.eye(i))], ac = H.box(2);
   const pick = l => l.map(i => openHair.thumb(i)), put = (id, pics, got, all) => { $(id + ' .gp').replaceChildren(...pics); $(id + ' small').textContent = `มีแล้ว ${got}/${all} แบบ`; };
-  put('#gaF', Frames.order.slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length, Frames.list.length); put('#gaC', pick([61, 203, 606]), n(cl), cl.length); put('#gaA', pick([147, 706, 101]), n(ac), ac.length); put('#gaP', [18, 1, 38].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length, Pets.list.length);
+  put('#gaF', Frames.order.filter(i => Frames.list[i].lv < 4).slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length, Frames.list.length); put('#gaC', pick([25, 945, 602]), n(cl), cl.length); put('#gaA', pick([104, 706, 101]), n(ac), ac.length); put('#gaP', [17, 1, 37].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length, Pets.list.length);
   $('#gaTk b').textContent = luck.tk.toLocaleString('en'); $('#dGa').showModal();
 }
 for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')], ['#gaP', () => petHouse.eggs()]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });
@@ -790,7 +793,7 @@ $('#wear').innerHTML = Object.keys(Art.wear).map(k => `<label><input type="radio
 $(`[name=wr][value=${outfit}]`).checked = true; $(`[name=th][value=${theme}]`).checked = true; $('#face').checked = face; $('#snd').checked = sound; body.dataset.th = theme;
 $('#wear').addEventListener('change', e => { outfit = e.target.value; saveMe(); heroBear(); });
 $('#theme').addEventListener('change', e => { theme = body.dataset.th = e.target.value; saveMe(); });
-$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); body.dataset.lt = glow ? 1 : 0; $('#glow').checked = glow; $('#glow').addEventListener('change', e => { glow = e.target.checked; body.dataset.lt = glow ? 1 : 0; saveMe(); }); $('#invOn').checked = invites; $('#invOn').addEventListener('change', e => { invites = e.target.checked; saveMe(); }); $('#snowOn').checked = snowOn; $('#snowOn').addEventListener('change', e => { snowOn = e.target.checked; if (!snowOn) snow.width = 0; saveMe(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
+$('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); if (mode) rebuild(); }); body.dataset.lt = glow ? 1 : 0; $('#glow').checked = glow; $('#glow').addEventListener('change', e => { glow = e.target.checked; body.dataset.lt = glow ? 1 : 0; saveMe(); }); $('#fxOn').checked = Fx.on; $('#fxOn').addEventListener('change', e => Fx.turn(e.target.checked)); $('#invOn').checked = invites; $('#invOn').addEventListener('change', e => { invites = e.target.checked; saveMe(); }); $('#snowOn').checked = snowOn; $('#snowOn').addEventListener('change', e => { snowOn = e.target.checked; if (!snowOn) snow.width = 0; saveMe(); }); $('#snd').addEventListener('change', e => { sound = e.target.checked; saveMe(); beep(660); });
 
 /* ---------- start ---------- */
 heroBear();

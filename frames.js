@@ -65,6 +65,8 @@ const Frames = (() => {
     ['ออนเซ็นใต้แสงจันทร์', '#4d7dff', '#ff9ad1', '#fff0c2', 59.8, 59.5, 58.5, 49, 50],
     ['ศาลเจ้าจันทราซากุระ', '#a45cff', '#ffcf5c', '#ffe0f2', 57.5, 61.3, 48.5]
   ].map(([n, c, c2, s, x, y, r, py = y, h = r], art) => ({ lv: 4, n, c, c2, s, x, y, r, py, h, art })));
+  // The frame of the last level: never in the gacha, only for reaching level 100 (made with server/pets3d/frame100.py).
+  const CROWN = list.push({ lv: 4, only: 100, n: 'ราชันร้อยเลเวล', c: '#ffb52e', c2: '#fff0b0', s: '#fff6cf', x: 60, y: 63, r: 41, py: 63, h: 41, art: 5 }) - 1;
   const CSS = '<style>.tw{transform-box:fill-box;transform-origin:center}.run{opacity:0}@media(prefers-reduced-motion:no-preference){.run{opacity:1;animation:r 3.2s linear infinite}.glow{animation:g 1.6s ease-in-out infinite alternate}.tw{animation:t 2.2s ease-in-out infinite}@keyframes r{to{stroke-dashoffset:-100}}@keyframes g{from{opacity:.45}}@keyframes t{0%,100%{opacity:.15;transform:scale(.35)}45%,60%{opacity:1;transform:scale(1.15)}}}</style>';
   // Mythic light: two colours breathing behind the ring, a band of light sweeping over the painted parts only, sparkles all round and stars that circle the ring.
   const CSS4 = '<style>.tw{transform-box:fill-box;transform-origin:center}.sw,.or{opacity:0}@media(prefers-reduced-motion:no-preference){.sw{opacity:1;animation:s 3.4s ease-in-out infinite}.sw.b{animation-delay:-1.5s}.h1,.h2{animation:g 1.8s ease-in-out infinite alternate}.h2{animation-delay:-1.8s}.tw{animation:t 1.7s ease-in-out infinite}.or{opacity:1;transform-origin:60px 60px;animation:o 9s linear infinite}.or.b{animation-duration:13s;animation-direction:reverse}@keyframes s{0%{transform:translateX(-150px)}70%,100%{transform:translateX(150px)}}@keyframes g{from{opacity:.25}}@keyframes o{to{transform:rotate(360deg)}}@keyframes t{0%,100%{opacity:.1;transform:scale(.25)}45%,60%{opacity:1;transform:scale(1.2)}}}</style>';
@@ -88,15 +90,16 @@ const Frames = (() => {
   }
 
   /* ----- luck and levels ----- */
+  const TOP = 100; // the last level: exp counts no further there
   const TIER = ['Normal', 'Rare', 'Epic', 'Legend', 'Mythic'], ODDS = [49, 30, 15, 5, 1], LEGEND = 50, GEMS = [20, 20, 20, 20, 20], PRICE = 30;
   // Mythic frames come from luck alone: no promise after so many tries, and the bonus for a full set does not ask for them.
-  const BASE = list.filter(f => f.lv < 4).length, order = list.map((f, i) => i).sort((a, b) => list[b].lv - list[a].lv || a - b);
+  const BASE = list.filter(f => f.lv < 4).length, order = list.map((f, i) => i).sort((a, b) => list[b].lv - list[a].lv || (list[b].only || 0) - (list[a].only || 0) || a - b);
   // What some levels bring besides the usual ticket. frame = a new frame of at least that rank.
-  const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { gem: 300 }, 25: { frame: 2 } };
+  const PRIZES = { 5: { tk: 3 }, 10: { tk: 5 }, 15: { frame: 1 }, 20: { tk: 200, gem: 300 }, 25: { frame: 2 }, ...Object.fromEntries([30, 40, 50, 60, 70, 80, 90].map(l => [l, { tk: l * 10 }])), 100: { tk: 1000, only: true } };
   // What only comes from the hair and wing gacha. Hairstyles for her go by their number in the wardrobe: 41 to 60 common, 21 to 40 very rare, 61 to 65 the
   // rarest. Wings are 100 + their number: 1 to 6 very rare, 7 to 26 in between, 27 to 46 common, 47 the one legend: luck alone (1 in 5,000), never promised at 88. Gowns for her are 200 + their number, all among the rarest.
-  // Hairstyles for him are 300 + their number: 21 to 41 common, 42 to 51 in between, 52 to 56 the rarest. Whole suits for him are 600 + their number, very rare. He and she have a box each (man = 1 or 0), wings are in both. ORDER goes from the best tier down; LIT tiers wait in their light.
-  const HAIR = { SURE: 88, TIER: ['หาง่าย', 'หายากมาก', 'หายากที่สุด', 'ปานกลาง', 'ระดับตำนาน'], ODDS: [73.98, 5, 1, 20, .02], GEMS: [20, 20, 20, 20, 20], ORDER: [4, 2, 1, 3, 0], WING: 100, GOWN: 200, MAN: 300, TOP: 400, LOW: 500, SUIT: 600, FX: 700, EYE: 800, HERTOP: 900, HERLOW: 1000, DRESS: 210, base: n => Math.floor((n - 1) / 100) * 100, slot: n => [0, 6, 7, 0, 1, 2, 7, 8, 4, 1, 2][Math.floor((n - 1) / 100)], man: n => n > 300 && n < 701, fx: n => n > 700 && n < 800, eye: n => n > 800 && n < 900, both: n => n > 100 && n < 200 || n > 700 && n < 900, wing: n => n > 100 && n < 200, gown: n => n > 200 && n < 300, lit: t => t === 1 || t === 2 || t === 4, top: t => t === 2 || t === 4, all: [...Array.from({ length: 50 }, (_, i) => i + 21), ...Array.from({ length: 47 }, (_, i) => i + 101), ...Array.from({ length: 31 }, (_, i) => i + 201), ...Array.from({ length: 36 }, (_, i) => i + 321), ...Array.from({ length: 49 }, (_, i) => i + 441), ...Array.from({ length: 44 }, (_, i) => i + 541), ...Array.from({ length: 15 }, (_, i) => i + 601), ...Array.from({ length: 8 }, (_, i) => i + 701), ...Array.from({ length: 10 }, (_, i) => i + 821), ...Array.from({ length: 21 }, (_, i) => i + 941), ...Array.from({ length: 42 }, (_, i) => i + 1041)], of: n => n > 1061 ? 1 : n > 1000 ? 3 : n > 900 ? 1 : n > 605 && n < 611 ? 2 : n > 600 ? 1 : n > 400 ? 3 : n > 351 ? 2 : n > 341 ? 3 : n > 300 ? 0 : n > 210 ? 3 : n > 200 ? 2 : n === 147 ? 4 : n > 126 ? 0 : n > 106 ? 3 : n > 100 ? 1 : n > 60 ? 2 : n > 40 ? 0 : 1 };
+  // Hairstyles for him are 300 + their number: 21 to 41 common, 42 to 51 in between, 52 to 56 the rarest, 57 to 61 in between, 62 to 66 very rare (they can be dyed). Whole suits for him are 600 + their number, very rare. He and she have a box each (man = 1 or 0), wings are in both. ORDER goes from the best tier down; LIT tiers wait in their light.
+  const HAIR = { SURE: 88, TIER: ['หาง่าย', 'หายากมาก', 'หายากที่สุด', 'ปานกลาง', 'ระดับตำนาน'], ODDS: [73.98, 5, 1, 20, .02], GEMS: [20, 20, 20, 20, 20], ORDER: [4, 2, 1, 3, 0], WING: 100, GOWN: 200, MAN: 300, TOP: 400, LOW: 500, SUIT: 600, FX: 700, EYE: 800, HERTOP: 900, HERLOW: 1000, DRESS: 210, base: n => Math.floor((n - 1) / 100) * 100, slot: n => [0, 6, 7, 0, 1, 2, 7, 8, 4, 1, 2][Math.floor((n - 1) / 100)], man: n => n > 300 && n < 701, fx: n => n > 700 && n < 800, eye: n => n > 800 && n < 900, both: n => n > 100 && n < 200 || n > 700 && n < 900, wing: n => n > 100 && n < 200, gown: n => n > 200 && n < 300, lit: t => t === 1 || t === 2 || t === 4, top: t => t === 2 || t === 4, all: [...Array.from({ length: 50 }, (_, i) => i + 21), ...Array.from({ length: 47 }, (_, i) => i + 101), ...Array.from({ length: 31 }, (_, i) => i + 201), ...Array.from({ length: 46 }, (_, i) => i + 321), ...Array.from({ length: 49 }, (_, i) => i + 441), ...Array.from({ length: 44 }, (_, i) => i + 541), ...Array.from({ length: 15 }, (_, i) => i + 601), ...Array.from({ length: 28 }, (_, i) => i + 701), ...Array.from({ length: 10 }, (_, i) => i + 821), ...Array.from({ length: 21 }, (_, i) => i + 941), ...Array.from({ length: 42 }, (_, i) => i + 1041)], of: n => n > 1061 ? 1 : n > 1000 ? 3 : n > 900 ? 1 : n > 605 && n < 611 ? 2 : n > 600 ? 1 : n > 400 ? 3 : n > 361 ? 1 : n > 356 ? 3 : n > 351 ? 2 : n > 341 ? 3 : n > 300 ? 0 : n > 210 ? 3 : n > 200 ? 2 : n === 147 ? 4 : n > 126 ? 0 : n > 106 ? 3 : n > 100 ? 1 : n > 60 ? 2 : n > 40 ? 0 : 1 };
   // Three boxes: 0 her clothes, 1 his clothes (hair and eyes too), 2 what is worn on top, wings and effects, for both.
   HAIR.acc = n => HAIR.wing(n) || HAIR.fx(n); HAIR.box = k => HAIR.all.filter(n => k === 2 ? HAIR.acc(n) : !HAIR.acc(n) && (HAIR.both(n) || HAIR.man(n) === !!k));
   HAIR.has = (t, man) => HAIR.box(man).some(n => HAIR.of(n) === t);
@@ -113,21 +116,21 @@ const Frames = (() => {
   const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0, hp: 0, pet: { on: 0, p: {}, g: {} } });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
-    if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
+    if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i]; if (s.lv >= TOP) own[CROWN] = 1; else delete own[CROWN];
     const hair = {}; for (const n of HAIR.all) if (whole(s.hair?.[n], 1, 1e6, 0)) hair[n] = s.hair[n];
     // Records from before the promise: everything drawn so far counts, unless a gold one was among it.
     const past = Object.keys(hair).some(n => HAIR.top(HAIR.of(+n))) ? 0 : Math.min(HAIR.SURE - 1, Object.values(hair).reduce((a, b) => a + b, 0));
-    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0), hp: whole(s.hp, 0, Pets.SURE - 1, 0), pet: Pets.clean(s.pet) };
+    return { exp: s.lv >= TOP ? 0 : whole(s.exp, 0, 1e6, 0), lv: Math.min(TOP, whole(s.lv, 1, 999, 1)), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0), hp: whole(s.hp, 0, Pets.SURE - 1, 0), pet: Pets.clean(s.pet) };
   }
   function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.
   function gain(s, n, rnd = Math.random) {
-    const got = { up: 0, tk: 0, gem: 0, frames: [] }; s.exp += n;
-    while (s.lv < 999 && s.exp >= need(s.lv)) {
-      s.exp -= need(s.lv); s.lv++; got.up++; const p = PRIZES[s.lv] || (s.lv % 5 ? {} : { tk: 3 }); got.tk += 1 + (p.tk || 0); got.gem += p.gem || 0;
+    const got = { up: 0, tk: 0, gem: 0, frames: [] }; if (s.lv < TOP) s.exp += n;
+    while (s.lv < TOP && s.exp >= need(s.lv)) {
+      s.exp -= need(s.lv); s.lv++; got.up++; const p = PRIZES[s.lv] || (s.lv % 5 ? {} : { tk: 3 }); got.tk += 1 + (p.tk || 0); got.gem += p.gem || 0; if (p.only) { s.own[CROWN] = 1; got.frames.push(CROWN); }
       if (p.frame) { const left = list.map((f, i) => i).filter(i => !s.own[i] && list[i].lv >= p.frame && list[i].lv < 3); if (left.length) { const i = left[Math.floor(rnd() * left.length)]; s.own[i] = 1; got.frames.push(i); } else got.gem += 300; }
     }
-    s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
+    if (s.lv >= TOP) s.exp = 0; s.tk += got.tk; s.gem += got.gem; got.all = complete(s); return got;
   }
   function daily(s, day) { if (s.day === day) return false; s.day = day; s.tk++; return true; }
   // The check-in: ck = the day of the last one, cn = how many there have been. Answers the coupons given.
@@ -137,13 +140,13 @@ const Frames = (() => {
   const SOAK = { give: 5, every: 30, max: 1000 };
   const soakLeft = (s, day) => SOAK.max - (s.sd === day ? s.sn : 0);
   // n turns of half a minute at once, for somebody who was away meanwhile; never more than the time since the last one.
-  function soak(s, day, now, n = 1) { n = Math.min(n, Math.ceil(soakLeft(s, day) / SOAK.give), Math.floor((Math.abs(now - s.st) + 2000) / 1000 / SOAK.every)); if (n < 1) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give * n; s.st = now; return { ...gain(s, SOAK.give * n), got: SOAK.give * n }; }
+  function soak(s, day, now, n = 1) { if (s.lv >= TOP) return null; n = Math.min(n, Math.ceil(soakLeft(s, day) / SOAK.give), Math.floor((Math.abs(now - s.st) + 2000) / 1000 / SOAK.every)); if (n < 1) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give * n; s.st = now; return { ...gain(s, SOAK.give * n), got: SOAK.give * n }; }
   // All gems at once, as far as they make whole tickets; answers how many.
   function swap(s) { const n = Math.floor(s.gem / PRICE); s.gem -= n * PRICE; s.tk += n; return n; }
   function one(s, rnd, min) {
     s.tk--; s.g++; const x = rnd() * 100; let t = 4, up = ODDS[4]; while (t && x >= up) up += ODDS[--t];
     t = t === 4 ? 4 : s.g >= LEGEND ? 3 : Math.max(t, min); if (t === 3) s.g = 0;
-    const pool = list.map((f, i) => i).filter(i => list[i].lv === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.own[i], gem = isNew ? 0 : GEMS[t];
+    const pool = list.map((f, i) => i).filter(i => list[i].lv === t && !list[i].only), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.own[i], gem = isNew ? 0 : GEMS[t];
     s.own[i] = (s.own[i] || 0) + 1; s.gem += gem; return { i, isNew, gem };
   }
   // n is 1 or 10; ten together always hold a Rare or better.
@@ -152,6 +155,6 @@ const Frames = (() => {
     for (let k = 0; k < n; k++) got.push(one(s, rnd, n === 10 && k === 9 && !got.some(x => list[x.i].lv) ? 1 : 0));
     return { got, all: complete(s) };
   }
-  return { CHECK, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
+  return { TOP, CROWN, CHECK, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;
