@@ -1,12 +1,12 @@
 /* The first page: the two children breathe, wave a little and blink; petals and leaves drift past.
    Every picture is drawn once at start. Only the parts that move are bent, a few frames each, so a page costs almost nothing to show. */
-const Home = (calm, ver) => {
+const Home = calm => {
   // w, h: size of the picture. eye: where the closed eyes go. bend: parts that swing round a point, by weight along and across a line.
   const KIDS = {
     boy: { w: 440, h: 545, eye: [173, 173], bend: [{ x: 306, y: 311, tx: 402, ty: 230, wide: 62, a: .085, ph: 0, sp: 2.1 }] },
     girl: { w: 475, h: 495, eye: [121, 163], bend: [{ x: 105, y: 284, tx: 56, ty: 214, wide: 44, a: -.07, ph: 0, sp: 1.9 }, { x: 230, y: 284, tx: 348, ty: 242, wide: 48, a: .06, ph: 1.2, sp: 1.9 }, { x: 400, y: 150, tx: 440, ty: 360, wide: 80, a: .035, ph: 2, sp: 1.1 }] }
   };
-  const N = 9, pic = s => { const i = new Image(); i.src = `home/${s}.webp?v=${ver}`; return i.decode().then(() => i); }, ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, kids = [];
+  const N = 9, pic = s => { const i = new Image(); i.src = mark(`home/${s}.webp`); return i.decode().then(() => i); }, ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, kids = [];
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
   // The frames of one moving part: from one end of the swing to the other.
   function swing(src, W, H, b) {
