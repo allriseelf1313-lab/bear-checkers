@@ -17,12 +17,13 @@ def egg(kind,tier):
     m=np.zeros(len(v)); th=np.arctan2(Y,X)
     for a,zc,s in spots:
         d=(th-(a0+a)+np.pi)%(2*np.pi)-np.pi; ss=np.sin(np.arccos(np.clip((zc-.52)/.52,-1,1)))*.4; p=d*ss/s; q=(Z-zc)/s; D=lambda x,y,rx,ry:st(np.hypot((p-x)/rx,(q-y)/ry),1.08,.94)
-        if kind<2: k=np.max([D(0,-.25,.5,.4),D(-.52,.28,.17,.22),D(-.19,.52,.17,.23),D(.19,.52,.17,.23),D(.52,.28,.17,.22)],0)
+        if kind==4: a5=np.arctan2(p,q); k=st(np.hypot(p,q)-(.62+.34*np.cos(a5*5)),.05,-.05)
+        elif kind<2: k=np.max([D(0,-.25,.5,.4),D(-.52,.28,.17,.22),D(-.19,.52,.17,.23),D(.19,.52,.17,.23),D(.52,.28,.17,.22)],0)
         elif kind==2: k=np.max([D(0,-.25,.48,.42),D(-.22,.42,.17,.46),D(.22,.42,.17,.46)],0)
         else: k=st(np.abs(p)-.42*np.sqrt(np.clip(1-q*q,0,1))*np.clip(1-.45*q,0,2),.03,-.03)*(np.abs(q)<1)*(1-.6*st(np.abs(p),.06,.03))
         m=np.maximum(m,k)
     c=mix(c,np.tile(C(mk),(len(v),1)),m*.92); sp=st(noise(v,120,kind),.95,1.05)*.5; c=mix(c,np.tile(C(mk),(len(v),1)),sp*(m<.1)*.6)
-    addmesh(v,f,mat('egg',rough=.32,coat=.6 if tier<3 else 1,attr=True,sss=.12,metal=0 if tier<3 else .35),c); shot(f'e{kind}{tier}.png',1.34,.55,288,40)
+    addmesh(v,f,mat('egg',rough=.32,coat=.6 if tier<3 else 1,attr=True,sss=.12,metal=0 if tier<3 else .35),c); shot(f'g{tier}.png' if kind==4 else f'e{kind}{tier}.png',1.34,.55,288,40)
 def bowls():
     for nm,col,w in(('bf','#ff7fa6',0),('bw','#5aa8f5',1)):
         reset(); m=mat('b',C(col),.25,.8); lathe([(0,.0),(.27,.0),(.3,.02),(.25,.2),(.23,.215),(.21,.2),(.23,.1),(0,.08)],(0,0,0),m)
@@ -71,6 +72,6 @@ def room(night):
     else: area((-1.6,-2.6,3.4),(0,.4,.5),130,1.8,(1,.95,.88)); area((wx,D-.4,1.7),(.2,-.7,0),26,.8,(1,.97,.85))
     cam=sc.camera; cam.data.type='PERSP'; cam.data.lens=50; cam.data.sensor_width=36; p=Vector((0,-6.1,1.62)); t=Vector((0,0,.86)); cam.location=p; cam.rotation_euler=(t-p).to_track_quat('-Z','Y').to_euler(); sc.cycles.samples=48; sc.cycles.max_bounces=6; sc.render.film_transparent=False; sc.render.resolution_x=960; sc.render.resolution_y=630; sc.render.filepath='room%d.png'%night; bpy.ops.render.render(write_still=True)
 w=sys.argv[1]
-if w=='eggs': [egg(k,t) for k in range(4) for t in range(4)]
+if w=='eggs': [egg(4,t) for t in range(4)]
 elif w=='bowls': bowls()
 else: room(int(w))

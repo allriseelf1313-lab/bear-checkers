@@ -110,7 +110,7 @@ const Frames = (() => {
     return Array.from({ length: n }, () => { let x = rnd() * 100; let t = HAIR.ORDER.find(t => (x -= odds[t]) < 0) ?? 0; if (++s[g] >= HAIR.SURE) t = best; if (t === best) s[g] = 0; const pool = box.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
   }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0, hp: 0, pet: { on: 0, p: {} } });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0, hp: 0, pet: { on: 0, p: {}, g: {} } });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];

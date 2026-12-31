@@ -13,7 +13,7 @@ const Shout = ({ $, store, beep, cid, name, gems, pay, prize }) => {
   // Somebody drew one of the rarest: only what it was travels (k = which gacha, i = the numbers), the words are put together here.
   function won(m) {
     if (typeof m.f !== 'string' || !/^[0-9a-f]{12}$/.test(m.f) || !Array.isArray(m.i) || line.length > 11) return; const l = m.i.slice(0, 5).map(i => prize(m.k, i)); if (!l.length || !l.every(Boolean)) return; const k = 'w' + m.f + today(), c = count.get(k) || 0; if (c >= 40) return; count.set(k, c + 1);
-    line.push({ n: tidy(m.n, 20) || 'ใครบางคน', x: `สุ่มได้ ${l.map(p => p.x).join(' และ ')} ระดับ${l[0].r || 'หายากที่สุด'} ยินดีด้วย!`, pic: l[0].pic }); next();
+    line.push({ n: tidy(m.n, 20) || 'ใครบางคน', x: l[0].say || `สุ่มได้ ${l.map(p => p.x).join(' และ ')} ระดับหายากที่สุด ยินดีด้วย!`, pic: l[0].pic }); next();
   }
   function hear(m) {
     if (m.t === 'won') return won(m);

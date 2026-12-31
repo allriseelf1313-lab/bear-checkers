@@ -1,7 +1,7 @@
 // The pets: dogs, cats, rabbits and birds that come out of eggs. What there is, how one grows and gets hungry, and how each is drawn (from the pictures in pet/).
 // A pet's number is its kind times ten plus 1 to 8: 1 to 3 common, 4 and 5 in between, 6 and 7 rare, 8 very rare. Only the very rare ones shine.
 const Pets = (() => {
-  const MIN = 6e4, KIND = ['สุนัข', 'แมว', 'กระต่าย', 'นก'], TIER = ['ทั่วไป', 'ปานกลาง', 'หายาก', 'หายากมาก'], ODDS = [74, 20, 5, 1], SURE = 88, GEM = 20, WALK = 5, TOP = 15;
+  const MIN = 6e4, KIND = ['สุนัข', 'แมว', 'กระต่าย', 'นก'], TIER = ['ทั่วไป', 'ปานกลาง', 'หายาก', 'หายากมาก'], ODDS = [74, 20, 5, 1], SURE = 88, GEM = 20, COST = 100, SELL = 20, MOST = 100, WALK = 5, TOP = 15;
   const NAMES = [
     ['ชิบะ', 'บีเกิล', 'พุดเดิ้ล', 'ฮัสกี้', 'คอร์กี้', 'ปอมขาว', 'ดัลเมเชียน', 'สุนัขเทพสุริยัน'],
     ['แมวส้ม', 'แมวดำ', 'แมวลายเสือเทา', 'แมวสามสี', 'วิเชียรมาศ', 'เปอร์เซียขาว', 'แมวหูพับ', 'แมวเทพจันทรา'],
@@ -17,19 +17,28 @@ const Pets = (() => {
   const CARE = [['f', 'ให้ข้าว', 'อิ่ม', 10, 35], ['w', 'ให้น้ำ', 'น้ำ', 8, 35], ['j', 'เล่นด้วย', 'ความสุข', 12, 25], ['b', 'อาบน้ำ', 'ความสะอาด', 24, 50]];
   const now = (p, k, t) => { const c = CARE.find(c => c[0] === k); return Math.max(0, Math.min(100, p[k] - Math.max(0, t - p.t) / 36e5 / c[3] * 100)); }, all = (p, t) => CARE.map(c => now(p, c[0], t)), sad = (p, t) => !p.e && all(p, t).some(v => v < 25), strike = (p, t) => !p.e && (now(p, 'f', t) <= 0 || now(p, 'w', t) <= 0);
   function settle(p, t) { const v = all(p, t); CARE.forEach((c, i) => p[c[0]] = Math.round(v[i] * 100) / 100); p.t = t; }
-  const born = t => ({ n: '', x: 0, e: t + HATCH, f: 40, w: 40, j: 40, b: 60, t });
+  // An egg is only its rarity (r) and when it hatches (e): which animal it is, is drawn as it hatches, so nobody can know before. (k: eggs from the first version knew.)
+  const fresh = t => ({ n: '', x: 0, e: 0, f: 40, w: 40, j: 40, b: 60, t }), uid = () => 'e' + Array.from(crypto.getRandomValues(new Uint8Array(6)), v => v.toString(16).padStart(2, '0')).join('');
   function care(p, k, t) { if (p.e) return null; const c = CARE.find(c => c[0] === k), v = now(p, k, t); if (v > 92) return null; const was = lv(p); settle(p, t); p[k] = Math.min(100, p[k] + c[4]); const got = Math.round(p[k] - v); p.x = Math.min(FULL, p.x + got); return { got, was, lv: lv(p) }; }
-  const warm = (p, t) => { if (p.e) p.e = Math.max(t, p.e - MIN); }, hatch = (p, t) => { if (!p.e || p.e > t) return false; Object.assign(p, { e: 0, x: 0, f: 40, w: 40, j: 40, b: 60, t }); return true; };
+  const warm = (g, t) => { if (g) g.e = Math.max(t, g.e - MIN); }, eggs = s => Object.keys(s.g).length;
+  // s the purse, u the egg's name in s.pet.g
+  function hatch(s, u, t, rnd = Math.random) { const g = s.pet.g[u]; if (!g || g.e > t) return null; const l = list.filter(i => of(i) === g.r), id = g.k || l[Math.floor(rnd() * l.length)], isNew = !s.pet.p[id]; delete s.pet.g[u]; if (isNew) s.pet.p[id] = fresh(t); else s.gem += GEM; return { id, isNew, gem: isNew ? 0 : GEM }; }
+  function sell(s, u) { if (!s.pet.g[u]) return 0; delete s.pet.g[u]; s.gem += SELL; return SELL; }
   const text = s => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, 14) : '', num = (v, hi, d) => Number.isFinite(v) && v >= 0 && v <= hi ? v : d;
-  function clean(s) { const o = { on: 0, p: {} }; for (const id of list) { const q = s?.p?.[id]; if (!q || typeof q !== 'object') continue; o.p[id] = { n: text(q.n), x: Math.floor(num(q.x, FULL, 0)), e: Math.min(num(q.e, 1e14, 0), Date.now() + HATCH), f: num(q.f, 100, 50), w: num(q.w, 100, 50), j: num(q.j, 100, 50), b: num(q.b, 100, 50), t: Math.min(num(q.t, 1e14, Date.now()), Date.now()) }; } if (o.p[s?.on] && lv(o.p[s.on]) >= WALK) o.on = +s.on; return o; }
+  function clean(s) {
+    const o = { on: 0, p: {}, g: {} }, far = Date.now() + HATCH; for (const id of list) { const q = s?.p?.[id]; if (!q || typeof q !== 'object') continue; if (q.e > 0) { o.g['k' + id] = { r: of(id), e: Math.min(num(q.e, 1e14, far), far), k: id }; continue; } o.p[id] = { n: text(q.n), x: Math.floor(num(q.x, FULL, 0)), e: 0, f: num(q.f, 100, 50), w: num(q.w, 100, 50), j: num(q.j, 100, 50), b: num(q.b, 100, 50), t: Math.min(num(q.t, 1e14, Date.now()), Date.now()) }; }
+    if (s?.g && typeof s.g === 'object') for (const [u, q] of Object.entries(s.g).slice(0, MOST * 3)) if (/^(e[0-9a-f]{12}|k\d\d?)$/.test(u) && q && [0, 1, 2, 3].includes(q.r)) o.g[u] = { r: q.r, e: Math.min(num(q.e, 1e14, far) || 1, far), ...(has(q.k) && of(q.k) === q.r ? { k: q.k } : {}) };
+    if (o.p[s?.on] && lv(o.p[s.on]) >= WALK) o.on = +s.on; return o;
+  }
   // Eggs out of the gacha: s is the purse (tk, gem, hp = tries since the last very rare one, pet).
   function pull(s, n, t = Date.now(), rnd = Math.random) {
-    if (s.tk < n) return null; s.tk -= n; return Array.from({ length: n }, () => { let r = rnd() * 100, k = [3, 2, 1].find(k => (r -= ODDS[k]) < 0) || 0; if (++s.hp >= SURE) k = 3; if (k === 3) s.hp = 0; const l = list.filter(i => of(i) === k), id = l[Math.floor(rnd() * l.length)], isNew = !s.pet.p[id]; if (isNew) s.pet.p[id] = born(t); else s.gem += GEM; return { id, isNew, gem: isNew ? 0 : GEM }; });
+    if (s.tk < n * COST || eggs(s.pet) + n > MOST) return null; s.tk -= n * COST; return Array.from({ length: n }, () => { let x = rnd() * 100, r = [3, 2, 1].find(k => (x -= ODDS[k]) < 0) || 0; if (++s.hp >= SURE) r = 3; if (r === 3) s.hp = 0; const u = uid(); s.pet.g[u] = { r, e: t + HATCH }; return { u, r }; });
   }
-  // Two devices: nothing that was hatched is ever lost, what both gave is added up, the later one says how hungry it is.
+  // Two devices: nothing that was hatched is ever lost, what both gave is added up, the later one says how hungry it is. An egg that one of them no longer has was hatched or sold there.
   function merge(b, m, t) {
-    const o = { on: 0, p: {} }, B = b?.p || {}, M = m?.p || {}, T = t?.p || {}; for (const id of new Set([...Object.keys(M), ...Object.keys(T), ...Object.keys(B)])) { const x = M[id], y = T[id], z = B[id]; if (!x || !y) { o.p[id] = x || y || z; continue; } const l = x.t > y.t ? x : y; o.p[id] = { ...l, n: z && z.n === x.n ? y.n : x.n || y.n, e: x.e && y.e ? Math.min(x.e, y.e) : 0, x: x.e || y.e ? Math.max(x.x, y.x) : Math.min(FULL, Math.max(x.x, y.x, x.x + y.x - (z ? z.x : Math.min(x.x, y.x)))) }; }
-    o.on = b && b.on === m?.on ? t?.on || 0 : m?.on || 0; return o;
+    const old = q => !q || !q.g, raw = [b, m, t], [cb, cm, ct] = raw.map(clean), o = { on: 0, p: {}, g: {} }, B = cb.p, M = cm.p, T = ct.p; for (const id of new Set([...Object.keys(M), ...Object.keys(T), ...Object.keys(B)])) { const x = M[id], y = T[id], z = B[id]; if (!x || !y) { o.p[id] = x || y || z; continue; } const l = x.t > y.t ? x : y; o.p[id] = { ...l, n: z && z.n === x.n ? y.n : x.n || y.n, x: Math.min(FULL, Math.max(x.x, y.x, x.x + y.x - (z ? z.x : Math.min(x.x, y.x)))) }; }
+    const side = (c, q) => old(q) ? { ...cb.g, ...c.g } : c.g, G = side(cm, m), H = side(ct, t); for (const u of new Set([...Object.keys(G), ...Object.keys(H)])) { const x = G[u], y = H[u]; if (x && y) o.g[u] = { ...x, e: Math.min(x.e, y.e) }; else if (!cb.g[u] && !(x || y).k) o.g[u] = x || y; else if (!cb.g[u] && !o.p[(x || y).k]) o.g[u] = x || y; }
+    o.on = cb.on === cm.on ? ct.on : cm.on; if (!o.p[o.on]) o.on = 0; return o;
   }
   // The one that walks along, as it is told to others: [number, level, name]
   const tag = v => Array.isArray(v) && has(v[0]) && Number.isInteger(v[1]) && v[1] >= WALK && v[1] <= TOP ? [v[0], v[1], text(v[2])] : null;
@@ -38,7 +47,7 @@ const Pets = (() => {
   /* ---------- drawing ---------- */
   // Every pet is a small model with real fur, photographed in 23 poses (pet/<number>.webp, 6 by 4, 288 px each): grown, baby, growing.
   // In a sheet: 0 grown standing, 1-4 walking, 5 eyes shut, 6 happy, 7 sad, 8 asleep; 9-13 baby standing, eyes shut, happy, sad, asleep; 14 growing standing, 15-18 walking, 19-22 the rest.
-  const VER = '20261231-58', TAU = Math.PI * 2, F = 288, SCALE = id => kind(id) === 2 ? id === 24 ? [1.85, .76, 0] : [1.95, .86, 0] : kind(id) === 3 ? [1.55, .55, -.03] : [1.74, .7, 0], FORM = [null, { at: 9, walk: 0 }, { at: 14, walk: 1 }, { at: 0, walk: 1 }];
+  const VER = '20261231-59', TAU = Math.PI * 2, F = 288, SCALE = id => kind(id) === 2 ? id === 24 ? [1.85, .76, 0] : [1.95, .86, 0] : kind(id) === 3 ? [1.55, .55, -.03] : [1.74, .7, 0], FORM = [null, { at: 9, walk: 0 }, { at: 14, walk: 1 }, { at: 0, walk: 1 }];
   const files = new Map(), load = f => { let i = files.get(f); if (!i) { i = new Image(); i.decoding = 'async'; i.onerror = () => setTimeout(() => files.delete(f), 5000); i.src = `pet/${f}.webp?v=${VER}`; files.set(f, i); } return i.complete && i.naturalWidth ? i : null; };
   const star4 = (x, a, b, r) => { x.beginPath(); x.moveTo(a, b - r); x.quadraticCurveTo(a, b, a + r, b); x.quadraticCurveTo(a, b, a, b + r); x.quadraticCurveTo(a, b, a - r, b); x.quadraticCurveTo(a, b, a, b - r); x.fill(); }, oval = (x, a, b, r, q) => { x.beginPath(); x.ellipse(a, b, r, q, 0, 0, TAU); };
   // id, st = 1 baby, 2 growing, 3 grown; o: t time, walk 0..1, step, mood '' | happy | sad | eat | sleep, blink. The feet stand on 0,0; a grown one is about 200 high and looks to the right.
@@ -56,12 +65,12 @@ const Pets = (() => {
     for (let i = front ? 0 : 7; i < (front ? 7 : 15); i++) { const u = (t * (.22 + i % 3 * .06) + i * .37) % 1, a = i * 2.4 + t * .5, r = 78 + i % 4 * 15, k = Math.sin(u * Math.PI); x.globalAlpha = k; x.fillStyle = i % 3 ? c[0] : '#fff'; star4(x, Math.cos(a) * r, -30 - u * 150 + Math.sin(a) * 16, 5 + 10 * k * (i % 2 ? 1 : .6)); }
     x.restore();
   }
-  // The egg: its colour tells the rarity, its marks the kind. k: how far it is, 0 to 1 (cracks from .6); shake: turned a little
-  function egg(x, id, { t = 0, k = 0, shake = 0 } = {}) {
-    const top = of(id) === 3, img = load(`e${kind(id)}${of(id)}`), d = 1.34 * 142; x.save(); x.lineJoin = x.lineCap = 'round'; x.fillStyle = 'rgba(20,10,40,.26)'; oval(x, 0, -2, 52, 12); x.fill(); if (top) glow(x, id, t, false); x.rotate(shake); if (img) x.drawImage(img, -d / 2, -d / 2 - .55 * 140, d, d);
-    if (k > .6) for (const [c, w, o] of [['rgba(255,255,255,.75)', 2.5, 2], ['#5b3a2e', 3, 0]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); const P = [[-50, -72], [-36, -86], [-22, -68], [-6, -92], [10, -70], [26, -88], [38, -68], [51, -78]], n = Math.ceil((k - .6) / .4 * 7) + 1; P.slice(0, n).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b + o)); x.stroke(); } x.restore(); if (top) glow(x, id, t, true);
+  // The egg: its colour tells the rarity r, nothing tells the animal. k: how far it is, 0 to 1 (cracks from .6); shake: turned a little
+  function egg(x, r, { t = 0, k = 0, shake = 0 } = {}) {
+    const top = r === 3, img = load('g' + r), d = 1.34 * 142; x.save(); x.lineJoin = x.lineCap = 'round'; x.fillStyle = 'rgba(20,10,40,.26)'; oval(x, 0, -2, 52, 12); x.fill(); if (top) glow(x, 8, t, false); x.rotate(shake); if (img) x.drawImage(img, -d / 2, -d / 2 - .55 * 140, d, d);
+    if (k > .6) for (const [c, w, o] of [['rgba(255,255,255,.75)', 2.5, 2], ['#5b3a2e', 3, 0]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); const P = [[-50, -72], [-36, -86], [-22, -68], [-6, -92], [10, -70], [26, -88], [38, -68], [51, -78]], n = Math.ceil((k - .6) / .4 * 7) + 1; P.slice(0, n).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b + o)); x.stroke(); } x.restore(); if (top) glow(x, 8, t, true);
   }
-  // A still picture of one: st 0 = the egg
-  const pic = (id, st = 3) => { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = `pet/${st ? `t${id}-${st}` : `e${kind(id)}${of(id)}`}.webp?v=${VER}`; return i; };
-  return { list, KIND, TIER, ODDS, SURE, GEM, WALK, TOP, STAGE, CARE, NEED, FULL, HATCH, has, kind, of, name, level, lv, stage, now, all, sad, strike, care, warm, hatch, born, text, clean, pull, merge, tag, walker, draw, egg, pic, load };
+  // Still pictures: of a pet at an age, of an egg by its rarity
+  const still = f => { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = `pet/${f}.webp?v=${VER}`; return i; }, pic = (id, st = 3) => still(`t${id}-${st}`), eggPic = r => still('g' + r);
+  return { list, KIND, TIER, ODDS, SURE, GEM, WALK, TOP, STAGE, CARE, NEED, FULL, HATCH, has, kind, of, name, level, lv, stage, now, all, sad, strike, care, warm, hatch, fresh, text, clean, pull, merge, tag, walker, draw, egg, eggPic, pic, load, COST, SELL, MOST, eggs, sell };
 })();
