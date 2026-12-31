@@ -6,7 +6,7 @@ const Table = (app, spec) => {
 const { cid, img, el, src, toast, store } = app, ID = /^[0-9a-f]{12}$/, now = () => Date.now();
 const BOTS = [['ถั่วแดง', 'p5'], ['ส้มจี๊ด', 'p6'], ['ปุยฝ้าย', 'p3'], ['น้ำผึ้ง', 'p2'], ['ข้าวตัง', 'p8'], ['หมูตุ๋น', 'p9'], ['ลูกพีช', 'p1'], ['โกโก้', 'p7']];
 let room = null, H = null, V = null, P = null, B = null, cfg = { ...spec.cfg, bots: 0 }, joined = 1, closed = '', pend = null, heardAt = 0, asked = 0, sent = {}, copyT = 0, pair = null;
-const secret = new Map(), pics = new Map(), note = t => app.had(t) || app.note(t);
+const secret = new Map(), pics = new Map(), note = t => app.had(t) || app.note(t), DEAL = spec.dealer || 'คนแจกไพ่';
 const local = () => !!room?.info.local, here = () => room ? [...room.members.values()].filter(m => !m.gone) : [];
 const boss = () => !room ? cid : [...here(), { c: cid, j: room.born }].sort((a, b) => a.j - b.j || (a.c < b.c ? -1 : 1))[0].c, leads = () => !!room && boss() === cid;
 const G = () => V && V.d.id !== closed ? V.d : null, on = () => !!G() && G().ph !== 'end', mine = () => G()?.pl.find(p => p.c === cid), playing = () => on() && !!mine() && !mine().o;
@@ -85,8 +85,8 @@ function beat() {
   if (H) run();
   else if (on()) {
     const quiet = t - heardAt;
-    if (B && B.G.id === V.d.id && B.G.ph !== 'end' && quiet > (room.members.has(V.h) ? 12000 : 3000)) { const b = B; B = null; note('คนแจกไพ่หลุด เครื่องของคุณดูแลเกมต่อแล้ว'); take(b, V.term + 1, 0); }
-    else if (quiet > 50000) { note('คนแจกไพ่หลุดไป เกมนี้จบกลางคัน'); closed = V.d.id; render(); }
+    if (B && B.G.id === V.d.id && B.G.ph !== 'end' && quiet > (room.members.has(V.h) ? 12000 : 3000)) { const b = B; B = null; note(DEAL + 'หลุด เครื่องของคุณดูแลเกมต่อแล้ว'); take(b, V.term + 1, 0); }
+    else if (quiet > 50000) { note(DEAL + 'หลุดไป เกมนี้จบกลางคัน'); closed = V.d.id; render(); }
     else if (mine() && spec.stale(G(), P, mine()) && t - asked > 1500) { asked = t; room.send({ t: 'tq' }); }
     if (pend && t - pend.at > 2500) { pend.at = t; whisper('ta', V.h, pend.a); }
   }
@@ -103,7 +103,7 @@ const people = () => seats().map(p => { const e = el('div', 'fk'), a = el('span'
 const botStep = () => { const n = comers().length, k = seats().length - n; return step('บอท', String(k), () => change({ bots: Math.max(0, k - 1) }), () => change({ bots: Math.min(BOTS.length, spec.max - n, k + 1) })); };
 return {
   begin, act, render, hear, playing, on, G, mine, who, leads, local, btn, step, change, waitKey, people, botStep, prepare, note,
-  hand: () => P && G() && P.id === G().id ? P : null, busy: () => !!pend, cfg: () => cfg, joined: () => joined > 0, count: () => seats().length,
+  hand: () => P && G() && P.id === G().id ? P : null, busy: () => !!pend, left: () => V ? V.end - now() : 0, cfg: () => cfg, joined: () => joined > 0, count: () => seats().length,
   toggle() { joined = joined ? 0 : now(); app.push(); render(); }, dismiss() { closed = V?.d.id || ''; app.push(); render(); },
   voice: () => ({ ch: 'all' }), say: () => 'all', hearsay() {},
   tag(c) { const p = G()?.pl.find(x => x.c === c); return on() ? p ? p.o ? 'ออกจากเกมแล้ว' : 'ผู้เล่น' : 'ผู้ชม' : 'อยู่ในห้องรอ'; },

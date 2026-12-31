@@ -13,7 +13,7 @@ const COLOR = ['ชมพู', 'เหลือง'];
 const saved = store('localStorage', 'bc-me') || {};
 const prof = [Object.assign({ n: '', a: 'p1' }, saved.a), Object.assign({ n: '', a: 'p3' }, saved.b)];
 let face = saved.face !== false, snowOn = saved.snow !== false, sound = saved.sound !== false, glow = saved.glow !== false, invites = saved.invites !== false, theme = ['blue', 'pink', 'sun'].includes(saved.theme) ? saved.theme : 'blue', outfit = saved.outfit in Art.wear ? saved.outfit : 'scarf';
-const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0], wolf: [0, 0], uno: [0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
+const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0], wolf: [0, 0], uno: [0, 0], race: [0, 0] }, store('localStorage', 'bc-stats')); // won, lost, drawn
 // A worn frame and the level follow the picture after "~": "p1~19.7" = frame 19, level 7; then ".1" a golden name (or ".0") and ".1" the title of the god of salt.
 const bare = a => a.split('~')[0], lvOf = a => +(a.split('~')[1] || '').split('.')[1] || 0, gold = a => /~-?\d+\.\d+\.1(\.1)?$/.test(a) ? 'gold' : '', salty = a => /~-?\d+\.\d+\.[01]\.1$/.test(a);
 const saltTag = a => salty(a) ? [el('em', 'salt', 'เทพเจ้าเกลือ')] : [];
@@ -211,7 +211,7 @@ function finish() {
   if (mode === 'bot') bot(S.over === 2 ? 'draw' : S.over ? 'win' : 'lose');
 }
 // Games for a whole room rather than two seats; filled in below. party() is the one being played, if any.
-const party = () => PARTY[mode]?.app, titleOf = g => ({ w: 'Werewolf', u: 'อูโน่', s: 'บ่อน้ำพุร้อน' })[g] || 'หมากฮอส', partyOf = g => Object.keys(PARTY).find(k => PARTY[k].g === g);
+const party = () => PARTY[mode]?.app, titleOf = g => ({ w: 'Werewolf', u: 'อูโน่', r: 'แข่งสัตว์เลี้ยง', s: 'บ่อน้ำพุร้อน' })[g] || 'หมากฮอส', partyOf = g => Object.keys(PARTY).find(k => PARTY[k].g === g);
 const inGameSeat = () => net() && seat >= 0 && S.p?.[seat] === cid;
 // Ends the game early: resign, out of time or an agreed draw.
 function end(over, why) {
@@ -344,7 +344,7 @@ $('#loForm').addEventListener('submit', e => { e.preventDefault(); const m = $('
 // The game tab tells how the game stands, so nobody misses a turn while chatting.
 setInterval(() => {
   if (body.dataset.s !== 'game') return; let t, mine = false;
-  if (party()) { const k = mode === 'uno' ? '#u' : '#w'; t = [$(k + 'Top h2')?.textContent, $(k + 'Clock')?.textContent].filter(Boolean).join(' · '); mine = /^ตาของคุณ/.test(t); }
+  if (party()) { const k = ({ uno: '#u', race: '#r' })[mode] || '#w'; t = [$(k + 'Top h2')?.textContent, $(k + 'Clock')?.textContent].filter(Boolean).join(' · '); mine = /^ตาของคุณ/.test(t); }
   else if (S.over !== null) t = 'จบตานี้แล้ว'; else if (net() && !paired()) t = 'รอคนนั่งให้ครบ'; else { mine = mode !== 'two' && mySide() === S.t; t = mine ? 'ตาของคุณ' : `ตาของ ${nameOf(S.t)}`; }
   const s = $('#tGame small'); if (s.textContent !== t) s.textContent = t; $('#tGame').classList.toggle('turn', mine && !!page); const here = `${yard.test.all.size + (yard.test.me() ? 1 : 0)} คน`, r = $('#tRoom small'); if (r.textContent !== here) r.textContent = here;
 }, 400);
@@ -356,7 +356,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261231-64');
+const home = Home(calm, '20261231-65');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -523,7 +523,7 @@ $('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openGacha()
 $('#bPool').addEventListener('click', () => { shut(); spa.enter(); }); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bFrame').addEventListener('click', openLuck);
 
 /* ---------- who is online ---------- */
-const WHERE = { spa: r => r ? `แช่น้ำพุร้อน ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
+const WHERE = { spa: r => r ? `แช่น้ำพุร้อน ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', race: r => r ? `แข่งสัตว์เลี้ยง ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'ซ้อมแข่งสัตว์เลี้ยง', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
 const myPlace = () => ({ n: myName(), a: tiny, fx: myFx(), k: body.dataset.s === 'spa' ? 'spa' : !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : body.dataset.s === 'spa' && spa.room() && !spa.room().info.lock ? spa.room().info.n : '' });
 // The room we are in, with the game's or in the hot spring.
 const here = () => room || spa.room();
@@ -565,7 +565,7 @@ People.mail = async (m, from) => {
   if (m.t === 'ans') { if (asked.has(m.f)) toast(m.ok ? `${from.n} กำลังเข้ามา` : `${from.n} ยังไม่ว่าง`); return; }
   if (!invites || refused.get(m.f) > Date.now() || !from.e || typeof m.d !== 'string' || m.d.length > 2000) return;
   let r; try { r = JSON.parse(await Net.unseal(m.d, await sharedKey(from.e))); } catch { return; }
-  if (!r || !/^[0-9a-f]{12}$/.test(r.id) || !['c', 'w', 'u', 's'].includes(r.g) || r.id === here()?.info.id) return;
+  if (!r || !/^[0-9a-f]{12}$/.test(r.id) || !['c', 'w', 'u', 'r', 's'].includes(r.g) || r.id === here()?.info.id) return;
   invite = { f: m.f, g: r.g, id: r.id, n: str(r.n, 30) || 'ห้องของเพื่อน', lock: !!r.lock, lim: [0, 30, 60].includes(r.lim) ? r.lim : 0, pw: str(r.pw, 30) };
   $('#invite img').src = src(from.a); $('#invite b').textContent = `${from.n} ชวน${r.g === 's' ? 'แช่' : 'เล่น'}${titleOf(r.g) === 'Werewolf' ? ' Werewolf' : titleOf(r.g)}`; $('#invite small').textContent = inGame() || party()?.playing() ? 'ถ้าไปตอนนี้ เกมที่เล่นอยู่จะถือว่าแพ้' : invite.n;
   $('#invite').hidden = false; beep(660, 880, 1100); clearTimeout(inviteT); inviteT = setTimeout(() => $('#invite').hidden = true, 30000);
@@ -579,14 +579,14 @@ $('#invYes').addEventListener('click', async () => {
 async function pictures() { small = await shrink(prof[0].a); tiny = await shrink(prof[0].a, [[56, .6], [48, .5], [40, .4], [32, .3]], 2400); }
 
 /* ---------- lobby ---------- */
-let closeLobby = null, rooms = [], LINK = /^#(2-)?([wus]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
+let closeLobby = null, rooms = [], LINK = /^#(2-)?([wurs]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
 const linked = () => { const m = LINK.exec(location.hash); if (m) { wantSrv = m[1] ? 1 : 0; wanted = m[3]; game = m[2] ? m[2][0] : 'c'; } return !!m; }; linked();
 const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); news.offer(); setTimeout(() => checkIn.offer(), 600); } body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
 function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
   $('#me img').src = src(myPic()); $('#me b').textContent = myName();
-  body.dataset.g = game; $('#lobby h1').textContent = titleOf(game); cards.forEach(c => c.remove()); cards.clear();
+  body.dataset.g = game; $('#lobby h1').textContent = titleOf(game); $('#bSolo').textContent = game === 'r' ? 'ซ้อมดูสนาม' : 'ลองเล่นกับบอท'; cards.forEach(c => c.remove()); cards.clear();
   const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = game === 's' ? `Lv ${luck.lv}` : partyOf(game) ? `ชนะ ${stats[partyOf(game)][0]} แพ้ ${stats[partyOf(game)][1]}` : `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
   Net.start(conn); conn(); online(); if (closeLobby) closeLobby();
   closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } }, game);
@@ -623,7 +623,7 @@ $('#dPw form').addEventListener('submit', async e => { e.preventDefault(); const
 const away = s => { if (closeLobby) closeLobby(); closeLobby = null; wanted = ''; show(s); };
 for (const b of ['#me', '#bHome']) $(b).addEventListener('click', () => away('profile'));
 $('#bGames').addEventListener('click', () => away('games'));
-for (const [b, g] of [['#gC', 'c'], ['#gW', 'w'], ['#gU', 'u'], ['#gS', 's']]) $(b).addEventListener('click', () => { game = g; toLobby(); });
+for (const [b, g] of [['#gC', 'c'], ['#gW', 'w'], ['#gU', 'u'], ['#gR', 'r'], ['#gS', 's']]) $(b).addEventListener('click', () => { game = g; toLobby(); });
 document.querySelectorAll('dialog .x').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $('#bMake').addEventListener('click', () => { $('#rn').value = `ห้องของ${myName()}`.slice(0, 30); $('#mkErr').textContent = ''; $('#dMake').showModal(); });
 $('#kind').addEventListener('change', () => { const l = $('[name=kind]:checked').value === 'lock'; $('#pwBox').hidden = !l; if (l) $('#rp').focus(); });
@@ -636,7 +636,7 @@ $('#dMake form').addEventListener('submit', async e => {
 });
 function play(m) { if (closeLobby) { closeLobby(); closeLobby = null; } mode = m; body.dataset.mode = m; $('#bLink').hidden = m !== 'net' && !PARTY[m]; talk = [null, null]; typing.clear(); $('#typing').textContent = ''; stk(false); show('game'); unread = 0; $('#tGame small').textContent = ''; goPage(0, true); yard.start(); }
 function local(m) { play(m); online(); wins = [0, 0]; S = fresh(1); $('#title').textContent = m === 'bot' ? 'เล่นกับหมีขาว' : '2 คน เครื่องเดียว'; clearChat(); newGame(true); if (m === 'bot') bot('hello'); }
-$('#bSolo').addEventListener('click', () => joinParty({ id: uid(), n: `${titleOf(game)} กับบอท`, local: 1, g: game }, null, '', {})); $('#bBook').addEventListener('click', () => W.book()); $('#bRoles').addEventListener('click', () => W.book());
+$('#bSolo').addEventListener('click', () => joinParty({ id: uid(), n: game === 'r' ? 'ซ้อมแข่งสัตว์เลี้ยง' : `${titleOf(game)} กับบอท`, local: 1, g: game }, null, '', {})); $('#bBook').addEventListener('click', () => W.book()); $('#bRoles').addEventListener('click', () => W.book());
 $('#bBot').addEventListener('click', () => $('#dBot').showModal()); $('#bTwo').addEventListener('click', () => $('#dTwo').showModal());
 $('#dBot form').addEventListener('submit', () => { level = +$('[name=lv]:checked').value; local('bot'); });
 $('#dTwo form').addEventListener('submit', () => local('two'));
@@ -694,7 +694,9 @@ function leaveRoom() { if (!room) return; if (party()) party().close(); if (inGa
 /* ---------- rooms for many players (the games are in wolf-ui.js and uno-ui.js) ---------- */
 const kit = k => ({ had: t => chat.slice(-15).some(m => m.note === t), $, el, img, src, cid, note, beep, toast, store, name: myName, pic: myPic, active: () => mode === k, push: () => room && room.push(), crowd: () => crowd(),
   post: (who, t, mine) => post(-1, who, t, !!mine), score: won => { stats[k][won ? 0 : 1]++; store('localStorage', 'bc-stats', stats); reward(won); } });
-PARTY.wolf = { g: 'w', bots: 6, app: WolfGame(kit('wolf')) }; PARTY.uno = { g: 'u', bots: 3, app: UnoGame(kit('uno')) };
+PARTY.wolf = { g: 'w', bots: 6, app: WolfGame(kit('wolf')) }; PARTY.uno = { g: 'u', bots: 3, app: UnoGame(kit('uno')) }; PARTY.race = { g: 'r', bots: 0, app: RaceGame({ ...kit('race'), gem: GEM, sparkle, purse: () => { readLuck(); return luck; },
+  pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, give: p => { readLuck(); luck.tk = Math.min(1e6, luck.tk + p.tk); luck.gem = Math.min(1e7, luck.gem + p.gem); keepLuck(); drawLuck(); },
+  pets: () => { readLuck(); const t = Date.now(); return Object.keys(luck.pet.p).map(Number).filter(i => Pets.lv(luck.pet.p[i]) >= Pets.WALK && !Pets.strike(luck.pet.p[i], t)).sort((a, b) => (b === luck.pet.on) - (a === luck.pet.on)).map(i => [i, Pets.lv(luck.pet.p[i]), luck.pet.p[i].n || '']); } }) };
 const W = PARTY.wolf.app;
 const partyHandlers = W => ({
   self: () => ({ n: myName(), a: small, fx: myFx(), m: msgs, w: yard.self(), ...W.self() }), listing: () => W.listing(), event: handlers.event,
@@ -708,7 +710,7 @@ async function joinParty(info, key, pw, opt) {
   play(m); $('#title').textContent = info.n; clearChat(); if (opt.chat) opt.chat.forEach(m => { chat.push(m); draw(m); });
   if (info.local) { room = { info, members: new Map(), born: Date.now(), send() {}, push() {}, list() {}, leave() {} }; $('#bLink').hidden = true; }
   else { const r = await Room.enter({ id: info.id, n: info.n, lock: !!info.lock, lim: 0, g: info.g }, key, cid, partyHandlers(W)); if (mode !== m) return r.leave(); room = r; try { history.replaceState(null, '', `#${srv.tag()}${info.g}-` + info.id); } catch { /* sandboxed */ } }
-  $('#who').className = ''; $('#who').disabled = true; $('#who img').src = src(myPic()); W.open(room, info.local && PARTY[m].bots); if (opt.made) note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); else if (!opt.chat) note(info.local ? 'ลองเล่นกับบอท กดเริ่มเกมได้เลย' : `เข้าห้อง ${info.n} แล้ว`);
+  $('#who').className = ''; $('#who').disabled = true; $('#who img').src = src(myPic()); W.open(room, info.local && PARTY[m].bots); if (opt.made) note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); else if (!opt.chat) note(info.local ? m === 'race' ? 'ซ้อมดูสนามได้เลย ไม่ใช้เพชร' : 'ลองเล่นกับบอท กดเริ่มเกมได้เลย' : `เข้าห้อง ${info.n} แล้ว`);
   room.push(); room.list(); save(); W.render(); online();
 }
 function sitDown(k) { if (!net() || seat >= 0 || owner(k)) return; seat = k; sat = Date.now(); room.push(); room.list(); rebuild(); save(); sync(); }
