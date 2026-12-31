@@ -27,5 +27,5 @@ const Shout = ({ $, store, beep, cid, name, gems, pay, prize }) => {
   $('#hnBuy').addEventListener('click', () => { if (!pay(COST)) return draw(); save(used(), bought() + 1); beep(660, 880); $('#hnNote').textContent = 'ซื้อโทรโข่งแล้ว 1 อัน'; draw(); });
   document.addEventListener('click', e => { if (!e.target.closest('.horn')) return; $('#hnNote').textContent = ''; draw(); document.querySelector('#dMenu').close(); d.showModal(); inp.focus(); });
   setInterval(() => { if (today() !== day) { day = today(); draw(); } }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) clock(); });
-  return { won(k, i) { const m = { t: 'won', f: cid, n: name(), k, i }; Net.pub(T, m); won(m); }, start() { Net.on(T, hear); day = today(); draw(); clock(); } };
+  return { say(m) { if (line.length < 12) { line.push(m); next(); } }, won(k, i) { const m = { t: 'won', f: cid, n: name(), k, i }; Net.pub(T, m); won(m); }, start() { Net.on(T, hear); day = today(); draw(); clock(); } };
 };

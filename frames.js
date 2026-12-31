@@ -145,7 +145,7 @@ const Frames = (() => {
   // n turns of half a minute at once, for somebody who was away meanwhile; never more than the time since the last one.
   function soak(s, day, now, n = 1) { if (s.lv >= TOP) return null; n = Math.min(n, Math.ceil(soakLeft(s, day) / SOAK.give), Math.floor((Math.abs(now - s.st) + 2000) / 1000 / SOAK.every)); if (n < 1) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give * n; s.st = now; return { ...gain(s, SOAK.give * n), got: SOAK.give * n }; }
   // All gems at once, as far as they make whole tickets; answers how many.
-  function swap(s) { const n = Math.floor(s.gem / PRICE); s.gem -= n * PRICE; s.tk += n; return n; }
+  function swap(s, want = 1e6) { const n = Math.min(Math.floor(s.gem / PRICE), want, 1e6 - s.tk); if (!Number.isInteger(n) || n < 1) return 0; s.gem -= n * PRICE; s.tk += n; return n; }
   function one(s, rnd, min) {
     s.tk--; s.g++; const x = rnd() * 100; let t = 4, up = ODDS[4]; while (t && x >= up) up += ODDS[--t];
     t = t === 4 ? 4 : s.g >= LEGEND ? 3 : Math.max(t, min); if (t === 3) s.g = 0;
