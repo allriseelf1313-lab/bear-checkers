@@ -17,7 +17,7 @@ const stats = Object.assign({ bot: [0, 0, 0], net: [0, 0, 0], wolf: [0, 0], uno:
 // A worn frame and the level follow the picture after "~": "p1~19.7" = frame 19, level 7; then ".1" a golden name (or ".0") and ".1" the title of the god of salt.
 const bare = a => a.split('~')[0], lvOf = a => +(a.split('~')[1] || '').split('.')[1] || 0, gold = a => /~-?\d+\.\d+\.1(\.1)?$/.test(a) ? 'gold' : '', salty = a => /~-?\d+\.\d+\.[01]\.1$/.test(a);
 // The first three of Top spender, above their name in the chat.
-const topTag = n => n >= 1 && n <= 3 ? [el('em', 'topT t' + n, `Top ${n}`)] : [];
+const topTag = n => n >= 1 && n <= 3 ? [el('em', 'topT t' + n, `Top Spender ${n}`)] : [];
 const saltTag = a => salty(a) ? [el('em', 'salt', 'เทพเจ้าเกลือ')] : [];
 const plainSrc = a => { a = bare(a); return /^p[0-9]$/.test(a) ? Art.presets[+a[1]] : a; };
 const src = (a, still) => { const f = parseInt(a.split('~')[1], 10); return f >= 0 && Frames.list[f] ? Frames.wrap(plainSrc(a), f, still) : plainSrc(a); };
@@ -358,7 +358,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261231-69');
+const home = Home(calm, 'gdbb4b0ea8');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -862,5 +862,9 @@ const back = (async () => {
 line.start();
 if (store('sessionStorage', 'bc-go')) { store('sessionStorage', 'bc-go', null); if (prof[0].n) $('#pform').requestSubmit(); } // just moved to the other server
 // Everything is in place: the first page may be seen. Somebody who comes back into a room sees the room, not the first page for a moment.
-Promise.race([back, new Promise(r => setTimeout(r, 4000))]).then(() => body.classList.remove('wait'));
+Promise.race([back, new Promise(r => setTimeout(r, 4000))]).then(() => {
+  body.classList.remove('wait');
+  // The rest comes while the first page is being looked at: the way to the brokers, the pictures of the next page, the painted frames.
+  Net.library().catch(() => 0); setTimeout(() => { for (const i of document.querySelectorAll('img[loading=lazy][src^="home/"]')) i.loading = 'eager'; Frames.art(); }, 1200);
+});
 }

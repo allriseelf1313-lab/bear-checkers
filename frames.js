@@ -57,7 +57,11 @@ const Frames = (() => {
     [0, 'ฟองน้ำใส', '#4fc0ff', '#fff', base('#2a7fc4', '#c4f0ff', '#5cb8f5', '#e6faff') + '<path d="M22 14C6 40 30 60 14 84S26 108 48 104" fill="none" stroke="#8fe0ff" stroke-width="3" opacity=".8" stroke-linecap="round"/>' + g(20, 21, bubble(9)) + g(34, 15, bubble(4)) + g(98, 98, bubble(10)) + g(82, 105, bubble(5)) + g(106, 82, bubble(4)) + g(21, 99, bubble(7)) + g(102, 24, bubble(5))]
   ].map(([lv, n, c, s, d]) => ({ lv, n, c, s, d }));
   // The Mythic frames are painted rings: name, two lights, sparkles, then the middle and size of the round opening, and where a pond covers its foot, the height and size of the picture. New frames go at the end, because what people own is kept by number.
-  const ART = typeof FrameArt === 'undefined' ? [] : FrameArt;
+  // The painted rings are the largest file of all (frames-art.js): it is fetched after the page stands, or as soon as one of them is to be shown. Until then
+  // such a frame is only its lights; every picture made without the ring is made again when it has come.
+  let ART = typeof FrameArt === 'undefined' ? [] : FrameArt, artist = null; const bare = new Map();
+  const again = () => { for (const i of document.images) { const b = bare.get(i.src); if (b) i.src = wrap(...b); } };
+  const art = () => ART.length ? Promise.resolve() : artist ||= new Promise(ok => { const s = document.createElement('script'); s.src = 'frames-art.js?v=e6933a30ae'; s.onload = () => { ART = FrameArt; made.clear(); again(); for (const t of [300, 1500, 5000]) setTimeout(again, t); ok(); }; s.onerror = () => { s.remove(); setTimeout(() => { artist = null; }, 5000); ok(); }; document.head.append(s); });
   list.push(...[
     ['พัดแดงจักรพรรดิ', '#ff3b30', '#ffc83d', '#ffe9a0', 59.5, 58, 50],
     ['มนตราดาราม่วง', '#7a4dff', '#ff8ef0', '#e6d2ff', 59, 59.8, 48],
@@ -84,7 +88,7 @@ const Frames = (() => {
   function wrap(pic, i, still) {
     const k = `${i}${still ? 's' : ''}|${pic}`; if (made.has(k)) return made.get(k);
     const f = list[i], n = [5, 8, 11, 16][f.lv];
-    if (f.lv > 3) { const s = 'data:image/svg+xml,' + encodeURIComponent(`<svg class="fr" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 126 126" width="240" height="240">${mythic(f, pic, still)}</svg>`); if (made.size > 160) made.clear(); made.set(k, s); return s; }
+    if (f.lv > 3) { const s = 'data:image/svg+xml,' + encodeURIComponent(`<svg class="fr" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 126 126" width="240" height="240">${mythic(f, pic, still)}</svg>`); if (!ART.length) { bare.set(s, [pic, i, still]); art(); return s; } if (made.size > 160) made.clear(); made.set(k, s); return s; }
     const s = 'data:image/svg+xml,' + encodeURIComponent(`<svg class="fr" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 126 126" width="240" height="240">${still ? '' : CSS}${glow(f.c)}${pic ? `<clipPath id="c"><rect x="20" y="20" width="80" height="80" rx="6"/></clipPath><rect x="20" y="20" width="80" height="80" rx="6" fill="#fff"/><image href="${pic.replace(/&/g, '&amp;').replace(/"/g, '%22')}" x="20" y="20" width="80" height="80" clip-path="url(#c)" preserveAspectRatio="xMidYMid slice"/>` : ''}${f.d}${still ? '' : box('#fff', 2.6, 20, 7, 'class="run" pathLength="100" stroke-dasharray="7 93" stroke-linecap="round"') + (f.lv > 1 ? box(f.s, 2.6, 20, 7, 'class="run" style="animation-delay:-1.6s" pathLength="100" stroke-dasharray="7 93" stroke-linecap="round"') : '')}${SPOTS.slice(0, n).map(([x, y, r], j) => spark(x, y, r, j, j % 2 ? '#fff' : f.s)).join('')}</svg>`);
     if (made.size > 160) made.clear(); made.set(k, s); return s;
   }
@@ -161,6 +165,6 @@ const Frames = (() => {
   // Each server has its own odds, in percent; what is written in the gachas is read from the same numbers. 0 is open to all, 1 needs the password (srv.js).
   const RATES = [{ f: [60, 28, 9.5, 2, .5], h: [82.49, 2, .5, 15, .01], p: [82.5, 15, 2, .5] }, { f: [...ODDS], h: [...HAIR.ODDS], p: [...Pets.ODDS] }];
   const rates = i => { const r = RATES[i]; for (const [l, v] of [[ODDS, r.f], [HAIR.ODDS, r.h], [Pets.ODDS, r.p]]) l.splice(0, l.length, ...v); }; rates(0);
-  return { RATES, rates, SALT, dupes, TOP, CROWN, CHECK, GIFT, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
+  return { art, RATES, rates, SALT, dupes, TOP, CROWN, CHECK, GIFT, check, checkable, HAIR, pullHair, list, order, BASE, wrap, TIER, ODDS, LEGEND, GEMS, PRICE, PRIZES, need, load, gain, daily, swap, pull, SOAK, soak, soakLeft };
 })();
 if (typeof module !== 'undefined') module.exports = Frames;

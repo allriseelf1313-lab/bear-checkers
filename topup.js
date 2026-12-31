@@ -12,7 +12,7 @@ const TopUp = app => {
     $('#tpPic').hidden = !slip; if (slip) $('#tpPic').src = slip; $('#tpPick span').textContent = busy ? 'กำลังอ่านสลิป…' : slip ? 'เปลี่ยนรูปสลิป' : 'แนบสลิปโอนเงิน';
     const a = all().reverse().slice(0, 6); $('#tpMine').hidden = !a.length; $('#tpList').replaceChildren(...a.map(r => { const e = el('li', 'ok'), t = el('span'); t.append(el('b', '', `${r.baht} บาท`), el('small', '', new Date(r.at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))); e.append(t, el('span', 'cp', `ได้ ${(r.baht * Pay.RATE).toLocaleString('en')} คูปอง`)); return e; }));
   }
-  const reader = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'jsqr.js?v=20261231-69'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const reader = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'jsqr.js?v=00ecb4b5cc'; s.onload = ok; s.onerror = no; document.head.append(s); });
   // Looks for the slip's QR in the whole picture, then in overlapping parts of it at full size.
   function find(im) {
     const c = el('canvas'), x = c.getContext('2d', { willReadFrequently: true }), W = im.width, H = im.height, look = (sx, sy, sw, sh, side) => { const k = Math.min(3, side / Math.max(sw, sh)); c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); const f = r ? Pay.slipRef(r.data) : ''; if (f) code = r.data; return f; };
@@ -65,7 +65,7 @@ const TopUp = app => {
     const typed = n; n = r.baht; const real = typeof r.ref === 'string' && r.ref.length < 61 ? r.ref : ref, a = all(); if (!a.some(q => q.id === id)) a.push({ id, baht: n, n: n * Pay.RATE, ...(seen || r.bank ? {} : { u: 1 }), at: Date.now(), ref: real, name: app.name(), slip }); keep(a); store('localStorage', 'bc-ref', [...new Set([...refs, ref, real])].slice(-1000)); if (!all().some(r => r.id === id) || !list('bc-ref').includes(ref)) return say('เครื่องนี้เก็บข้อมูลไม่ได้ ลองออกจากโหมดส่วนตัวก่อน');
     slip = ref = ''; seen = null; amt.value = ''; app.give(n * Pay.RATE); app.beep(660, 880, 1100, 1320); app.sparkle(120); say(`ได้ ${(n * Pay.RATE).toLocaleString('en')} คูปองแล้ว${typed !== n ? ` ตามยอดโอนจริง ${n.toLocaleString('en')} บาท` : ''} ขอบคุณนะ`, true); listen(); me(); draw();
   });
-  if (QR) $('#tpQr img').src = QR;
+  if (QR) $('#tpQr img').loading = 'lazy', $('#tpQr img').src = QR;
   document.addEventListener('click', e => { if (e.target.closest('.topup')) { say(''); draw(); d.showModal(); d.scrollTop = 0; } });
-  return { start() { listen(); me(); if (store('localStorage', 'bc-own')) { const s = el('script'); s.src = 'owner.js?v=20261231-69'; document.head.append(s); } } }; // the owner's own device also takes in slips while playing
+  return { start() { listen(); me(); if (store('localStorage', 'bc-own')) { const s = el('script'); s.src = 'owner.js?v=7fe422facb'; document.head.append(s); } } }; // the owner's own device also takes in slips while playing
 };

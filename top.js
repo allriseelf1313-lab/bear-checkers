@@ -56,10 +56,10 @@ const Top = ({ cid, $, el, store, spa, calm }) => {
     const s = board ? board.a : { r: [], x: [] }, own = new Map(s.r.filter(r => r.p).map(r => [r.p, r])), out = [...reps.values()].map(r => { const o = own.get(r.p); return o && r.q <= o.q ? { ...r, b: o.b } : r; }), names = new Set(out.map(r => r.n));
     out.push(...s.r.filter(r => r.p ? !reps.has(r.p) : !names.has(r.n))); return out.filter(r => r.b > 0 && !s.x.includes(r.p) && !OUT.includes(r.p)).sort((a, b) => b.b - a.b || (a.t || 0) - (b.t || 0));
   }
-  const PLAIN = spa.cleanLook({ g: 'm' }), baht = n => n.toLocaleString('en') + ' บาท';
+  const PLAIN = spa.cleanLook({ g: 'm' });
   function draw() {
-    const a = view = ranks(); hail(); const off = r => { if (!r.p || typeof Owner === 'undefined' || !Owner.ready()) return []; const b = el('button', '', 'เอาออก'); b.type = 'button'; b.setAttribute('aria-label', `เอา ${r.n} ออกจากอันดับ`); b.addEventListener('click', () => { if (confirm(`เอา ${r.n} ออกจาก Top spender?`)) Owner.ban(r.p); }); return [b]; }; $('#tsKing').replaceChildren(...a.length ? [el('small', '', 'ราชาแห่งการโดเนท'), el('b', '', a[0].n), el('span', '', baht(a[0].b)), ...off(a[0])] : [el('b', '', 'บัลลังก์ยังว่าง'), el('span', '', 'โดเนทเป็นคนแรกเพื่อขึ้นนั่ง')]);
-    $('#tsList').replaceChildren(...a.slice(1).map((r, i) => { const e = el('li', 'n' + (i + 2)); e.append(el('i', '', i + 2), el('b', '', r.n), el('span', '', baht(r.b)), ...off(r)); return e; })); cv.setAttribute('aria-label', a.length ? `${a[0].n} อันดับ 1 นั่งบนบัลลังก์` : 'บัลลังก์ว่าง');
+    const a = view = ranks(); hail(); const off = r => { if (!r.p || typeof Owner === 'undefined' || !Owner.ready()) return []; const b = el('button', '', 'เอาออก'); b.type = 'button'; b.setAttribute('aria-label', `เอา ${r.n} ออกจากอันดับ`); b.addEventListener('click', () => { if (confirm(`เอา ${r.n} ออกจาก Top spender?`)) Owner.ban(r.p); }); return [b]; }; $('#tsKing').replaceChildren(...a.length ? [el('small', '', 'ราชาแห่งการโดเนท'), el('b', '', a[0].n), ...off(a[0])] : [el('b', '', 'บัลลังก์ยังว่าง'), el('span', '', 'โดเนทเป็นคนแรกเพื่อขึ้นนั่ง')]);
+    $('#tsList').replaceChildren(...a.slice(1).map((r, i) => { const e = el('li', 'n' + (i + 2)); e.append(el('i', '', i + 2), el('b', '', r.n), ...off(r)); return e; })); cv.setAttribute('aria-label', a.length ? `${a[0].n} อันดับ 1 นั่งบนบัลลังก์` : 'บัลลังก์ว่าง');
     folk = a.slice(0, 3).map((r, i) => { const p = spa.person('top' + i, r.n, r.c || PLAIN, [200, 62, 338][i], [392, 401, 407][i]); p.wet = p.sink = 0; p.z = [.43, .2, .185][i]; p.path = []; if (!i) spa.act(p, 'sit'); spa.dress(p.look); return p; }); run();
   }
 

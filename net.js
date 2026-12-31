@@ -36,7 +36,7 @@ const Net = (() => {
   function start(cb) {
     if (cb) onState = cb;
     if (clients) return;
-    clients = URLS.map(u => {
+    clients = []; library().then(() => clients.push(...URLS.map(u => {
       const c = mqtt.connect(u, { clientId: 'bear_' + uid(), keepalive: 30, reconnectPeriod: 3000, connectTimeout: 10000, clean: true, queueQoSZero: false });
       c.on('connect', () => { for (const t of subs.keys()) c.subscribe(PRE + t); onState(true); setTimeout(() => { for (const s of subs.values()) for (const h of s) h.up && h.up(); }, 150); });
       c.on('close', () => onState(online())); c.on('error', () => {});
@@ -49,8 +49,10 @@ const Net = (() => {
         }).catch(e => console.error(e));
       });
       return c;
-    });
+    }))).catch(() => { clients = null; setTimeout(start, 3000); });
   }
+  // What speaks with the brokers is large, and nobody needs it to see the first page: it comes when it is asked for, or as soon as the page stands.
+  let lib = null; const library = () => window.mqtt ? Promise.resolve() : lib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'mqtt.min.js?v=b088a7f904'; s.onload = ok; s.onerror = () => { lib = null; s.remove(); no(new Error('mqtt')); }; document.head.append(s); });
   // up() runs whenever a broker (re)connects: the moment to say hello again.
   function on(topic, fn, key, up) {
     if (at(topic) !== topic) { topic = at(topic); key ||= rk; } const h = { fn, key, up, q: Promise.resolve() };
@@ -75,5 +77,5 @@ const Net = (() => {
   try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),2000)'], { type: 'text/javascript' }))); w.onmessage = () => ticks.forEach(f => f()); }
   catch { setInterval(() => ticks.forEach(f => f()), 2000); }
   const tick = f => { ticks.add(f); return () => ticks.delete(f); };
-  return { start, realm, online, on, pub, keep, seal, unseal, makeKey, tick };
+  return { library, start, realm, online, on, pub, keep, seal, unseal, makeKey, tick };
 })();
