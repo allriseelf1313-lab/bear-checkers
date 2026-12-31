@@ -40,9 +40,10 @@ const ready = () => loading = loading || Promise.all([load('bath'), chars()]).th
 }).catch(e => { loading = null; throw e; });
 // The characters alone, for the game rooms.
 const chars = () => drawn = drawn || Promise.all([load('m'), load('m-mask'), load('f'), load('f-mask')]).then(([m, mm, f, fm]) => {
-  for (const [g, a, k] of [['m', m, mm], ['f', f, fm]]) {
+  for (let [g, a, k] of [['m', m, mm], ['f', f, fm]]) {
     const cv = document.createElement('canvas'); cv.width = k.width; cv.height = k.height; const x = cv.getContext('2d'); x.drawImage(k, 0, 0); const torso = new Uint8Array(k.width * k.height);
     for (const [n, p] of Object.entries(META[g].parts)) if (n.endsWith('torso')) for (let j = p[1]; j < p[1] + p[3]; j++) torso.fill(1, j * k.width + p[0], j * k.width + p[0] + p[2]);
+    const body = Object.entries(META[g].parts).filter(([n]) => /torso|arm|leg|up$/i.test(n)).map(([, p]) => p.slice(0, 4)); a = Outfit.plump(a, body, .5, .6);
     sheets[g] = { art: a, mask: x.getImageData(0, 0, cv.width, cv.height).data, torso };
   }
 }).catch(e => { drawn = null; throw e; });
