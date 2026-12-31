@@ -18,7 +18,7 @@ const Yard = app => {
     if (back) for (const p of people()) { p.x = X(p.to[0]); p.y = Y(p.to[1]); p.wasX = p.x; p.path = []; if (p.next) { spa.act(p, p.next); p.next = ''; } p.rest = seated(p) ? 1 : 0; } cam = aim();
   }
   const aim = () => clamp((me ? me.x : W / 2) - w / S / 2, 0, Math.max(0, W - w / S));
-  function paper() { const t = new Date().getHours(), n = t >= 18 || t < 6 ? 'night' : 'day'; if (n === bgOf) return; bgOf = n; const i = new Image(); i.onload = () => { if (bgOf === n) bg = i; }; i.src = `lounge/${n}.webp?v=20261231-62`; }
+  function paper() { const t = new Date().getHours(), n = t >= 18 || t < 6 ? 'night' : 'day'; if (n === bgOf) return; bgOf = n; const i = new Image(); i.onload = () => { if (bgOf === n) bg = i; }; i.src = `lounge/${n}.webp?v=20261231-63`; }
   const people = () => me ? [...all.values(), me] : [...all.values()];
   const join = (c, n, l, to) => { const p = spa.person(c, n, l, X(to[0]), Y(to[1])); p.wet = p.sink = 0; p.z = size(p.y); p.quick = 1.5; p.wide = W; p.rest = 0; p.to = [...to]; return p; };
   function walk(p, to, act) { p.to = [...to]; if (!w) { p.x = X(to[0]); p.y = Y(to[1]); p.path = []; p.act = ''; if (act) spa.act(p, act); return; } p.path = [[X(to[0]), Y(to[1])]]; p.act = ''; p.next = act || ''; }
@@ -35,11 +35,11 @@ const Yard = app => {
     const id = app.place(), l = spa.look(); if (id !== at) { at = id; all.clear(); me = null; spot = [200 + Math.round(Math.random() * 600), 10 + Math.round(Math.random() * 80)]; }
     $('#yardAct').hidden = !!l; row.hidden = !l;
     if (!l) me = null; else if (!me) { me = join(cid, app.name(), l, spot); load(l); } else if (me.look !== l) { me.look = l; load(l); app.push(); }
-    if (me) { me.n = app.name(); me.gold = app.gold(); if (!walked && !me.say) { me.say = 'แตะพื้นเพื่อเดิน แตะโซฟาเพื่อนั่ง'; me.sayEnd = Infinity; } }
+    if (me) { me.n = app.name(); me.gold = app.gold(); me.salt = app.salt(); if (!walked && !me.say) { me.say = 'แตะพื้นเพื่อเดิน แตะโซฟาเพื่อนั่ง'; me.sayEnd = Infinity; } }
     const here = app.members().filter(m => m.w).slice(0, MAX - 1), ids = new Set(here.map(m => m.c)); for (const k of all.keys()) if (!ids.has(k)) all.delete(k);
     for (const m of here) {
       let p = all.get(m.c); if (!p) { p = join(m.c, m.n, m.w.c, [m.w.x, m.w.y]); p.src = m.w; spa.told(p, m.w.u); all.set(m.c, p); load(p.look); if (rests(m.w.a)) spa.act(p, m.w.a); }
-      p.n = m.n; p.gold = m.gold; if (p.src !== m.w) { p.src = m.w; spa.told(p, m.w.u); if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || rests(p.act) || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
+      p.n = m.n; p.gold = m.gold; p.salt = m.salt; if (p.src !== m.w) { p.src = m.w; spa.told(p, m.w.u); if (JSON.stringify(p.look) !== JSON.stringify(m.w.c)) { p.look = m.w.c; load(p.look); } if (m.w.a || rests(p.act) || Math.abs(p.to[0] - m.w.x) > 2 || Math.abs(p.to[1] - m.w.y) > 2) go(p, m.w.x, m.w.y, m.w.a); }
     }
   }
   const load = l => spa.dress(l);
@@ -50,10 +50,10 @@ const Yard = app => {
   const place = p => [(p.x + (p.slide || 0) - cam) * S, (spa.headY(p) - (H - h / S)) * S];
   function label(p) {
     const [px, y] = place(p); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 12px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const tw = Math.min(120, x.measureText(p.n).width) + 16; if (px < -30 || px > w + 30) return; const a = clamp(px, tw / 2 + 2, w - tw / 2 - 2);
-    x.fillStyle = p === me ? 'rgba(199,47,108,.92)' : 'rgba(40,32,84,.82)'; x.beginPath(); x.roundRect(a - tw / 2, y - 18, tw, 18, 9); x.fill(); x.fillStyle = p.gold ? '#ffe08a' : '#fff'; x.fillText(p.n, a, y - 8.5, 120);
+    x.fillStyle = p === me ? 'rgba(199,47,108,.92)' : 'rgba(40,32,84,.82)'; x.beginPath(); x.roundRect(a - tw / 2, y - 18, tw, 18, 9); x.fill(); x.fillStyle = p.gold ? '#ffe08a' : '#fff'; x.fillText(p.n, a, y - 8.5, 120); if (p.salt) spa.titled(x, a, y - 20, true);
   }
   function bubble(p, now) {
-    if (!p.say || now > p.sayEnd) { p.say = ''; return; } const [px, hy] = place(p); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 14px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), rank = app.rank(p.c), bw = Math.max(rank ? 76 : 0, Math.min(200, Math.max(...l.map(q => x.measureText(q).width))) + 18), bh = l.length * 18 + 8, y = Math.max(rank ? 24 : 2, hy - (rank ? 34 : 27) - bh), side = bw / 2 + (rank ? 12 : 4), c = clamp(px, side, w - side);
+    if (!p.say || now > p.sayEnd) { p.say = ''; return; } const [px, hy] = place(p); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 14px Anuphan, "Noto Sans Thai", Tahoma, sans-serif'; const l = words(p.say), rank = app.rank(p.c), bw = Math.max(rank ? 76 : 0, Math.min(200, Math.max(...l.map(q => x.measureText(q).width))) + 18), bh = l.length * 18 + 8, y = Math.max(rank ? 24 : 2, hy - (rank ? 34 : 27) - (p.salt ? 21 : 0) - bh), side = bw / 2 + (rank ? 12 : 4), c = clamp(px, side, w - side);
     if (rank) spa.plaque(x, rank, c - bw / 2, y, bw, bh, clamp(px, 8, w - 8), now / 1000); else { const q = clamp(px, c - bw / 2 + 14, c + bw / 2 - 14); x.fillStyle = '#fff'; x.strokeStyle = '#ffb3cf'; x.lineWidth = 2; x.beginPath(); x.roundRect(c - bw / 2, y, bw, bh, 11); x.fill(); x.stroke(); x.beginPath(); x.moveTo(q - 5, y + bh); x.lineTo(q + 5, y + bh); x.lineTo(q, y + bh + 6); x.fill(); } x.fillStyle = '#333b66'; l.forEach((q, i) => x.fillText(q, c, y + 13.5 + i * 18, 200));
   }
   function frame(now) {

@@ -1,7 +1,7 @@
 // The pets: dogs, cats, rabbits and birds that come out of eggs. What there is, how one grows and gets hungry, and how each is drawn (from the pictures in pet/).
 // A pet's number is its kind times ten plus 1 to 8: 1 to 3 common, 4 and 5 in between, 6 and 7 rare, 8 very rare. Only the very rare ones shine.
 const Pets = (() => {
-  const MIN = 6e4, KIND = ['สุนัข', 'แมว', 'กระต่าย', 'นก'], TIER = ['ทั่วไป', 'ปานกลาง', 'หายาก', 'หายากมาก'], ODDS = [74, 20, 5, 1], SURE = 88, GEM = 20, COST = 100, SELL = 20, MOST = 100, WALK = 5, TOP = 15;
+  const MIN = 6e4, KIND = ['สุนัข', 'แมว', 'กระต่าย', 'นก'], TIER = ['ทั่วไป', 'ปานกลาง', 'หายาก', 'หายากมาก'], ODDS = [74, 20, 5, 1], SURE = 88, GEM = 20, COST = 50, SELL = 20, MOST = 100, WALK = 5, TOP = 15;
   const NAMES = [
     ['ชิบะ', 'บีเกิล', 'พุดเดิ้ล', 'ฮัสกี้', 'คอร์กี้', 'ปอมขาว', 'ดัลเมเชียน', 'สุนัขเทพสุริยัน'],
     ['แมวส้ม', 'แมวดำ', 'แมวลายเสือเทา', 'แมวสามสี', 'วิเชียรมาศ', 'เปอร์เซียขาว', 'แมวหูพับ', 'แมวเทพจันทรา'],
@@ -47,7 +47,7 @@ const Pets = (() => {
   /* ---------- drawing ---------- */
   // Every pet is a small model with real fur, photographed in 23 poses (pet/<number>.webp, 6 by 4, 288 px each): grown, baby, growing.
   // In a sheet: 0 grown standing, 1-4 walking, 5 eyes shut, 6 happy, 7 sad, 8 asleep; 9-13 baby standing, eyes shut, happy, sad, asleep; 14 growing standing, 15-18 walking, 19-22 the rest.
-  const VER = '20261231-62', TAU = Math.PI * 2, F = 288, SCALE = id => kind(id) === 2 ? id === 24 ? [1.85, .76, 0] : [1.95, .86, 0] : kind(id) === 3 ? [1.55, .55, -.03] : [1.74, .7, 0], FORM = [null, { at: 9, walk: 0 }, { at: 14, walk: 1 }, { at: 0, walk: 1 }];
+  const VER = '20261231-63', TAU = Math.PI * 2, F = 288, SCALE = id => kind(id) === 2 ? id === 24 ? [1.85, .76, 0] : [1.95, .86, 0] : kind(id) === 3 ? [1.55, .55, -.03] : [1.74, .7, 0], FORM = [null, { at: 9, walk: 0 }, { at: 14, walk: 1 }, { at: 0, walk: 1 }];
   const files = new Map(), load = f => { let i = files.get(f); if (!i) { i = new Image(); i.decoding = 'async'; i.onerror = () => setTimeout(() => files.delete(f), 5000); i.src = `pet/${f}.webp?v=${VER}`; files.set(f, i); } return i.complete && i.naturalWidth ? i : null; };
   const star4 = (x, a, b, r) => { x.beginPath(); x.moveTo(a, b - r); x.quadraticCurveTo(a, b, a + r, b); x.quadraticCurveTo(a, b, a, b + r); x.quadraticCurveTo(a, b, a - r, b); x.quadraticCurveTo(a, b, a, b - r); x.fill(); }, oval = (x, a, b, r, q) => { x.beginPath(); x.ellipse(a, b, r, q, 0, 0, TAU); };
   // id, st = 1 baby, 2 growing, 3 grown; o: t time, walk 0..1, step, mood '' | happy | sad | eat | sleep, blink. The feet stand on 0,0; a grown one is about 200 high and looks to the right.
