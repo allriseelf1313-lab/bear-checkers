@@ -12,8 +12,9 @@ const SKIN = [null, [1.02, 1.03, 1.05], [.95, .86, .76], [.78, .62, .5], [.56, .
 const SHIRT = [null, [255, 178, 206], [160, 214, 250], [255, 226, 130], [170, 232, 200], [206, 184, 250], [92, 92, 112], [238, 104, 104]];
 const SHORTS = [null, [44, 66, 128], [132, 136, 150], [130, 84, 54], [178, 54, 74], [54, 118, 88]];
 const HEADS = ['ไม่ใส่', 'ผ้าขนหนู', 'ดอกซากุระ', 'หูหมี'];
+const BIG = 3, BIGS = ['หมี', 'แมว', 'หมา', 'กบ', 'เพนกวิน'], roomy = l => l.w?.[6] === 47 || l.a > BIG; // the big animal heads out of the gacha come after the plain things for the head
 const PARTS = [['h', 'สีผม', HAIR, [58, 46, 48]], ['k', 'สีผิว', SKIN], ['s', 'สีเสื้อ', SHIRT, [240, 238, 244]], ['p', 'สีกางเกง', SHORTS, [48, 46, 50]]];
-const cleanLook = c => c && typeof c === 'object' ? { w: Outfit.clean(c.g === 'f' ? 'f' : 'm', c.w), g: c.g === 'f' ? 'f' : 'm', h: int(c.h, HAIR.length) ? c.h : 0, k: int(c.k, SKIN.length) ? c.k : 0, s: int(c.s, SHIRT.length) ? c.s : 0, p: int(c.p, SHORTS.length) ? c.p : 0, a: int(c.a, HEADS.length) ? c.a : 0, ...(c.fx && int(c.fx, Fx.count + 1) ? { fx: c.fx } : {}), ...(Pets.tag(c.pt) ? { pt: Pets.tag(c.pt) } : {}) } : null;
+const cleanLook = c => c && typeof c === 'object' ? { w: Outfit.clean(c.g === 'f' ? 'f' : 'm', c.w), g: c.g === 'f' ? 'f' : 'm', h: int(c.h, HAIR.length) ? c.h : 0, k: int(c.k, SKIN.length) ? c.k : 0, s: int(c.s, SHIRT.length) ? c.s : 0, p: int(c.p, SHORTS.length) ? c.p : 0, a: int(c.a, HEADS.length + BIGS.length) ? c.a : 0, ...(c.fx && int(c.fx, Fx.count + 1) ? { fx: c.fx } : {}), ...(Pets.tag(c.pt) ? { pt: Pets.tag(c.pt) } : {}) } : null;
 const lookKey = c => c.g + c.h + c.k + c.s + c.p, sheets = {}, dyed = new Map();
 // Dark cloth and hair keep their shading: the painted brightness decides how much of the new colour shows.
 function dye(c) {
@@ -60,7 +61,7 @@ function turned(x, px, py, a, f, sy = 1) { x.save(); x.translate(px, py); x.rota
 // Feet at 0,0, one unit = one pixel of the painting. pose: dir f b r l, walk 0..1, step (radians), act, t, blink 0..1, look [x,y], tilt.
 function figure(x, look, q) {
   const img = dye(look); if (!img) return; // until what is worn has loaded, the starter figure shows
-  const wing = look.w ? look.w[6] || 0 : 0; if ((look.w && (look.w[7] || look.w.slice(0, 6).some(n => n)) || q.mood && Outfit.faces()) && Outfit.draw(x, look.g, look.w || BARE, q, { g: look.g, P: META[look.g].parts, eyes: META[look.g].eyes.f, side: META[look.g].eyes.s, raw: sheets[look.g].art, img, tone: SKIN[look.k], dye: HAIR[look.h], rig: RIG[look.g], knee }, look.a ? v => hat(x, look, v) : null)) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, six = q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * 7.5) : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
+  const wing = look.w ? look.w[6] || 0 : 0; if ((look.w && (look.w[7] || look.w.slice(0, 6).some(n => n)) || q.mood && Outfit.faces()) && Outfit.draw(x, look.g, look.w || BARE, q, { g: look.g, P: META[look.g].parts, eyes: META[look.g].eyes.f, side: META[look.g].eyes.s, raw: sheets[look.g].art, img, tone: SKIN[look.k], dye: HAIR[look.h], rig: RIG[look.g], knee }, look.a ? Object.assign(v => hat(x, look, v), { big: look.a > BIG }) : null)) return; const g = look.g, P = META[g].parts, R = RIG[g], v = q.dir === 'b' ? 'b' : q.dir === 'f' ? 'f' : 's', t = q.t, w = q.walk, sn = Math.sin(q.step), sit = q.act === 'sit' ? q.k : 0, six = q.act === 'six' ? q.k : 0, dance = q.act === 'dance' ? q.k : six, beat = six ? Math.sin(t * 7.5) : 0, wave = q.act === 'wave' ? q.k : 0, breath = Math.sin(t * 2.1) * (1 - w);
   x.save(); x.imageSmoothingQuality = 'medium'; x.scale((q.dir === 'l' ? -1 : 1) * (q.flip || 1), 1);
   const hop = six ? six * (.5 - .5 * Math.cos(t * 15)) * 3 : dance * Math.abs(Math.sin(t * 7)) * 16, tread = w * (.5 + .5 * Math.cos(q.step * 2)) * 3, bob = tread + hop - sit * R.sit; x.translate(0, -R.foot);
   const roll = six ? beat * .35 : Math.sin(t * 3.5); if (dance) x.transform(1, 0, roll * .06 * dance, 1, -roll * .06 * dance * R.foot, 0);
@@ -91,13 +92,17 @@ function figure(x, look, q) {
       } else { x.beginPath(); x.strokeStyle = '#2b1410'; x.lineWidth = 5; x.lineCap = 'round'; x.moveTo(e[0] - e[2] * .72, e[1] + 7); x.quadraticCurveTo(e[0], e[1] + e[3] * .85, e[0] + e[2] * .72, e[1] + 7); x.stroke(); }
     });
     if (q.warm && v !== 'b') { x.fillStyle = `rgba(255,96,96,${.26 * q.warm})`; const [cy, cx, cs] = R.cheek; for (const s of v === 's' ? [cs] : [-cx, cx]) { x.beginPath(); x.ellipse(s, cy, 17, 10, 0, 0, TAU); x.fill(); } }
-    if (look.a) hat(x, look, v); if (wing) Outfit.crown(x, wing, P[v + '.head'][5], t);
+    if (look.a) hat(x, look, v); if (wing) Outfit.crown(x, wing, P[v + '.head'][5] - (look.a > BIG ? 84 : 0), t);
   });
   // A raised arm goes in front of the big head, or it would vanish behind the hair.
   if (v !== 's' && (q.only ? q.only === 'arm' : dance || wave)) for (const m of [1, -1]) { if (!dance && m > 0) continue; x.save(); if (m > 0) x.scale(-1, 1); x.translate(R.arm[0] - 4, R.arm[1] + 4 - bob); x.rotate(-(six ? six * (1.4 - m * beat * .42) : dance ? dance * (1.95 + Math.sin(t * 7 + (m > 0 ? 0 : 1)) * .4) : q.raise || wave * (2.15 + Math.sin(t * 9) * .25))); x.translate(-R.side, -R.up); piece(x, img, P['s.up']); x.restore(); }
   x.restore();
 }
+// wear/hd<n>.webp: front, side and back beside each other. They are made round the face, so they sit the same over every hairstyle.
+const bigs = {}; function bigHead(n) { let i = bigs[n]; if (!i) { i = bigs[n] = new Image(); i.decoding = 'async'; i.src = mark(`wear/hd${n}.webp`); i.onerror = () => setTimeout(() => delete bigs[n], 4000); } return i.complete && i.naturalWidth ? i : null; }
 function hat(x, look, v) {
+  if (look.a > BIG) { const im = bigHead(look.a - BIG), h = im && im.naturalHeight, k = look.g === 'f' ? 1 : 1.05; if (im) x.drawImage(im, 'fsb'.indexOf(v) * h, 0, h, h, -234 * k, (look.g === 'f' ? 43 : 47) - 234 * k, 468 * k, 468 * k); return; }
+ 
   const f = look.g === 'f'; x.lineJoin = x.lineCap = 'round';
   if (look.a === 1) { // a folded towel, as bathers wear it
     const y = f ? 38 : 40; x.save(); x.translate(v === 's' ? 0 : 0, y); x.rotate(-.05); x.fillStyle = '#fff'; x.strokeStyle = '#8fa9c4'; x.lineWidth = 4; x.beginPath(); x.roundRect(-58, -26, 116, 34, 12); x.fill(); x.stroke(); x.beginPath(); x.roundRect(-50, -44, 100, 26, 12); x.fill(); x.stroke(); x.strokeStyle = '#ff9cc0'; x.lineWidth = 5; x.beginPath(); x.moveTo(-30, -42); x.lineTo(-30, -21); x.moveTo(-34, -15); x.lineTo(-34, 5); x.stroke(); x.restore();
@@ -290,7 +295,7 @@ function drawDressed(x, p, t) {
   }
   x.restore();
 }
-const headY = p => { const R = RIG[p.look.g], f = R.foot, s = sizeOf(p); return p.y - s * p.up + (p.on && p.pose === 'sit' ? 74 * p.k * s : 0) - s * lerp(f - 8 - (p.pose === 'sit' ? R.sit * p.k : p.lay ? (f - 215) * ease(p.lay, .35, .95) + R.sit * ease(p.lay, 0, .35) * (1 - ease(p.lay, .35, .95)) : 0), lerp(...R.wet, p.deep) - 10, p.sink) - (Outfit.halo(p.look.w) ? 62 * s : 0); };
+const headY = p => { const R = RIG[p.look.g], f = R.foot, s = sizeOf(p); return p.y - s * p.up + (p.on && p.pose === 'sit' ? 74 * p.k * s : 0) - s * lerp(f - 8 - (p.pose === 'sit' ? R.sit * p.k : p.lay ? (f - 215) * ease(p.lay, .35, .95) + R.sit * ease(p.lay, 0, .35) * (1 - ease(p.lay, .35, .95)) : 0), lerp(...R.wet, p.deep) - 10, p.sink) - ((Outfit.halo(p.look.w) ? 62 : 0) + (p.look.a > BIG ? 84 : 0)) * s; };
 
 /* ---------- the picture ---------- */
 const cv = $('#spaView'), ctx = cv.getContext('2d', { alpha: false }), LAMPS = [[247, 103, 62], [407, 182, 46], [554, 222, 38], [698, 248, 32], [796, 251, 28], [1157, 185, 74], [1330, 215, 48], [212, 390, 60], [275, 690, 130], [1025, 425, 46], [1367, 450, 46], [1430, 440, 30], [960, 335, 54]].map(l => l.map(v => v * K)), flies = [], puffs = [], petals = [], snow = [];
@@ -498,7 +503,7 @@ $('#spaCam').addEventListener('click', () => { if (!on) return; cv.toBlob(b => {
 
 /* ---------- making a character ---------- */
 // Clothes and hair are kept apart for him and for her; shoes, eyes and mouth stay on when switching.
-const ZERO = [0, 0, 0, 0, 0, 0, 0, 0], TABS = [['who', 'ตัวละคร'], ...[7, 0, 4, 5, 1, 2, 3, 6].map(i => [i, Outfit.SLOTS[i][1]]), [8, 'เอฟเฟกต์']];
+const ZERO = [0, 0, 0, 0, 0, 0, 0, 0], TABS = [['who', 'ตัวละคร'], ...[7, 0, 4, 5, 1, 2, 3, 6].map(i => [i, Outfit.SLOTS[i][1]]), [8, 'เอฟเฟกต์'], [9, 'หัวสัตว์']];
 let draft = null, first = false, after = null, act2 = '', actAt = 0, previewOn = false, tab = 'who', other = {}; const dlg = $('#dChar'), pv = $('#charView');
 async function edit(isFirst, then) {
   first = isFirst; after = then || null; draft = { ...(look || { g: 'm', h: 0, k: 0, s: 0, p: 0, a: 0 }) }; draft.w = ZERO.map((_, i) => draft.w && draft.w[i] || 0); other = app.store('localStorage', 'bc-wear') || {}; tab = 'who'; act2 = ''; spin.reset(); choices(); if (!dlg.open) dlg.showModal();
@@ -507,7 +512,7 @@ async function edit(isFirst, then) {
 const pbox = {}; // what the preview shows while new clothes load
 const POSES = ['walk', 'wave', 'dance', 'sit'], spin = Spin.hand(pv, $('#charSpin'));
 function preview(now) {
-  if (!dlg.open) { previewOn = false; return; } const worn = settled(draft, pbox); if (!worn) return requestAnimationFrame(preview); const t = now / 1000, x = pv.getContext('2d'), far = worn.w?.[6] === 47; if (far !== (pv.width === 560)) { pv.width = far ? 560 : 440; pv.classList.toggle('far', far); } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pv.width, pv.height); const s = pv.height / (far ? 810 : 690); x.translate(pv.width / 2, pv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill();
+  if (!dlg.open) { previewOn = false; return; } const worn = settled(draft, pbox); if (!worn) return requestAnimationFrame(preview); const t = now / 1000, x = pv.getContext('2d'), far = roomy(worn); if (far !== (pv.width === 560)) { pv.width = far ? 560 : 440; pv.classList.toggle('far', far); } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pv.width, pv.height); const s = pv.height / (far ? 810 : 690); x.translate(pv.width / 2, pv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill();
   const a = t - actAt; const len = act2 === 'walk' ? 6 : 4; if (act2 && a > len) act2 = ''; const lap = a / 1.5, ang = spin.tick(now) + (act2 === 'walk' ? 90 * (Math.floor(lap) + Math.max(0, (lap % 1 - .7) / .3)) : 0), q = { dir: Spin.facing(ang), walk: act2 === 'walk' ? 1 : 0, step: t * 9, act: act2 === 'walk' ? '' : act2, k: act2 ? clamp(Math.min(a, len - a) * 4, 0, 1) : 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .03 }, fx = { t, walk: q.walk, dir: q.dir, H: RIG[worn.g].foot - (act2 === 'sit' ? RIG[worn.g].sit * q.k : 0) }; Fx.draw(x, draft.fx, false, fx); const M = x.getTransform(); Spin.draw(x, ang, (z, dir) => { z.setTransform(M); figure(z, worn, { ...q, dir }); }); Fx.draw(x, draft.fx, true, fx); requestAnimationFrame(preview);
 }
 const css = (key, c, base) => key === 'k' ? `rgb(${[252, 224, 206].map((v, i) => Math.min(255, v * (c ? c[i] : 1))).join()})` : `rgb(${(c || base).join()})`;
@@ -521,8 +526,12 @@ function choices(focus) {
   $('#charTabs').replaceChildren(...TABS.map(([k, n]) => { const b = el('button', '', k === 7 && g === 'm' ? 'ชุดเต็มตัว' : n); b.type = 'button'; b.id = 'ct' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', tab === k); b.setAttribute('aria-controls', 'charPick'); b.tabIndex = tab === k ? 0 : -1; b.addEventListener('click', () => { tab = k; choices(); $('#ct' + k).focus(); $('#ct' + k).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); return b; }));
   const box = $('#charPick'), at = box.dataset.tab === `${tab}${g}` ? box.scrollTop : 0; box.dataset.tab = `${tab}${g}`; box.setAttribute('aria-labelledby', 'ct' + tab);
   if (tab === 'who') {
-    const zero = el('button', 'zero', 'กลับเป็นชุดเริ่มต้น'); zero.type = 'button'; zero.disabled = !w.some(n => n) && !draft.fx; zero.addEventListener('click', () => { draft.w = ZERO.slice(); draft.fx = 0; choices(); });
+    const zero = el('button', 'zero', 'กลับเป็นชุดเริ่มต้น'); zero.type = 'button'; zero.disabled = !w.some(n => n) && !draft.fx && draft.a <= BIG; zero.addEventListener('click', () => { draft.w = ZERO.slice(); draft.fx = 0; if (draft.a > BIG) draft.a = 0; choices(); });
     box.replaceChildren(row('ตัวละคร', [word('ชาย', g === 'm', () => toGender('m')), word('หญิง', g === 'f', () => toGender('f'))]), ...paint('k'), row('บนหัว', HEADS.map((h, i) => word(h, draft.a === i, () => draft.a = i))), zero);
+  } else if (tab === 9) { // so do the big heads
+    const G = Frames.HAIR, own = app.hair(), mine = G.all.filter(i => G.head(i) && own[i]), grid = el('div', 'wg w9'), none = btn('ft', draft.a <= BIG, 'ไม่ใส่หัวสัตว์', () => { if (draft.a > BIG) draft.a = 0; }); none.textContent = 'ไม่ใส่';
+    grid.append(none, ...mine.map(i => { const k = i - G.HEAD, b = btn('ft h' + G.of(i), draft.a === k + BIG, `หัว${BIGS[k - 1]}ขนฟู ${G.TIER[G.of(i)]}`, () => draft.a = k + BIG), e = el('i'); e.style.background = `url(${mark('wear/th-hd.webp')}) ${(k - 1) * 25}% 50%/500% auto no-repeat`; b.append(e); return b; }));
+    box.replaceChildren(grid, el('p', 'gh', `จากกาชา ${mine.length} ชิ้น`)); if (!mine.length) box.append(el('p', 'fine', 'ยังไม่มี กดปุ่มกาชาด้านล่างเพื่อลุ้น'));
   } else if (tab === 8) { // all of them come out of the gacha
     const G = Frames.HAIR, lot = G.all.filter(G.fx), own = app.hair(), mine = lot.filter(i => own[i]), grid = el('div', 'wg w8'), none = btn('ft', !draft.fx, 'ไม่ใส่เอฟเฟกต์', () => draft.fx = 0); none.textContent = 'ไม่ใส่'; grid.append(none, ...mine.map(i => { const b = btn('ft h' + G.of(i), draft.fx === i - G.FX, `เอฟเฟกต์${Fx.NAMES[i - G.FX - 1]} ${G.TIER[G.of(i)]}`, () => draft.fx = i - G.FX), e = el('i', 'fxi'); e.append(Fx.icon(i - G.FX)); b.append(e); return b; }));
     const sw = el('label', 'chk fxOn'), ck = el('input'); ck.type = 'checkbox'; ck.checked = Fx.on; ck.addEventListener('change', () => { Fx.turn(ck.checked); $('#fxOn').checked = Fx.on; }); sw.append(ck, 'แสดงเอฟเฟกต์ของทุกคนบนหน้าจอฉัน'); box.replaceChildren(sw, grid, el('p', 'gh', `จากกาชา ${mine.length} ชิ้น`)); if (!mine.length) box.append(el('p', 'fine', 'ยังไม่มี กดปุ่มกาชาด้านล่างเพื่อลุ้น'));
@@ -548,27 +557,27 @@ $('#charOk').addEventListener('click', () => {
 // The character's face as a picture, for the profile.
 async function face() {
   if (!look) return ''; await Promise.all([ready(), Outfit.fetchSet(look.g, look.w)]); const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#cfeaff'); g.addColorStop(1, '#ffe3ee'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const s = 256 / 390; x.translate(128, 256 + 178 * s); x.scale(s, s); figure(x, look, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t: 0, blink: 0, look: [0, 0], tilt: 0 }); return c.toDataURL('image/jpeg', .88);
+  if (look.a > BIG) for (let i = 0; i < 40 && !bigHead(look.a - BIG); i++) await new Promise(r => setTimeout(r, 100)); const s = 256 / (look.a > BIG ? 490 : 390); x.translate(128, 256 + 178 * s); x.scale(s, s); figure(x, look, { dir: 'f', walk: 0, step: 0, act: '', k: 0, t: 0, blink: 0, look: [0, 0], tilt: 0 }); return c.toDataURL('image/jpeg', .88);
 }
 // Which pet comes along: told to everybody with the look.
 function walkPet() { if (!look) return; const pt = app.walker(); if (JSON.stringify(pt || 0) === JSON.stringify(look.pt || 0)) return; look = cleanLook({ ...look, pt }); app.store('localStorage', 'bc-char', look); if (on) { me.look = look; tell(); } }
 // For the gacha: her with hairstyle n, or whoever is played with wings n, and trying one on.
 const STILL = t => ({ dir: 'f', walk: 0, step: 0, act: '', k: 0, t, blink: t % 3.2 < .16 ? 1 : 0, look: [Math.sin(t * .9), 0], tilt: Math.sin(t) * .04 });
 function lookFor(n) {
-  const H = Frames.HAIR, base = g => ({ g, h: 0, k: 0, s: 0, p: 0, a: 0, w: 0 }); if (H.fx(n)) return { ...(look || base('m')), a: 0 };
+  const H = Frames.HAIR, base = g => ({ g, h: 0, k: 0, s: 0, p: 0, a: 0, w: 0 }); if (H.fx(n)) return { ...(look || base('m')), a: 0 }; if (H.head(n)) return { ...(look || base('m')), a: n - H.HEAD + BIG };
   const robe = H.slot(n) === 7, man = H.man(n), l = look && (H.both(n) || look.g === (man ? 'm' : 'f')) ? look : base(man ? 'm' : 'f');
   return { ...l, a: 0, w: robe ? [...(l.w ? [l.w[0] || (man ? 0 : 3), ...l.w.slice(1, 6)] : [man ? 0 : 3, 6, 2, 3, 2, 0]), 0, n - H.base(n)] : H.wing(n) ? [...(l.w ? l.w.slice(0, 6) : ZERO.slice(0, 6)), n - H.WING] : (l.w ? l.w.slice(0, 6) : [0, 3, 6, 2, 3, 2]).map((v, i) => i === H.slot(n) ? n - H.base(n) : v) };
 }
-const fits = n => { const l = lookFor(n); return !l.w || Outfit.whole(l.g, l.w); };
+const fits = n => { const l = lookFor(n); return (l.a <= BIG || !!bigHead(l.a - BIG)) && (!l.w || Outfit.whole(l.g, l.w)); };
 function model(x, n, t, ang = 0) {
   const l = lookFor(n), H = Frames.HAIR, f = H.fx(n) ? { t, H: RIG[l.g].foot, dir: Spin.facing(ang) } : null; x.fillStyle = 'rgba(20,10,50,.35)'; x.beginPath(); x.ellipse(0, 0, 105, 18, 0, 0, TAU); x.fill();
   if (f) Fx.draw(x, n - H.FX, false, f); const M = x.getTransform(); Spin.draw(x, ang, (z, dir) => { z.setTransform(M); figure(z, l, { ...STILL(t), dir }); }); if (f) Fx.draw(x, n - H.FX, true, f);
 }
 // Me as I am, for my profile.
 const mbox = {}; function mine(cv, now, ang) {
-  const worn = look && settled(look, mbox); if (!worn) return; const t = now / 1000, x = cv.getContext('2d'), s = cv.height / (worn.w?.[6] === 47 ? 810 : 690), fx = { t, walk: 0, dir: Spin.facing(ang), H: RIG[worn.g].foot }; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.translate(cv.width / 2, cv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill();
+  const worn = look && settled(look, mbox); if (!worn) return; const t = now / 1000, x = cv.getContext('2d'), s = cv.height / (roomy(worn) ? 810 : 690), fx = { t, walk: 0, dir: Spin.facing(ang), H: RIG[worn.g].foot }; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.translate(cv.width / 2, cv.height * .93); x.scale(s, s); x.fillStyle = 'rgba(60,30,30,.25)'; x.beginPath(); x.ellipse(0, 0, 105, 20, 0, 0, TAU); x.fill();
   Fx.draw(x, look.fx, false, fx); const M = x.getTransform(); Spin.draw(x, ang, (z, dir) => { z.setTransform(M); figure(z, worn, { ...STILL(t), dir }); }); Fx.draw(x, look.fx, true, fx);
 }
-async function tryHair(n) { if (!dlg.open) await edit(false); if (!dlg.open) return; if (Frames.HAIR.fx(n)) { tab = 8; draft.fx = n - Frames.HAIR.FX; } else if (Frames.HAIR.wing(n)) { tab = 6; draft.w[6] = n - Frames.HAIR.WING; } else if (Frames.HAIR.eye(n)) { tab = 4; draft.w[4] = n - Frames.HAIR.EYE; } else if (Frames.HAIR.slot(n) === 7) { toGender(Frames.HAIR.man(n) ? 'm' : 'f'); tab = 7; draft.w[7] = n - Frames.HAIR.base(n); } else { const man = Frames.HAIR.man(n); toGender(man ? 'm' : 'f'); tab = Frames.HAIR.slot(n); draft.w[tab] = n - Frames.HAIR.base(n); if (tab) draft.w[7] = 0; } Outfit.ready(draft.g, draft.w); choices(); $('#ct' + tab).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+async function tryHair(n) { if (!dlg.open) await edit(false); if (!dlg.open) return; if (Frames.HAIR.fx(n)) { tab = 8; draft.fx = n - Frames.HAIR.FX; } else if (Frames.HAIR.head(n)) { tab = 9; draft.a = n - Frames.HAIR.HEAD + BIG; } else if (Frames.HAIR.wing(n)) { tab = 6; draft.w[6] = n - Frames.HAIR.WING; } else if (Frames.HAIR.eye(n)) { tab = 4; draft.w[4] = n - Frames.HAIR.EYE; } else if (Frames.HAIR.slot(n) === 7) { toGender(Frames.HAIR.man(n) ? 'm' : 'f'); tab = 7; draft.w[7] = n - Frames.HAIR.base(n); } else { const man = Frames.HAIR.man(n); toGender(man ? 'm' : 'f'); tab = Frames.HAIR.slot(n); draft.w[tab] = n - Frames.HAIR.base(n); if (tab) draft.w[7] = 0; } Outfit.ready(draft.g, draft.w); choices(); $('#ct' + tab).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 return { enter, stop, mine, plaque, titled, honour, walkPet, drawPet, petTag, NAPS, lies, hud, edit, face, model, fits, ready, knee, tryHair, chars, person, live, drawPerson, headY, act, pull, told, faceRow, cleanLook, dress: l => Outfit.ready(l.g, l.w), refit: () => { if (dlg.open) choices(); }, on: () => on, look: () => look, room: () => on && hall ? { info: { id: hall.id, n: hall.n, lock: hall.lock, lim: 0, g: 's' }, pw: hall.pw, members: all } : null, test: { jam, figure, ready, view: () => view, route, kind, nearest, size, SEATS, go, perchOn, me: () => me, all } };
 };

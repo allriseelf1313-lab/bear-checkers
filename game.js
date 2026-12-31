@@ -536,7 +536,7 @@ $('#swForm').addEventListener('submit', e => { e.preventDefault(); readLuck(); c
 function openGacha() {
   readLuck(); const H = Frames.HAIR, n = l => l.filter(i => luck.hair[i]).length, cl = [...H.box(0), ...H.box(1).filter(i => !H.eye(i))], ac = H.box(2);
   const pick = l => l.map(i => openHair.thumb(i)), put = (id, pics, got) => { $(id + ' .gp').replaceChildren(...pics); $(id + ' small').textContent = `มีแล้ว ${got} แบบ`; };
-  put('#gaF', Frames.order.filter(i => Frames.list[i].lv < 4).slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length); put('#gaC', pick([25, 945, 602]), n(cl)); put('#gaA', pick([104, 706, 101]), n(ac)); put('#gaP', [17, 1, 37].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length);
+  put('#gaF', Frames.order.filter(i => Frames.list[i].lv < 4).slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length); put('#gaC', pick([25, 945, 602]), n(cl)); put('#gaA', pick([1101, 706, 101]), n(ac)); put('#gaP', [17, 1, 37].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length);
   $('#gaTk b').textContent = luck.tk.toLocaleString('en'); $('#dGa').showModal();
 }
 for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')], ['#gaP', () => petHouse.eggs()]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });

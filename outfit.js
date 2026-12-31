@@ -401,7 +401,7 @@ const Outfit = (() => {
     x.save(); turn();
     if (back) {
       x.scale(-1, 1); const p = st.P['b.head'], sw = late(1.4) * 2.5 * (1 - W) + drag * 10; if (hd) headPart(x, rear, M['r' + g][hair - 1], 1, sw); else { x.transform(1, 0, late(1) * .01 * (1 - W), 1, 0, 0); x.drawImage(st.img, p[0], p[1], p[2], p[3], p[4], p[5] - HY, p[2], p[3]); }
-      const y = hd ? M['r' + g][hair - 1][1][4] : p[5] - HY; if (hat) { x.save(); x.translate(0, y - p[5]); hat('b'); x.restore(); } if (wing) crown(x, wing, y, t);
+      const y = hd ? M['r' + g][hair - 1][1][4] : p[5] - HY; if (hat) { x.save(); x.translate(0, hat.big ? -HY : y - p[5]); hat('b'); x.restore(); } if (wing) crown(x, wing, y - (hat?.big ? 84 : 0), t);
       x.restore(); for (const s of [0, 1]) if (raised(s) && !(cape && g === 'm')) armAt(s, lifted(s)); if (robe) glitter(x, robe, t, place, sway, wide, q.small); x.restore(); return true;
     }
     let topY; if (hair) { const h = hd, k = hk, [, hw, hh] = h[0][0]; x.drawImage(hI, 0, 0, hw, hh, -h[2] * k, -h[3] * k, hw * k, hh * k); topY = -h[3] * k; if (h[8]) hairShine(x, 'h' + g + hair, h, k, t, ring, q.small);
@@ -430,8 +430,7 @@ const Outfit = (() => {
       x.drawImage(im, 0, 0, mw, mh, fx - m[1] * MOUTH, my - mh * MOUTH / 2 + 6, mw * MOUTH, mh * MOUTH); if (m[0][1]) { const [ex, ew, eh] = m[0][1]; x.drawImage(im, ex, 0, ew, eh, fx + 96 - ew * .25, -128 + Math.sin(t * 3) * 3, ew * .5, eh * .5); }
     } else if (hair) { x.beginPath(); x.strokeStyle = '#a8503f'; x.lineWidth = 3.2; x.moveTo(fx - 11, -28); x.quadraticCurveTo(fx, -20, fx + 11, -28); x.stroke(); }
     if (hd && hd[10]) { const [ex, ew, eh] = hd[0][2]; x.drawImage(hI, ex, 0, ew, eh, -hd[2] * hk, (hd[10] - hd[3]) * hk, ew * hk, eh * hk); } // glasses, before the eyes
-    if (hat) { x.save(); x.translate(0, topY - st.P['f.head'][5]); hat('f'); x.restore(); }
-    if (wing) crown(x, wing, topY, t);
+    if (hat) { x.save(); x.translate(0, hat.big ? -HY : topY - st.P['f.head'][5]); hat('f'); x.restore(); } if (wing) crown(x, wing, topY - (hat?.big ? 84 : 0), t);
     x.restore();
     // A raised arm goes in front of the big head, or it would vanish behind the hair.
     for (const s of [0, 1]) if (!q.only && raised(s) && !(cape && g === 'm')) armAt(s, lifted(s));
@@ -510,7 +509,7 @@ const Outfit = (() => {
     else if (eye) { const b = -60 - 97 * EYE + 124 * EYE, k = EYEW * .74; x.drawImage(pic('ey' + eye), 0, 44, 144, 106, ex - 85 * k + q.look[0], b + ey + 54 - 80 * EYE * open, 144 * k, 106 * EYE * open); if (eye > 20 && open > .8) eyeShine(x, eye, ex + q.look[0], b + ey + 37, .74, t, 0, q.small); }
     else { const base = ey + ry * .72, part = (n, dx = 0, dy = 0) => { const p = P[n]; x.drawImage(img, p[0], p[1], p[2], p[3], p[4] + dx, p[5] - HY + dy, p[2], p[3]); }; x.save(); x.translate(0, base); x.scale(1, open); x.translate(0, -base); part('s.white0'); x.save(); x.beginPath(); x.ellipse(ex, ey + 1, rx - 2, ry - 1, 0, 0, TAU); x.clip(); part('s.iris0', q.look[0] * 1.6, q.look[1] * 2); x.restore(); part('s.lash0'); x.restore(); }
     if (m && hd2 && hd2[10]) specs(x, ex, ey);
-    if (hat) { x.save(); x.translate(0, y - ph[5]); hat('s'); x.restore(); } if (wing) crown(x, wing, y, t); x.restore();
+    if (hat) { x.save(); x.translate(0, hat.big ? -HY : y - ph[5]); hat('s'); x.restore(); } if (wing) crown(x, wing, y - (hat?.big ? 84 : 0), t); x.restore();
     if (sideways.late) { sideways.late(false); sideways.late = null; } if (glit) glitter(x, robe, t, ...glit, q.small); x.restore(); return true;
   }
   return { SLOTS, FACES, robe: l => l.w && l.w[7] && !(l.g === 'f' && l.w[7] > PLAIN) ? l.w[7] : 0, dyes, faces: () => pic('face'), gait, wings, crown, halo, count, clean, ready, whole, fetchSet, draw, file, meta: M };
