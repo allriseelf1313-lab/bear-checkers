@@ -1,6 +1,6 @@
 // Who is where. Nobody owns a room: every member repeats its own state, the longest-present
 // member lists the room in the lobby, and a seat belongs to whoever sat down first.
-const topicOf = g => g === 'w' || g === 'u' ? 'lobby/' + g : 'lobby', DROP = 25000, HOLD = 45000;
+const topicOf = g => g === 'w' || g === 'u' || g === 's' ? 'lobby/' + g : 'lobby', DROP = 25000, HOLD = 45000;
 const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 const Lobby = {
   // cb(rooms) on every change. Returns a function that closes the lobby.

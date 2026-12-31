@@ -210,7 +210,7 @@ function finish() {
   if (mode === 'bot') bot(S.over === 2 ? 'draw' : S.over ? 'win' : 'lose');
 }
 // Games for a whole room rather than two seats; filled in below. party() is the one being played, if any.
-const party = () => PARTY[mode]?.app, titleOf = g => ({ w: 'Werewolf', u: 'อูโน่' })[g] || 'หมากฮอส', partyOf = g => Object.keys(PARTY).find(k => PARTY[k].g === g);
+const party = () => PARTY[mode]?.app, titleOf = g => ({ w: 'Werewolf', u: 'อูโน่', s: 'บ่อน้ำพุร้อน' })[g] || 'หมากฮอส', partyOf = g => Object.keys(PARTY).find(k => PARTY[k].g === g);
 const inGameSeat = () => net() && seat >= 0 && S.p?.[seat] === cid;
 // Ends the game early: resign, out of time or an agreed draw.
 function end(over, why) {
@@ -353,7 +353,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-56');
+const home = Home(calm, '20261230-57');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -492,7 +492,7 @@ function luckSay(t) { const e = $('#lkNote'); e.textContent = t; e.hidden = fals
 document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = $('#hbGem span').innerHTML = GEM;
 $('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากพิเศษ', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
 // The hot spring gets what it needs from here.
-const spa = Spa({ seat: c => top10.rank(c), $, el, cid, store, toast, beep, name: myName, dressed: () => { if (prof[0].c) wearFace(); }, face: () => wearFace(), pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, home: () => { show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: () => openGacha(), day: today, sparkle, calm,
+const spa = Spa({ seat: c => top10.rank(c), $, el, cid, store, toast, beep, name: myName, dressed: () => { if (prof[0].c) wearFace(); }, face: () => wearFace(), pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, back: () => { unhash(); game = 's'; toLobby(); if (People.push) People.push(); }, home: () => { unhash(); show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: () => openGacha(), day: today, sparkle, calm,
   spend: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; },
   hair: () => { readLuck(); return luck.hair; }, hairBox: () => openGacha(),
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
@@ -511,12 +511,14 @@ function openGacha() {
   $('#gaTk b').textContent = luck.tk.toLocaleString('en'); $('#dGa').showModal();
 }
 for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });
-$('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openGacha(); }); $('#lkMenu').addEventListener('click', () => { if (pulling) return; $('#dLuck').close(); openGacha(); }); $('#bHair').addEventListener('click', openGacha); $('#charHair').addEventListener('click', openGacha);
-$('#gS').addEventListener('click', () => spa.enter()); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bFrame').addEventListener('click', openLuck);
+$('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openGacha(); }); $('#lkMenu').addEventListener('click', () => { if (pulling) return; $('#dLuck').close(); openGacha(); }); $('#bHair').addEventListener('click', openGacha); document.querySelectorAll('.gaB').forEach(b => b.addEventListener('click', openGacha)); $('#charHair').addEventListener('click', openGacha);
+$('#bPool').addEventListener('click', () => { shut(); spa.enter(); }); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bFrame').addEventListener('click', openLuck);
 
 /* ---------- who is online ---------- */
-const WHERE = { spa: () => 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
-const myPlace = () => ({ n: myName(), a: tiny, fx: myFx(), k: body.dataset.s === 'spa' ? 'spa' : !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : '' });
+const WHERE = { spa: r => r ? `แช่น้ำพุร้อน ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'แช่บ่อน้ำพุร้อน', uno: r => r ? `เล่นอูโน่ ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่นอูโน่', wolf: r => r ? `เล่น Werewolf ${r.startsWith('ห้อง') ? 'ใน' + r : 'ห้อง ' + r}` : 'เล่น Werewolf', lobby: () => 'กำลังเลือกห้อง', room: r => r.startsWith('ห้อง') ? `อยู่ใน${r}` : `อยู่ในห้อง ${r}`, lock: () => 'อยู่ในห้องรหัสผ่าน', bot: () => 'เล่นกับหมีขาว', two: () => 'เล่น 2 คน เครื่องเดียว' };
+const myPlace = () => ({ n: myName(), a: tiny, fx: myFx(), k: body.dataset.s === 'spa' ? 'spa' : !mode ? 'lobby' : !net() ? mode : room?.info.lock ? 'lock' : room ? 'room' : 'lobby', r: (net() || party()) && room && !room.info.lock && !room.info.local ? room.info.n : body.dataset.s === 'spa' && spa.room() && !spa.room().info.lock ? spa.room().info.n : '' });
+// The room we are in, with the game's or in the hot spring.
+const here = () => room || spa.room();
 let folks = [];
 const online = () => { inviteKeys().then(async () => { const card = await friends.card(myKey.pub).catch(() => ({})); return People.start(cid, () => ({ ...myPlace(), e: myKey.pub, ...card }), m => typeof m.a === 'string' && (m.a = bare(m.a), /^p[0-9]$/.test(m.a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,2600}$/.test(m.a)) && Object.hasOwn(WHERE, m.k) ? { n: str(m.n, 20).trim() || 'เพื่อน', a: withFx(m.a, m.fx), k: m.k, r: str(m.r, 30), e: typeof m.e === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.e) ? m.e : '', i: typeof m.i === 'string' && /^[A-Za-z0-9+/]{87}=$/.test(m.i) ? m.i : '', s: typeof m.s === 'string' && /^[A-Za-z0-9+/=]{80,100}$/.test(m.s) ? m.s : '' } : null, list => {
   folks = list.sort((a, b) => (a.k !== 'lobby') - (b.k !== 'lobby') || a.n.localeCompare(b.n, 'th')); drawFolks(); friends.see(folks);
@@ -540,24 +542,24 @@ let myKey = null, keying = null, guest = null, invite = null, inviteT;
 const inviteKeys = () => keying = keying || crypto.subtle.generateKey(EC, false, ['deriveKey']).then(async k => { myKey = { k, pub: btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey)))) }; });
 const sharedKey = async e => crypto.subtle.deriveKey({ name: 'ECDH', public: await crypto.subtle.importKey('raw', Uint8Array.from(atob(e), c => c.charCodeAt(0)), EC, false, []) }, myKey.k.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 async function sendInvite(p) {
-  if (!room || room.info.local) return; const i = room.info, r = { g: i.g || 'c', id: i.id, n: i.n, lock: i.lock, lim: i.lim, pw: pass };
+  const at = here(); if (!at || at.info.local) return; const i = at.info, r = { g: i.g || 'c', id: i.id, n: i.n, lock: i.lock, lim: i.lim, pw: room ? pass : at.pw };
   asked.set(p.c, Date.now() + 20000); setTimeout(drawFolks, 20100); drawFolks();
   try { Net.pub('people', { t: 'inv', f: cid, to: p.c, d: await Net.seal(JSON.stringify(r), await sharedKey(p.e)) }); toast(`ส่งคำชวนให้ ${p.n} แล้ว`); } catch { toast('ส่งคำชวนไม่ได้ ลองส่งลิงก์แทน'); }
 }
 function chooseGame(p) { if (!Net.online()) return toast('ยังเชื่อมต่อไม่ได้ ลองอีกครั้ง'); guest = p; $('#gInv').textContent = `ชวน ${p.n} เล่นอะไรดี`; $('#dInv').showModal(); }
 document.querySelectorAll('#dInv [data-game]').forEach(b => b.addEventListener('click', async () => {
-  const p = guest; $('#dInv').close(); if (!p) return; guest = null; game = b.dataset.game; const id = uid();
+  const p = guest; $('#dInv').close(); if (!p) return; guest = null; const g = b.dataset.game, id = uid(); game = g;
   await join({ id, n: `ห้องของ${myName()}`.slice(0, 30), lock: false, g: game, lim: 0 }, await Net.makeKey(id, ''), '', { made: true }); sendInvite(p);
 }));
-function drawGuests() { const l = folks.filter(p => !room?.members.has(p.c)); $('#guests').replaceChildren(...(l.length ? l.map(p => person(p, sendInvite)) : [el('p', 'fine', 'ตอนนี้ไม่มีคนอื่นออนไลน์ ส่งลิงก์ให้เพื่อนได้เลย')])); }
+function drawGuests() { const l = folks.filter(p => !here()?.members.has(p.c)); $('#guests').replaceChildren(...(l.length ? l.map(p => person(p, sendInvite)) : [el('p', 'fine', 'ตอนนี้ไม่มีคนอื่นออนไลน์ ส่งลิงก์ให้เพื่อนได้เลย')])); }
 People.mail = async (m, from) => {
   if (m.t === 'fr') return friends.hear(m, from);
   if (m.t === 'ans') { if (asked.has(m.f)) toast(m.ok ? `${from.n} กำลังเข้ามา` : `${from.n} ยังไม่ว่าง`); return; }
   if (!invites || refused.get(m.f) > Date.now() || !from.e || typeof m.d !== 'string' || m.d.length > 2000) return;
   let r; try { r = JSON.parse(await Net.unseal(m.d, await sharedKey(from.e))); } catch { return; }
-  if (!r || !/^[0-9a-f]{12}$/.test(r.id) || !['c', 'w', 'u'].includes(r.g) || r.id === room?.info.id) return;
+  if (!r || !/^[0-9a-f]{12}$/.test(r.id) || !['c', 'w', 'u', 's'].includes(r.g) || r.id === here()?.info.id) return;
   invite = { f: m.f, g: r.g, id: r.id, n: str(r.n, 30) || 'ห้องของเพื่อน', lock: !!r.lock, lim: [0, 30, 60].includes(r.lim) ? r.lim : 0, pw: str(r.pw, 30) };
-  $('#invite img').src = src(from.a); $('#invite b').textContent = `${from.n} ชวนเล่น${titleOf(r.g) === 'Werewolf' ? ' Werewolf' : titleOf(r.g)}`; $('#invite small').textContent = inGame() || party()?.playing() ? 'ถ้าไปตอนนี้ เกมที่เล่นอยู่จะถือว่าแพ้' : invite.n;
+  $('#invite img').src = src(from.a); $('#invite b').textContent = `${from.n} ชวน${r.g === 's' ? 'แช่' : 'เล่น'}${titleOf(r.g) === 'Werewolf' ? ' Werewolf' : titleOf(r.g)}`; $('#invite small').textContent = inGame() || party()?.playing() ? 'ถ้าไปตอนนี้ เกมที่เล่นอยู่จะถือว่าแพ้' : invite.n;
   $('#invite').hidden = false; beep(660, 880, 1100); clearTimeout(inviteT); inviteT = setTimeout(() => $('#invite').hidden = true, 30000);
 };
 const answer = ok => { const v = invite; invite = null; clearTimeout(inviteT); $('#invite').hidden = true; if (v) Net.pub('people', { t: 'ans', f: cid, to: v.f, ok: ok ? 1 : 0 }); return v; };
@@ -569,7 +571,7 @@ $('#invYes').addEventListener('click', async () => {
 async function pictures() { small = await shrink(prof[0].a); tiny = await shrink(prof[0].a, [[56, .6], [48, .5], [40, .4], [32, .3]], 2400); }
 
 /* ---------- lobby ---------- */
-let closeLobby = null, rooms = [], LINK = /^#(2-)?([wu]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
+let closeLobby = null, rooms = [], LINK = /^#(2-)?([wus]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
 const linked = () => { const m = LINK.exec(location.hash); if (m) { wantSrv = m[1] ? 1 : 0; wanted = m[3]; game = m[2] ? m[2][0] : 'c'; } return !!m; }; linked();
 const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); checkIn.offer(); } body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
@@ -577,7 +579,7 @@ function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];
   $('#me img').src = src(myPic()); $('#me b').textContent = myName();
   body.dataset.g = game; $('#lobby h1').textContent = titleOf(game); cards.forEach(c => c.remove()); cards.clear();
-  const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = partyOf(game) ? `ชนะ ${stats[partyOf(game)][0]} แพ้ ${stats[partyOf(game)][1]}` : `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
+  const [a, b] = [stats.bot, stats.net]; $('#me small').textContent = game === 's' ? `Lv ${luck.lv}` : partyOf(game) ? `ชนะ ${stats[partyOf(game)][0]} แพ้ ${stats[partyOf(game)][1]}` : `ออนไลน์ชนะ ${b[0]} แพ้ ${b[1]} · กับหมีชนะ ${a[0]} แพ้ ${a[1]}`;
   Net.start(conn); conn(); online(); if (closeLobby) closeLobby();
   closeLobby = Lobby.open(r => { rooms = r; listRooms(); const w = wanted && r.find(x => x.id === wanted); if (w) { wanted = ''; knock(w); } }, game);
   setTimeout(() => { if (body.dataset.s === 'lobby') listRooms(); }, 3500);
@@ -597,6 +599,7 @@ function listRooms() {
     if (!c) { c = el('div', 'room'); const d = el('div'), b = el('button', '', 'เข้าห้อง'); d.append(el('b'), el('small'), el('small')); c.append(d, b); b.addEventListener('click', () => { const x = rooms.find(y => y.id === r.id); if (x) knock(x); }); box.append(c); cards.set(r.id, c); }
     const free = r.s.filter(x => !x).length, [t, a, b] = [c.querySelector('b'), ...c.querySelectorAll('small')];
     c.classList.toggle('play', !free); t.textContent = r.n; if (r.lock) t.insertAdjacentHTML('afterbegin', LOCK);
+    if (r.g === 's') { c.classList.remove('play'); a.textContent = `${r.c} คนกำลังแช่น้ำ`; b.hidden = true; continue; }
     if (r.g !== 'c') { c.classList.toggle('play', r.play); a.textContent = `${r.c} คน · ${r.play ? 'กำลังเล่น เข้าไปดูได้' : 'รอเริ่มเกม'}`; b.textContent = r.p[0] && `หัวหน้าห้อง ${r.p[0]}`; b.hidden = !r.p[0]; continue; }
     a.textContent = `${r.c} คน · ${free ? `ที่นั่งว่าง ${free}` : 'กำลังเล่น เข้าไปดูได้'}${r.lim ? ` · ตาละ ${r.lim} วินาที` : ''}`;
     b.textContent = r.p.filter(Boolean).join(' กับ '); b.hidden = !b.textContent;
@@ -612,7 +615,7 @@ $('#dPw form').addEventListener('submit', async e => { e.preventDefault(); const
 const away = s => { if (closeLobby) closeLobby(); closeLobby = null; wanted = ''; show(s); };
 for (const b of ['#me', '#bHome']) $(b).addEventListener('click', () => away('profile'));
 $('#bGames').addEventListener('click', () => away('games'));
-for (const [b, g] of [['#gC', 'c'], ['#gW', 'w'], ['#gU', 'u']]) $(b).addEventListener('click', () => { game = g; toLobby(); });
+for (const [b, g] of [['#gC', 'c'], ['#gW', 'w'], ['#gU', 'u'], ['#gS', 's']]) $(b).addEventListener('click', () => { game = g; toLobby(); });
 document.querySelectorAll('dialog .x').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $('#bMake').addEventListener('click', () => { $('#rn').value = `ห้องของ${myName()}`.slice(0, 30); $('#mkErr').textContent = ''; $('#dMake').showModal(); });
 $('#kind').addEventListener('change', () => { const l = $('[name=kind]:checked').value === 'lock'; $('#pwBox').hidden = !l; if (l) $('#rp').focus(); });
@@ -662,7 +665,14 @@ const handlers = {
 const typing = new Map(), showTyping = () => { const n = [...typing].filter(([c, t]) => Date.now() - t < 3000 && room?.members.has(c)).map(([c]) => room.members.get(c).n); $('#typing').textContent = n.length ? `${n.slice(0, 2).join(', ')} กำลังพิมพ์…` : ''; };
 const sideOf = m => [0, 1].findIndex(k => owner(k)?.c === m.c);
 let wasSeat = [null, null], drawSeen = '';
+const shut = () => { if (closeLobby) closeLobby(); closeLobby = null; wanted = ''; }, unhash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ } };
+// A room of one's own in the hot spring. It lives as long as somebody is in it.
+async function joinSpa(info, key, pw, opt) {
+  const chk = await Net.seal(info.id, key); shut(); try { history.replaceState(null, '', `#${srv.tag()}s-${info.id}`); } catch { /* sandboxed */ }
+  spa.enter({ id: info.id, n: info.n, lock: !!info.lock, key, chk, pw, made: !!opt.made }); online();
+}
 async function join(info, key, pw, opt = {}) {
+  if (info.g === 's') return joinSpa(info, key, pw, opt);
   if (partyOf(info.g)) return joinParty(info, key, pw, opt);
   room = null; seat = opt.seat ?? -1; sat = opt.sat || 0; clean = true; offer = ''; msgs = []; heard = new Set(); muted = new Set(); hist = []; wins = opt.wins || [0, 0]; pass = pw; wasSeat = [null, null]; drawSeen = '';
   play('net'); $('#title').textContent = info.n; clearChat(); reset(opt.S || { ...fresh(1), g: 0 });
@@ -672,7 +682,7 @@ async function join(info, key, pw, opt = {}) {
   if (opt.made) { note('สร้างห้องแล้ว กดชวนเพื่อนเพื่อส่งลิงก์'); sitDown(0); } else if (!opt.chat) note(`เข้าห้อง ${info.n} แล้ว`);
   save(); sync(); online();
 }
-function leaveRoom() { if (!room) return; if (party()) party().close(); if (inGame()) end(1 - seat, 'give'); const r = room; seat = -1; setTimeout(() => r.leave(), 80); room = null; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed */ } }
+function leaveRoom() { if (!room) return; if (party()) party().close(); if (inGame()) end(1 - seat, 'give'); const r = room; seat = -1; setTimeout(() => r.leave(), 80); room = null; unhash(); }
 /* ---------- rooms for many players (the games are in wolf-ui.js and uno-ui.js) ---------- */
 const kit = k => ({ had: t => chat.slice(-15).some(m => m.note === t), $, el, img, src, cid, note, beep, toast, store, name: myName, pic: myPic, active: () => mode === k, push: () => room && room.push(), crowd: () => crowd(),
   post: (who, t, mine) => post(-1, who, t, !!mine), score: won => { stats[k][won ? 0 : 1]++; store('localStorage', 'bc-stats', stats); reward(won); } });
@@ -765,15 +775,15 @@ $('#bUndo').addEventListener('click', () => {
 $('#bHint').addEventListener('click', () => { if (!canPlay() || prog) return; const t = Rules.best(S.b, S.t, 2); if (t) { hint = t.path; sel = t.path[0]; paint(); toast('ลองเดินไปช่องกรอบน้ำเงินสิ'); } });
 $('#bLink').addEventListener('click', () => { drawGuests(); $('#dLink').showModal(); });
 $('#bCopy').addEventListener('click', async () => {
-  const u = location.href.split('#')[0] + '#' + srv.tag() + (party() ? `${room.info.g}-` : '') + room.info.id, t = room.info.lock ? `${u}\nรหัสผ่าน: ${pass}` : u;
-  try { await navigator.clipboard.writeText(t); toast(room.info.lock ? 'คัดลอกลิงก์และรหัสผ่านแล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch { toast(t); }
+  const u = location.href.split('#')[0] + '#' + srv.tag() + (party() || !room ? `${here().info.g}-` : '') + here().info.id, lock = here().info.lock, t = lock ? `${u}\nรหัสผ่าน: ${room ? pass : here().pw}` : u;
+  try { await navigator.clipboard.writeText(t); toast(lock ? 'คัดลอกลิงก์และรหัสผ่านแล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch { toast(t); }
 });
 /* The menu at the right edge. A press on a row shuts it first; then the row does what it does. */
 const side = $('#dSide');
-function openSide() { $('#mnEv').hidden = $('#evBar').hidden; $('#mnLn').hidden = $('#bLine').hidden; $('#mnLn span').textContent = $('#bLine span').textContent; $('#mnSrv').hidden = !!mode; if (!side.open) side.showModal(); checkIn.draw(); readLuck(); drawLuck(); side.scrollTop = 0; }
+function openSide() { $('#mnEv').hidden = $('#evBar').hidden; $('#mnLn').hidden = $('#bLine').hidden; $('#mnLn span').textContent = $('#bLine span').textContent; $('#mnSrv').hidden = !!mode; $('#mnInv').hidden = !spa.room(); if (!side.open) side.showModal(); checkIn.draw(); readLuck(); drawLuck(); side.scrollTop = 0; }
 for (const b of [$('#bMenu'), $('#tabMenu')]) b.addEventListener('click', openSide);
 side.addEventListener('click', e => { if (e.target === side || e.target.closest('nav button')) side.close(); }, true);
-for (const [id, to] of [['#mnEv', '#evBar'], ['#mnLn', '#bLine'], ['#mnSrv', '#srvNow']]) $(id).addEventListener('click', () => $(to).click()); $('#mnSet').addEventListener('click', () => $('#dMenu').showModal());
+for (const [id, to] of [['#mnEv', '#evBar'], ['#mnLn', '#bLine'], ['#mnSrv', '#srvNow']]) $(id).addEventListener('click', () => $(to).click()); $('#mnInv').addEventListener('click', () => $('#bLink').click()); $('#mnSet').addEventListener('click', () => $('#dMenu').showModal());
 $('#wear').innerHTML = Object.keys(Art.wear).map(k => `<label><input type="radio" name="wr" value="${k}">${Art.sit(k, false, 'happy')}${Art.wear[k]}</label>`).join('');
 $(`[name=wr][value=${outfit}]`).checked = true; $(`[name=th][value=${theme}]`).checked = true; $('#face').checked = face; $('#snd').checked = sound; body.dataset.th = theme;
 $('#wear').addEventListener('change', e => { outfit = e.target.value; saveMe(); heroBear(); });
@@ -782,7 +792,7 @@ $('#face').addEventListener('change', e => { face = e.target.checked; saveMe(); 
 
 /* ---------- start ---------- */
 heroBear();
-addEventListener('hashchange', () => { const m = LINK.exec(location.hash); if (m && m[3] !== room?.info.id) { if (mode) $('#bBack').click(); if (mode) return; try { history.replaceState(null, '', m[0]); } catch { /* sandboxed */ } linked(); if (body.dataset.s !== 'profile') srv.is(wantSrv) ? toLobby() : srv.enter(wantSrv); } });
+addEventListener('hashchange', () => { const m = LINK.exec(location.hash); if (m && m[3] !== here()?.info.id) { if (mode) $('#bBack').click(); if (mode) return; try { history.replaceState(null, '', m[0]); } catch { /* sandboxed */ } linked(); if (body.dataset.s !== 'profile') srv.is(wantSrv) ? toLobby() : srv.enter(wantSrv); } });
 const old = store('sessionStorage', 'bc-play');
 const back = (async () => {
   if (!old || !old.S || (wanted && old.room?.info.id !== wanted)) return;
