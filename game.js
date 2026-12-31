@@ -356,7 +356,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261231-63');
+const home = Home(calm, '20261231-64');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -514,8 +514,8 @@ const petHouse = PetHouse({ $, el, beep, sparkle, toast, calm, grand: o => grand
 // One way in: the list of the gachas. What stands on each comes from what is in it.
 function openGacha() {
   readLuck(); const H = Frames.HAIR, n = l => l.filter(i => luck.hair[i]).length, cl = [...H.box(0), ...H.box(1).filter(i => !H.eye(i))], ac = H.box(2);
-  const pick = l => l.map(i => openHair.thumb(i)), put = (id, pics, got, all) => { $(id + ' .gp').replaceChildren(...pics); $(id + ' small').textContent = `มีแล้ว ${got}/${all} แบบ`; };
-  put('#gaF', Frames.order.filter(i => Frames.list[i].lv < 4).slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length, Frames.list.length); put('#gaC', pick([25, 945, 602]), n(cl), cl.length); put('#gaA', pick([104, 706, 101]), n(ac), ac.length); put('#gaP', [17, 1, 37].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length, Pets.list.length);
+  const pick = l => l.map(i => openHair.thumb(i)), put = (id, pics, got) => { $(id + ' .gp').replaceChildren(...pics); $(id + ' small').textContent = `มีแล้ว ${got} แบบ`; };
+  put('#gaF', Frames.order.filter(i => Frames.list[i].lv < 4).slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length); put('#gaC', pick([25, 945, 602]), n(cl)); put('#gaA', pick([104, 706, 101]), n(ac)); put('#gaP', [17, 1, 37].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length);
   $('#gaTk b').textContent = luck.tk.toLocaleString('en'); $('#dGa').showModal();
 }
 for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')], ['#gaP', () => petHouse.eggs()]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });
