@@ -353,7 +353,7 @@ if (festive) {
   $('#snowOpt').hidden = false; LINES.hello = ['สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ นะ', 'สวัสดีปีใหม่จ้า หิมะตกด้วย มาเล่นกัน']; LINES.year = ['สวัสดีปีใหม่ 2570 นะ', 'ขอให้ปีนี้เดินหมากได้ฮอสทุกตา']; KEYS.unshift([/ปีใหม่|new year|2570/i, 'year']);
 }
 // One canvas for every flake; positions are 0..1 so a resize needs no reset.
-const home = Home(calm, '20261230-57');
+const home = Home(calm, '20261231-58');
 function snowfall(T, dt) {
   const first = body.dataset.s === 'profile', on = festive && snowOn; if (!on && !first) { if (flakes.wet) { flakes.wet = false; snow.width = snow.width; } return; }
   const w = innerWidth, h = innerHeight, x = snow.getContext('2d'), n = !on ? 0 : (w < 700 ? 45 : 90) >> first; flakes.wet = true;
@@ -417,15 +417,15 @@ $('#pform').addEventListener('submit', async e => {
 
 /* ---------- levels, tickets and frames ---------- */
 const srv = Srv({ $, store });
-const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => spa.look(), board: () => top10, give: n => { readLuck(); luck.tk = Math.max(0, Math.min(1e6, luck.tk + n)); keepLuck(); drawLuck(); openHair.draw(); } });
+const topUp = TopUp({ $, el, store, toast, beep, sparkle, name: () => myName(), look: () => { const l = spa.look(); if (!l) return l; const { pt, ...o } = l; return o; }, board: () => top10, give: n => { readLuck(); luck.tk = Math.max(0, Math.min(1e6, luck.tk + n)); keepLuck(); drawLuck(); openHair.draw(); } });
 // free: nothing is going on that starting the page afresh would spoil.
 const line = Line({ $, store, toast, named: n => { if (!prof[0].n) { prof[0].n = n; const e = $('#nm0'); if (e && !e.value) e.value = n; saveMe(); } }, free: () => !mode && !store('sessionStorage', 'bc-play') && body.dataset.s !== 'spa' && !document.querySelector('dialog[open]:not(#dLine)') && !document.activeElement?.matches('input,textarea') });
-const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.of(i) === 2 ? { x: openHair.word(i), pic: openHair.thumb(i) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : null });
+const shout = Shout({ $, store, beep, cid, name: () => myName(), gems: () => { readLuck(); return luck.gem; }, pay: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; }, prize: (k, i) => k === 'h' && Frames.HAIR.all.includes(i) && Frames.HAIR.of(i) === 2 ? { x: openHair.word(i), pic: openHair.thumb(i) } : k === 'f' && Number.isInteger(i) && Frames.list[i]?.lv === 4 ? { x: `กรอบ${Frames.list[i].n}`, pic: img(Frames.wrap('', i)) } : k === 'p' && Pets.has(i) && Pets.of(i) === 3 ? { x: Pets.name(i), pic: Pets.pic(i, 3), r: 'หายากมาก' } : null });
 const happen = Happen({ $, el, store, srv, beep, sparkle, name: () => myName(), free: () => !mode && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea') });
 const checkIn = CheckIn({ ticket: () => TICKET, $, el, beep, sparkle, luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); openHair.draw(); }, free: () => !mode && body.dataset.s === 'games' && !body.classList.contains('wait') && !document.querySelector('dialog[open]') });
 let gainT, pulling = false;
-function sparkle(n = 70) { // paper confetti over everything
-  if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); (document.querySelector('#dHair[open],#dLuck[open]') || body).append(c);
+function sparkle(n = 70, host) { // paper confetti over everything
+  if (calm) return; const c = el('canvas', 'conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, t0 = performance.now(); (host || document.querySelector('#dHair[open],#dLuck[open]') || body).append(c);
   const bits = Array.from({ length: n }, (_, i) => ({ x: w * (i % 2 ? .1 : .9), y: h * .75, vx: (i % 2 ? 1 : -1) * w * (.1 + Math.random() * .75), vy: -h * (.7 + Math.random() * .8), c: ['#ff5fa2', '#39a9ff', '#ffd02e', '#58c18c', '#b48cff'][i % 5], a: Math.random() * 6, s: 5 + Math.random() * 6 }));
   const step = now => { const t = (now - t0) / 1000; x.clearRect(0, 0, w, h); if (t > 2.8) return c.remove(); x.globalAlpha = Math.min(1, (2.8 - t) * 1.5); for (const b of bits) { x.save(); x.translate(b.x + b.vx * t * .7, b.y + b.vy * t + h * .75 * t * t); x.rotate(b.a + t * 6); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2 * Math.abs(Math.cos(b.a + t * 9)) + 1); x.restore(); } requestAnimationFrame(step); };
   requestAnimationFrame(step);
@@ -489,28 +489,30 @@ $('#lkGo').addEventListener('click', () => pullFrames(1)); $('#lkTen').addEventL
 $('#lkTk').addEventListener('click', () => { if (pulling) return; readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); beep(660, 880); } luckSay(ok ? `แลกเพชร ${(ok * Frames.PRICE).toLocaleString('en')} เป็นตั๋ว ${ok.toLocaleString('en')} ใบแล้ว` : `ใช้เพชร ${Frames.PRICE} แลกตั๋วได้ 1 ใบ ตอนนี้เพชรยังไม่พอ`); drawLuck(); });
 $('#lkGem').addEventListener('click', () => luckSay('สุ่มได้ของซ้ำรับเพชรคืน 20 ต่อชิ้น และได้จากรางวัลเลเวล 20'));
 function luckSay(t) { const e = $('#lkNote'); e.textContent = t; e.hidden = false; clearTimeout(luckSay.t); luckSay.t = setTimeout(() => e.hidden = true, 3500); }
-document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = $('#hbGem span').innerHTML = GEM;
+document.querySelectorAll('.tkI').forEach(e => { e.innerHTML = TICKET; }); $('#lkGem span').innerHTML = $('#spaGemI').innerHTML = $('#hbGem span').innerHTML = $('#egGem span').innerHTML = GEM;
 $('#lkOdds').replaceChildren(...['พบได้ง่าย', 'ระดับกลาง', 'หายากมาก', 'หายากพิเศษ', 'หายากที่สุด'].map((t, i) => { const e = el('li', 't' + i), a = el('span', 'tier t' + i); a.innerHTML = tierIcon(i); a.append(Frames.TIER[i]); e.append(a, el('span', '', `${Frames.list.filter(f => f.lv === i).length} แบบ (${t})`), el('b', '', Frames.ODDS[i] + '%')); return e; }).reverse());
 // The hot spring gets what it needs from here.
-const spa = Spa({ seat: c => top10.rank(c), $, el, cid, store, toast, beep, name: myName, dressed: () => { if (prof[0].c) wearFace(); }, face: () => wearFace(), pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, back: () => { unhash(); game = 's'; toLobby(); if (People.push) People.push(); }, home: () => { unhash(); show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: () => openGacha(), day: today, sparkle, calm,
+const spa = Spa({ walker: () => { readLuck(); return Pets.walker(luck.pet); }, petted: () => petHouse.open(luck.pet.on), seat: c => top10.rank(c), $, el, cid, store, toast, beep, name: myName, dressed: () => { if (prof[0].c) wearFace(); }, face: () => wearFace(), pic: () => src(myPic()), show: s => { show(s); if (People.push) People.push(); }, back: () => { unhash(); game = 's'; toLobby(); if (People.push) People.push(); }, home: () => { unhash(); show('games'); if (People.push) People.push(); }, first: () => { show('profile'); if (People.push) People.push(); }, luck: () => openGacha(), day: today, sparkle, calm,
   spend: n => { readLuck(); if (luck.gem < n) return false; luck.gem -= n; keepLuck(); drawLuck(); return true; },
   hair: () => { readLuck(); return luck.hair; }, hairBox: () => openGacha(),
   rank: () => [luck.lv, luck.all ? 'gold' : '', luck.exp, Frames.need(luck.lv), luck.gem, luck.tk],
-  soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now()); if (r) { got = Frames.SOAK.give; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
+  soak: take => { readLuck(); let got = 0; if (take) { const r = Frames.soak(luck, today(), Date.now(), +take); if (r) { got = r.got; keepLuck(); drawLuck(); if (r.up) { sparkle(); cheer(r, `เลเวลอัป! Lv ${luck.lv}`, 'แช่น้ำพุร้อนจนตัวเบา'); } } } return { got, left: Frames.soakLeft(luck, today()), ...Frames.SOAK }; } });
 const top10 = Top({ cid, $, el, store, spa, calm });
 const friends = Friends({ $, el, store, toast, beep, cid, self: () => top10.self(), seal: async (t, e) => Net.seal(t, await sharedKey(e)), unseal: async (d, e) => Net.unseal(d, await sharedKey(e)), img: a => img(src(a)), where: p => WHERE[p.k](p.r), invite: p => chooseGame(p), changed: () => drawFolks() });
 const yard = Yard({ rank: c => top10.rank(c), $, el, cid, spa, store, name: myName, gold: () => luck.all ? 'gold' : '', active: () => !!mode && body.dataset.s === 'game', chatPage: () => phone.matches && page === 1, place: () => room ? room.info.id : mode, members: () => room ? [...room.members.values()].filter(m => !m.gone).map(m => ({ c: m.c, n: m.n, w: m.w, gold: gold(m.a) })) : [], push: () => room && room.push(), send: m => room && room.send(m) });
 const grand = Grand({ calm, audio });
 const openHair = HairBox({ $, el, app: { grand: o => grand.reveal(o), won: l => shout.won('h', l), luck: () => { if (!store('localStorage', 'bc-luck')) keepLuck(); readLuck(); return luck; }, male: () => spa.look()?.g === 'm', pull: (n, man) => { readLuck(); const got = Frames.pullHair(luck, n, Math.random, man); if (got) { keepLuck(); drawLuck(); } return got; }, swap: () => { readLuck(); const ok = Frames.swap(luck); if (ok) { keepLuck(); drawLuck(); } return ok; },
   beep, sparkle, toast, model: (x, n, t) => spa.model(x, n, t), ready: () => spa.ready(), wear: n => spa.tryHair(n), closed: () => spa.refit() } });
+const news = News({ $, el, store, known: !!saved.a?.n, free: () => !mode && body.dataset.s === 'games' && !body.classList.contains('wait') && !document.querySelector('dialog[open]') });
+const petHouse = PetHouse({ $, el, beep, sparkle, toast, calm, grand: o => grand.reveal(o), won: l => shout.won('p', l), luck: () => { readLuck(); return luck; }, save: () => { keepLuck(); drawLuck(); }, follow: () => spa.walkPet(), swap: () => { readLuck(); const n = Frames.swap(luck); if (n) { keepLuck(); drawLuck(); beep(660, 880); } return n ? `แลกเพชร ${(n * Frames.PRICE).toLocaleString('en')} เป็นตั๋ว ${n.toLocaleString('en')} ใบแล้ว` : `ใช้เพชร ${Frames.PRICE} แลกตั๋วได้ 1 ใบ ตอนนี้เพชรยังไม่พอ`; } });
 // One way in: the list of the gachas. What stands on each comes from what is in it.
 function openGacha() {
   readLuck(); const H = Frames.HAIR, n = l => l.filter(i => luck.hair[i]).length, cl = [...H.box(0), ...H.box(1).filter(i => !H.eye(i))], ac = H.box(2);
   const pick = l => l.map(i => openHair.thumb(i)), put = (id, pics, got, all) => { $(id + ' .gp').replaceChildren(...pics); $(id + ' small').textContent = `มีแล้ว ${got}/${all} แบบ`; };
-  put('#gaF', Frames.order.slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length, Frames.list.length); put('#gaC', pick([61, 203, 606]), n(cl), cl.length); put('#gaA', pick([104, 706, 101]), n(ac), ac.length);
+  put('#gaF', Frames.order.slice(0, 1).map(i => img(Frames.wrap('', i))), Object.keys(luck.own).length, Frames.list.length); put('#gaC', pick([61, 203, 606]), n(cl), cl.length); put('#gaA', pick([104, 706, 101]), n(ac), ac.length); put('#gaP', [18, 1, 38].map(i => Pets.pic(i, 3)), Object.keys(luck.pet.p).length, Pets.list.length);
   $('#gaTk b').textContent = luck.tk.toLocaleString('en'); $('#dGa').showModal();
 }
-for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });
+for (const [id, f] of [['#gaF', () => openLuck()], ['#gaC', () => openHair('c')], ['#gaA', () => openHair('a')], ['#gaP', () => petHouse.eggs()]]) $(id).addEventListener('click', () => { $('#dGa').close(); f(); });
 $('#hbFrame').addEventListener('click', () => { $('#dHair').close(); openGacha(); }); $('#lkMenu').addEventListener('click', () => { if (pulling) return; $('#dLuck').close(); openGacha(); }); $('#bHair').addEventListener('click', openGacha); document.querySelectorAll('.gaB').forEach(b => b.addEventListener('click', openGacha)); $('#charHair').addEventListener('click', openGacha);
 $('#bPool').addEventListener('click', () => { shut(); spa.enter(); }); $('#bFit').addEventListener('click', () => spa.edit(false)); $('#bFrame').addEventListener('click', openLuck);
 
@@ -573,7 +575,7 @@ async function pictures() { small = await shrink(prof[0].a); tiny = await shrink
 /* ---------- lobby ---------- */
 let closeLobby = null, rooms = [], LINK = /^#(2-)?([wus]-)?([0-9a-f]{12})$/, wanted = '', wantSrv = 0, since = 0, game = 'c';
 const linked = () => { const m = LINK.exec(location.hash); if (m) { wantSrv = m[1] ? 1 : 0; wanted = m[3]; game = m[2] ? m[2][0] : 'c'; } return !!m; }; linked();
-const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); checkIn.offer(); } body.dataset.s = s; scrollTo(0, 0); };
+const show = s => { if (s !== 'spa') spa.stop(); if (s === 'games') { readLuck(); drawLuck(); news.offer(); setTimeout(() => checkIn.offer(), 600); } body.dataset.s = s; scrollTo(0, 0); };
 const conn = () => { $('#conn').textContent = Net.online() ? 'เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ…'; if (!rooms.length) listRooms(); };
 function toLobby() {
   mode = null; delete body.dataset.mode; store('sessionStorage', 'bc-play', null); show('lobby'); since = Date.now(); rooms = [];

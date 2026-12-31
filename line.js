@@ -17,9 +17,9 @@ const Line = app => {
   const total = s => { let n = num(s.exp); for (let l = 1; l < Math.min(999, num(s.lv)); l++) n += Frames.need(l); return n; };
   const perDay = (b, m, t, d, n) => { const x = m[d] || '', y = t[d] || ''; return x === y ? [x, add(b[d] === x ? b[n] : 0, m[n], t[n])] : x > y ? [x, num(m[n])] : [y, num(t[n])]; };
   function luck(b, m, t) {
-    b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm', 'ha']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1); o.ha = Math.min(o.ha, Frames.HAIR.SURE - 1);
+    b = obj(b); const o = { ...t }; for (const k of ['tk', 'gem', 'g', 'hg', 'hm', 'ha', 'hp']) o[k] = add(b[k], m[k], t[k]); o.g = Math.min(o.g, 1e6); o.hg = Math.min(o.hg, Frames.HAIR.SURE - 1); o.hm = Math.min(o.hm, Frames.HAIR.SURE - 1); o.ha = Math.min(o.ha, Frames.HAIR.SURE - 1);
     let n = Math.max(0, total(t) + total(m) - total({ lv: 1, exp: 0, ...b })), lv = 1; while (lv < 999 && n >= Frames.need(lv)) n -= Frames.need(lv++); o.lv = lv; o.exp = n;
-    o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); o.st = Math.max(num(m.st), num(t.st));
+    o.hp = Math.min(o.hp, Pets.SURE - 1); o.pet = Pets.merge(obj(b.pet), obj(m.pet), obj(t.pet)); o.own = counts(b.own, m.own, t.own); o.hair = counts(b.hair, m.hair, t.hair); o.wear = newer(b.wear, m.wear, t.wear); o.all = m.all || t.all ? 1 : 0; o.day = [m.day || '', t.day || ''].sort()[1]; [o.sd, o.sn] = perDay(b, m, t, 'sd', 'sn'); o.st = Math.max(num(m.st), num(t.st));
     o.ck = [m.ck || '', t.ck || ''].sort()[1]; o.cn = add(b.cn, m.cn, t.cn); if (o.ck && m.ck === t.ck && b.ck !== o.ck && o.cn) { o.cn--; o.tk = Math.max(0, o.tk - Frames.CHECK[o.cn % Frames.CHECK.length]); } return o; // checked in on both devices on one day: counts once
   }
   // Payments go by their number: new ones from both sides, without those that either side has already put into the sum (bc-paid).
@@ -36,7 +36,7 @@ const Line = app => {
     const s = JSON.stringify(o), r = await fetch(LINE.SAVE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: s, keepalive: !!last && s.length < 6e4 }); // what a closing page may still send is limited
     const a = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(a.error || 'server'), { code: r.status }); return a;
   }
-  const mine = () => { const s = ls(ME); return s && typeof s.tok === 'string' ? s : null; }, bare = o => { const l = obj(o['bc-luck']); return !arr(o['bc-pay']).length && !o['bc-paid'] && num(l.lv) < 2 && !num(l.exp) && !num(l.gem) && !Object.keys(obj(l.own)).length && !Object.keys(obj(l.hair)).length; };
+  const mine = () => { const s = ls(ME); return s && typeof s.tok === 'string' ? s : null; }, bare = o => { const l = obj(o['bc-luck']); return !arr(o['bc-pay']).length && !o['bc-paid'] && num(l.lv) < 2 && !num(l.exp) && !num(l.gem) && !Object.keys(obj(l.own)).length && !Object.keys(obj(l.hair)).length && !Object.keys(obj(obj(l.pet).p)).length; };
   let busy = false, held = false, asked = 0;
   // Writes somebody's data into this browser and starts afresh with it. From here on the old page may not write any more.
   function write(o, slips) { const had = new Map(arr(ls('bc-pay')).map(r => [obj(r).id, obj(r).slip])); for (const k of KEYS) { let v = o[k]; if (k === 'bc-pay' && slips) v = arr(v).map(r => had.get(r.id) ? { ...r, slip: had.get(r.id) } : r); put(k, v === undefined ? null : v); } }

@@ -110,14 +110,14 @@ const Frames = (() => {
     return Array.from({ length: n }, () => { let x = rnd() * 100; let t = HAIR.ORDER.find(t => (x -= odds[t]) < 0) ?? 0; if (++s[g] >= HAIR.SURE) t = best; if (t === best) s[g] = 0; const pool = box.filter(i => HAIR.of(i) === t), i = pool[Math.floor(rnd() * pool.length)], isNew = !s.hair[i], gem = isNew ? 0 : HAIR.GEMS[t]; s.hair[i] = (s.hair[i] || 0) + 1; s.gem += gem; return { n: i, isNew, gem }; });
   }
   const need = lv => 20 + 10 * Math.min(lv, 28); // exp from this level to the next
-  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0 });
+  const fresh = day => ({ exp: 0, lv: 1, tk: 3, gem: 0, own: {}, wear: -1, g: 0, all: 0, day, sd: '', sn: 0, st: 0, hair: {}, hg: 0, hm: 0, ha: 0, ck: '', cn: 0, hp: 0, pet: { on: 0, p: {} } });
   const whole = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
   function load(s, day) {
     if (!s || typeof s !== 'object') return fresh(day); const own = {}; for (let i = 0; i < list.length; i++) if (whole(s.own?.[i], 1, 1e6, 0)) own[i] = s.own[i];
     const hair = {}; for (const n of HAIR.all) if (whole(s.hair?.[n], 1, 1e6, 0)) hair[n] = s.hair[n];
     // Records from before the promise: everything drawn so far counts, unless a gold one was among it.
     const past = Object.keys(hair).some(n => HAIR.of(+n) === 2) ? 0 : Math.min(HAIR.SURE - 1, Object.values(hair).reduce((a, b) => a + b, 0));
-    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0) };
+    return { exp: whole(s.exp, 0, 1e6, 0), lv: whole(s.lv, 1, 999, 1), tk: whole(s.tk, 0, 1e6, 0), gem: whole(s.gem, 0, 1e7, 0), own, wear: own[s.wear] ? s.wear : -1, g: whole(s.g, 0, 1e6, 0), all: s.all ? 1 : 0, day: typeof s.day === 'string' ? s.day : day, sd: typeof s.sd === 'string' ? s.sd : '', sn: whole(s.sn, 0, 1e4, 0), st: Number.isFinite(s.st) ? s.st : 0, hair, hg: whole(s.hg, 0, HAIR.SURE - 1, past), hm: whole(s.hm, 0, HAIR.SURE - 1, 0), ha: whole(s.ha, 0, HAIR.SURE - 1, 0), ck: /^\d{4}-\d\d-\d\d$/.test(s.ck) ? s.ck : '', cn: whole(s.cn, 0, 1e5, 0), hp: whole(s.hp, 0, Pets.SURE - 1, 0), pet: Pets.clean(s.pet) };
   }
   function complete(s) { if (s.all || Object.keys(s.own).filter(i => list[i].lv < 4).length < BASE) return false; s.all = 1; s.gem += 500; return true; }
   // Adds exp; every new level brings a ticket, and some bring a prize.
@@ -136,7 +136,8 @@ const Frames = (() => {
   // Soaking in the hot spring: 5 exp every 30 seconds, at most 1000 a day, however many tabs are open.
   const SOAK = { give: 5, every: 30, max: 1000 };
   const soakLeft = (s, day) => SOAK.max - (s.sd === day ? s.sn : 0);
-  function soak(s, day, now) { if (soakLeft(s, day) <= 0 || Math.abs(now - s.st) < (SOAK.every - 2) * 1000) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give; s.st = now; return gain(s, SOAK.give); }
+  // n turns of half a minute at once, for somebody who was away meanwhile; never more than the time since the last one.
+  function soak(s, day, now, n = 1) { n = Math.min(n, Math.ceil(soakLeft(s, day) / SOAK.give), Math.floor((Math.abs(now - s.st) + 2000) / 1000 / SOAK.every)); if (n < 1) return null; if (s.sd !== day) { s.sd = day; s.sn = 0; } s.sn += SOAK.give * n; s.st = now; return { ...gain(s, SOAK.give * n), got: SOAK.give * n }; }
   // All gems at once, as far as they make whole tickets; answers how many.
   function swap(s) { const n = Math.floor(s.gem / PRICE); s.gem -= n * PRICE; s.tk += n; return n; }
   function one(s, rnd, min) {
